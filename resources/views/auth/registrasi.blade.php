@@ -48,12 +48,12 @@
                     <h2 class="text-2xl font-bold text-gray-900 mb-1">Daftar Akun Penyewa</h2>
                     <p class="text-sm text-gray-500">Lengkapi data diri, alamat, kontak darurat, dan verifikasi identitas anda.</p>
                 </div>
-                <a href="#" class="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-brand-dark bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-full transition-colors shrink-0">
+                <a href="{{ route('halaman.login') }}" class="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-brand-dark bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-full transition-colors shrink-0">
                     <i class="fa-solid fa-arrow-left"></i> Kembali
                 </a>
             </div>
 
-            <form id="formRegistrasi" class="space-y-8" method="post" action="{{ route('registrasi-customer') }}" enctype="multipart/form-data">
+            <form id="formRegistrasi" class="space-y-8" method="post" action="{{ route('registrasi.customer') }}" enctype="multipart/form-data">
                 @csrf
 
                 <!-- Fallback Alert Box -->
@@ -261,7 +261,7 @@
 
                 <!-- TOMBOL AKSI: KEMBALI & DAFTAR -->
                 <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <a href="#" class="w-full sm:w-1/3 order-2 sm:order-1 inline-flex items-center justify-center gap-2 border-2 border-gray-300 hover:border-gray-400 text-gray-600 hover:text-gray-800 font-semibold py-3.5 rounded-lg transition-colors text-sm">
+                    <a href="{{ route('halaman.login') }}" class="w-full sm:w-1/3 order-2 sm:order-1 inline-flex items-center justify-center gap-2 border-2 border-gray-300 hover:border-gray-400 text-gray-600 hover:text-gray-800 font-semibold py-3.5 rounded-lg transition-colors text-sm">
                         <i class="fa-solid fa-arrow-left"></i> Kembali
                     </a>
                     <button type="submit" id="btnDaftar" class="w-full sm:w-2/3 order-1 sm:order-2 bg-brand-accent hover:bg-brand-accentHover text-white font-bold py-3.5 rounded-lg transition-colors shadow-md text-sm">
@@ -285,10 +285,10 @@
 
             <!-- FOOTER LINK -->
             <p class="text-center text-sm text-gray-600 mt-8">
-                Sudah punya akun RimbaRent? <a href="#" class="font-bold text-brand-dark hover:text-brand-accent transition-colors">Masuk Sekarang</a>
+                Sudah punya akun RimbaRent? <a href="{{ route('halaman.login') }}" class="font-bold text-brand-dark hover:text-brand-accent transition-colors">Masuk Sekarang</a>
             </p>
             <p class="text-center text-[10px] text-gray-400 mt-2">
-                Ingin menawarkan tempat rental anda? <a href="#" class="underline hover:text-gray-600">Gabung Jadi Mitra</a>
+                Ingin menawarkan tempat rental anda? <a href="{{ route('halaman.registrasi.owner') }}" class="underline hover:text-gray-600">Gabung Jadi Mitra</a>
             </p>
 
         </div>

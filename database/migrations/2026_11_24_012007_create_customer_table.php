@@ -17,7 +17,7 @@ return new class extends Migration
             $table->String('nama_lengkap');
             $table->String('nama_panggilan');
             $table->Date('tanggal_lahir');
-            $table->String('jenis_kelamin');
+            $table->Enum('jenis_kelamin', ['P','L']);
             $table->String('no_tel');
             $table->String('golda');
             $table->String('email');

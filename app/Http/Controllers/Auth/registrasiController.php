@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Customer;
+use App\Models\Owner;
+use App\Models\Rental;
 use Illuminate\Support\Facades\Hash;
 
 class registrasiController extends Controller
@@ -104,6 +106,124 @@ class registrasiController extends Controller
             'foto_identitas' => $foto_diri,
             'foto_diri' => $foto_identitas,
         ]);
+    }
+
+    public function indexOwner() {
+        return view('auth.registrasiOwner');
+    }
+
+    private function generateKodeOwner()
+    {
+        $ownerTerakhir = Owner::orderBy('id', 'desc')->first();
+
+        $nomor = $ownerTerakhir
+            ? (int) substr($ownerTerakhir->kode_owner, 4) + 1
+            : 1;
+
+        return 'OWN-' . str_pad($nomor, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function registrasiOwner( Request $request) {
+        $request->validate([
+            'nama_lengkap' => 'required',
+            'tempat_lahir' => 'required',
+            'password' => 'required|min:8',
+            'password2' => 'required|min:8',
+            'tanggal_lahir' => 'required|date',
+            'jenis_kelamin' => 'required',
+            'no_tel' => 'required|numeric',
+            'email' => 'required|email',
+            'foto_profil' => 'required|image|mimes:png,jpg|max:2048',
+            'foto_identitas' => 'required|image|mimes:png,jpg|max:2048',
+            'alamat' => 'required',
+            'province' => "required",
+            'regency' => "required",
+            'district' => 'required',
+            'village' => "required",
+            'kode_pos' => 'required',
+            'nama_usaha' => 'required',
+            'alamat_usaha' => 'required',
+            'no_tel_usaha' => 'required',
+            'email_usaha' => 'required|email',
+            'logo' => 'required|image|mimes:png,jpg|max:2048',
+        ],
+        [
+            'password.min' => "password minimal 8 digit ya",
+
+            'foto_profil.required' => "Foto Profil harus di Isi!",
+            'foto_profil.image' => "Foto Profil harus Berupa Foto",
+            'foto_profil.mimes' => "Foto Profil harus dalam bentuk PNG atau JPG",
+            'foto_profil.max' => "Foto Profil Maximal 2MB",
+
+            'foto_identitas.required' => "Foto Identitas harus di Isi!!",
+            'foto_identitas.image' => "Foto Identitas harus berupa Foto",
+            'foto_identitas.mimes' => "Foto Identitas harus dalam bentuk PNG dan JPG",
+            'foto_identitas.max' => "Foto Identitas Maximal 2MB",
+
+        ]);
+
+        $email = User::where('email', $request->email)->exists();
+        if ($email) {
+            return back()->with('error', 'Email User Sudah Terdaftar');
+        }
+
+        $emailRental = Rental::where('email', $request->email_usaha)->exists();
+        if ( $emailRental ) {
+            return back()->with('error', 'Email Rental Sudah Terdaftar');
+        }
+
+        if( $request->password !== $request->password2 ) {
+            return back()->with('error', 'Sandi Tidak Selaras');
+        }
+
+
+
+        $foto_profil = $request->file('foto_profil')->store('foto_diri', 'public');
+        $foto_identitas = $request->file('foto_identitas')->store('foto_identitas', 'public');
+        $logo = $request->file('logo')->store('logo', 'public');
+
+
+        $user = User::create([
+                'name' => $request->nama_lengkap,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'no_tel' => $request->no_tel,
+                'foto' => $foto_profil,
+                'role_id' => '3',
+                'status' => 'aktif',
+            ]);
+
+        $owner = Owner::create([
+            'user_id' => $user->id,
+            'nama_lengkap' => $request->nama_lengkap,
+            'kode_owner' => $this->generateKodeOwner(),
+            'tempat_lahir' => $request->tempat_lahir,
+            'tanggal_lahir' => $request->tanggal_lahir,
+            'jenis_kelamin' => $request->jenis_kelamin,
+            'jenis_identitas' => 'ktp',
+            'no_tel' => $request->no_tel,
+            'email' => $request->email,
+            'foto_profil' => $foto_profil,
+            'foto_identitas' => $foto_identitas,
+            'alamat' => $request->alamat,
+            'province' => $request->province,
+            'regency' => $request->regency,
+            'district' => $request->district,
+            'village' => $request->village,
+            'kode_pos' => $request->kode_pos,
+        ]);
+
+        Rental::create([
+            'owner_id' => $owner->id,
+            'nama_usaha' => $request->nama_usaha,
+            'alamat_usaha' => $request->alamat_usaha,
+            'no_tel' => $request->no_tel_usaha,
+            'email' => $request->email_usaha,
+            'logo' => $logo,
+            'tanggal_bergabung' => now()->toDateString(),
+        ]);
+
+        return redirect()->route('halaman-login')->with('success', 'data owner berhasil ditambah');
 
 
     }

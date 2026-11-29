@@ -189,14 +189,14 @@
 
                     <!-- Daftar -->
                     <div class="text-center mt-6 text-[13px] text-gray-600">
-                        Belum punya akun RimbaRent? <a href="#" class="text-rimba-orange font-bold hover:underline ml-1">Daftar Sekarang</a>
+                        Belum punya akun RimbaRent? <a href="{{ route('halaman.registrasi') }}" class="text-rimba-orange font-bold hover:underline ml-1">Daftar Sekarang</a>
                     </div>
                 </div>
 
                 <!-- Footer Links -->
                 <div class="text-center mt-5 text-[11px] text-gray-500 leading-relaxed">
                     <p>Ingin mendaftarkan tempat rental alat outdoor?</p>
-                    <a href="#" class="font-bold text-rimba-dark hover:text-rimba-orange transition-colors text-xs">Gabung Jadi Mitra</a>
+                    <a href="{{ route('halaman.registrasi.owner') }}" class="font-bold text-rimba-dark hover:text-rimba-orange transition-colors text-xs">Gabung Jadi Mitra</a>
                 </div>
             </div>
         </div>

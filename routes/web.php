@@ -10,10 +10,12 @@ use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
 
 //Login
-Route::get('/', [loginController::class, 'index'])->name('halaman-login');
-Route::post('/registrasi', [registrasiController::class, 'registrasi'])->name('registrasi-customer');
-Route::get('/halaman/registrasi', [registrasiController::class, 'index'])->name("halaman_registrasi");
+Route::get('/liginn', [loginController::class, 'index'])->name('halaman.login');
+Route::post('/registrasi', [registrasiController::class, 'registrasi'])->name('registrasi.customer');
+Route::get('/halaman/registrasi', [registrasiController::class, 'index'])->name("halaman.registrasi");
 Route::post('/login', [loginController::class, 'login'])->name('login.masuk');
+Route::get('/', [registrasiController::class, 'indexOwner'])->name('halaman.registrasi.owner');
+Route::post('/registrasi/owner', [ registrasiController::class, 'registrasiOwner' ])->name('registrasi.owner');
 
 //customer
 Route::get('/halaman/utama/customer', [customerController::class, 'index'])->name('halaman.customer');
