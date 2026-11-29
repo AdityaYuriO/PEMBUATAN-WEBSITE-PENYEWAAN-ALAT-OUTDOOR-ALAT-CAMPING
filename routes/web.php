@@ -104,3 +104,44 @@ Route::prefix('wilayah')->name('wilayah.')->group(function () {
 
 
 //hamdan programmer handal
+
+
+//padli embe
+
+//farel josjis
+
+
+//mejeh ey 
+
+
+
+
+
+//farel bau 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//edy
+
+
+
+
+
+
+
+//nindy modol wae
