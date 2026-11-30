@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\http\Controllers\Auth\registrasiController;
+use App\Http\Controllers\Auth\registrasiController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\Auth\loginController;
 use App\Http\Controllers\customerController;
@@ -9,139 +9,60 @@ use App\Http\Controllers\operatorController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
 
-//Login
-Route::get('/liginn', [loginController::class, 'index'])->name('halaman.login');
-Route::post('/registrasi', [registrasiController::class, 'registrasi'])->name('registrasi.customer');
-Route::get('/halaman/registrasi', [registrasiController::class, 'index'])->name("halaman.registrasi");
-Route::post('/login', [loginController::class, 'login'])->name('login.masuk');
-Route::get('/', [registrasiController::class, 'indexOwner'])->name('halaman.registrasi.owner');
-Route::post('/registrasi/owner', [ registrasiController::class, 'registrasiOwner' ])->name('registrasi.owner');
+// Halaman Utama Pengunjung (Landing & Katalog Mitra RimbaRent)
+Route::get('/', function () {
+    return view('pengunjung.index');
+})->name('halaman.pengunjung');
 
-//customer
+// Katalog Alat & Paket Mitra
+Route::get('/mitra/{id}/katalog', function ($id) {
+    return view('pengunjung.katalog', ['mitraId' => $id]);
+})->name('mitra.katalog');
+
+
+// Halaman Keranjang Sewa
+Route::get('/keranjang', function () {
+    return view('pengunjung.keranjang');
+})->name('halaman.keranjang');
+
+// Halaman Pembayaran / Checkout Sewa
+Route::get('/pembayaran', function () {
+    return view('pengunjung.pembayaran');
+})->name('halaman.pembayaran');
+
+Route::get('/qris-image/{filename}', function ($filename) {
+    $path = storage_path('app/public/qris/' . $filename);
+    if (!file_exists($path)) {
+        abort(404);
+    }
+    return response()->file($path);
+})->name('qris.image');
+
+
+// Login & Registrasi
+Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
+Route::post('/login', [loginController::class, 'login'])->name('login.masuk');
+Route::get('/halaman/registrasi', [registrasiController::class, 'index'])->name('halaman.registrasi');
+Route::post('/registrasi', [registrasiController::class, 'registrasi'])->name('registrasi.customer');
+Route::get('/registrasi/owner', [registrasiController::class, 'indexOwner'])->name('halaman.registrasi.owner');
+Route::post('/registrasi/owner', [registrasiController::class, 'registrasiOwner'])->name('registrasi.owner');
+
+// Customer
 Route::get('/halaman/utama/customer', [customerController::class, 'index'])->name('halaman.customer');
 
-//operator
+// Operator
 Route::get('/halaman/utama/operator', [operatorController::class, 'index'])->name('halaman.operator');
 
-//Owner
+// Owner
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 
-//super Admin
+// Super Admin
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // Route Wilayah
 Route::prefix('wilayah')->name('wilayah.')->group(function () {
-
-    // Mengambil semua provinsi
-
-    Route::get('/provinces', [WilayahController::class, 'provinces'])
-        ->name('provinces');
-
-    // Mengambil kabupaten/kota berdasarkan provinsi
-    Route::get('/regencies/{provinceId}', [WilayahController::class, 'regencies'])
-        ->name('regencies');
-
-    // Mengambil kecamatan berdasarkan kabupaten/kota
-    Route::get('/districts/{regencyId}', [WilayahController::class, 'districts'])
-        ->name('districts');
-
-    // Mengambil desa/kelurahan berdasarkan kecamatan
-    Route::get('/villages/{districtId}', [WilayahController::class, 'villages'])
-        ->name('villages');
+    Route::get('/provinces', [WilayahController::class, 'provinces'])->name('provinces');
+    Route::get('/regencies/{provinceId}', [WilayahController::class, 'regencies'])->name('regencies');
+    Route::get('/districts/{regencyId}', [WilayahController::class, 'districts'])->name('districts');
+    Route::get('/villages/{districtId}', [WilayahController::class, 'villages'])->name('villages');
 });
-
-
-//hamdan programmer handal
-
-
-//padli embe
-
-//farel josjis
-
-
-//mejeh ey 
-
-
-
-
-
-//farel bau 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//edy
-
-
-
-
-
-
-
-//nindy modol wae
