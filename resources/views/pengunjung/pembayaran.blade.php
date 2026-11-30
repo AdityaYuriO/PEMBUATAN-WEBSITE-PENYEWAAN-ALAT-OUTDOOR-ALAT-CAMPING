@@ -412,7 +412,7 @@
                 <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Kode Booking Pengambilan</p>
                 <p id="kodeBookingText" class="text-2xl font-extrabold text-rimba-primary tracking-widest mt-1">RMB-8492</p>
             </div>
-            <a href="{{ route('halaman.pengunjung') }}" onclick="localStorage.removeItem('rimbarent_cart')" class="block w-full py-3.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-bold transition">
+            <a href="{{ route('halaman.konfirmasi') }}" onclick="localStorage.removeItem('rimbarent_cart')" class="block w-full py-3.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-bold transition">
                 Selesai & Kembali ke Beranda
             </a>
         </div>

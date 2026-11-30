@@ -24,10 +24,10 @@ class loginController extends Controller
 
         $user = Auth::user();
 
-        switch($user->role_id) {
-            case '1' :
-                return redirect()->route('halaman.customer')->with('success', 'Berhasil Login Ke Halaman Customer');
-            break;
+       switch($user->role_id) {
+    case '1' :
+        return redirect()->route('halaman.pengunjung')->with('success', 'Berhasil Login!');
+    break;
 
             case '2' :
                 return redirect()->route('halaman.operator')->with('success', 'Berhasil Login Ke Halaman Operator');

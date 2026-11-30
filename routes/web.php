@@ -38,6 +38,24 @@ Route::get('/qris-image/{filename}', function ($filename) {
     return response()->file($path);
 })->name('qris.image');
 
+Route::get('/keranjang', function () {
+    if (!Auth::check()) {
+        return redirect()->route('login.masuk')
+            ->with('info', 'Silakan daftar akun terlebih dahulu untuk membuka keranjang dan menyewa alat.');
+    }
+    return view('pengunjung.keranjang');
+})->name('halaman.keranjang');
+
+Route::post('/logout', function (\Illuminate\Http\Request $request) {
+    \Illuminate\Support\Facades\Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect()->route('halaman.pengunjung');
+})->name('logout');
+
+Route::get('/konfirmasi', function () {
+    return view('pengunjung.konfirmasi');
+})->name('halaman.konfirmasi');
 
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');

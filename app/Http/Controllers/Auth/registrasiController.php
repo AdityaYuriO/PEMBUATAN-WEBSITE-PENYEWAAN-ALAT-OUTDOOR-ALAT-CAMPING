@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\Customer;
 use App\Models\Owner;
 use App\Models\Rental;
+use App\Models\Role;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class registrasiController extends Controller
@@ -38,8 +40,8 @@ class registrasiController extends Controller
             'no_tel_kontak_darurat' => 'required|numeric',
             'identitas' => 'required',
             'nomor_identitas' => 'required|numeric',
-            'foto_identitas' => 'required|image|mimes:jpg,png|max:2048',
-            'foto_diri' => "required|image|mimes:jpg,png|max:2048",
+            'foto_identitas' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+            'foto_diri' => "required|image|mimes:jpg,jpeg,png|max:2048",
             'syarat1' => "required",
             'syarat2' => 'required',
             'syarat3' => 'required',
@@ -49,40 +51,43 @@ class registrasiController extends Controller
             'foto_identitas.mimes' => "Foto Identitas Harus berbentuk PNG atau JPG",
             'foto_identitas.max' => "Foto Identitas maximal 2MB",
 
-            'foto_diri.required' => "Foro Diri Harus Di isi",
+            'foto_diri.required' => "Foto Diri Harus Di isi",
             'foto_diri.image' => "Harus Berbentuk Foto",
-            'foto_diri.mimes' => "Foto Diri harus berbentuk PNG atau JPG ",
+            'foto_diri.mimes' => "Foto Diri harus berbentuk PNG atau JPG",
             'foto_diri.max' => "Foto Diri Maximal 2MB",
         ]);
 
-        if ( !$request->syarat1 || !$request->syarat2 || !$request->syarat3 ) {
+        if (!$request->syarat1 || !$request->syarat2 || !$request->syarat3) {
             return back()->withInput()->with('error', 'Syarat Tidak Terpenuhi');
         }
 
-
-        if($request->sandi1 !== $request->sandi2) {
+        if ($request->sandi1 !== $request->sandi2) {
             return back()->withInput()->with('error', 'Sandi Tidak Sama');
         }
 
-        $emaill = User::where('email', $request->email);
-            if ( $emaill == $request->email ) {
-                return back()->withInput()->with('error', 'Email Sudah Terdaftar');
-            }
+        if (User::where('email', $request->email)->exists()) {
+            return back()->withInput()->with('error', 'Email Sudah Terdaftar');
+        }
 
+        // 1. Simpan file terlebih dahulu sebelum User::create
+        $foto_diri = $request->file('foto_diri')->store('foto_diri', 'public');
+        $foto_identitas = $request->file('foto_identitas')->store('foto_identitas', 'public');
 
+        // 2. Pastikan role id=1 tersedia agar tidak error foreign key
+        Role::firstOrCreate(['id' => 1], ['nama_role' => 'customer']);
+
+        // 3. Simpan ke tabel users
         $user = User::create([
             'name' => $request->nama_lengkap,
             'email' => $request->email,
             'password' => Hash::make($request->sandi1),
             'no_tel' => $request->no_tel,
-            'foto' => $request->foto_diri,
+            'foto' => $foto_diri,
             'role_id' => '1',
             'status' => 'aktif',
         ]);
 
-        $foto_diri = $request->file('foto_diri')->store('foto_diri', 'public');
-        $foto_identitas = $request->file('foto_identitas')->store('foto_identitas', 'public');
-
+        // 4. Simpan ke tabel customers (posisi foto_identitas & foto_diri sudah dibenarkan)
         Customer::create([
             'user_id' => $user->id,
             'nama_lengkap' => $request->nama_lengkap,
@@ -103,9 +108,12 @@ class registrasiController extends Controller
             'no_tel_kontak_darurat' => $request->no_tel_kontak_darurat,
             'identitas' => $request->identitas,
             'nomor_identitas' => $request->nomor_identitas,
-            'foto_identitas' => $foto_diri,
-            'foto_diri' => $foto_identitas,
+            'foto_identitas' => $foto_identitas,
+            'foto_diri' => $foto_diri,
         ]);
+
+       // 5. Arahkan ke halaman login terlebih dahulu setelah berhasil daftar
+        return redirect()->route('halaman-login')->with('success', 'Pendaftaran berhasil! Silakan masuk menggunakan akun yang baru dibuat.');
     }
 
     public function indexOwner() {
@@ -123,7 +131,7 @@ class registrasiController extends Controller
         return 'OWN-' . str_pad($nomor, 5, '0', STR_PAD_LEFT);
     }
 
-    public function registrasiOwner( Request $request) {
+    public function registrasiOwner(Request $request) {
         $request->validate([
             'nama_lengkap' => 'required',
             'tempat_lahir' => 'required',
@@ -159,7 +167,6 @@ class registrasiController extends Controller
             'foto_identitas.image' => "Foto Identitas harus berupa Foto",
             'foto_identitas.mimes' => "Foto Identitas harus dalam bentuk PNG dan JPG",
             'foto_identitas.max' => "Foto Identitas Maximal 2MB",
-
         ]);
 
         $email = User::where('email', $request->email)->exists();
@@ -168,30 +175,27 @@ class registrasiController extends Controller
         }
 
         $emailRental = Rental::where('email', $request->email_usaha)->exists();
-        if ( $emailRental ) {
+        if ($emailRental) {
             return back()->with('error', 'Email Rental Sudah Terdaftar');
         }
 
-        if( $request->password !== $request->password2 ) {
+        if ($request->password !== $request->password2) {
             return back()->with('error', 'Sandi Tidak Selaras');
         }
-
-
 
         $foto_profil = $request->file('foto_profil')->store('foto_diri', 'public');
         $foto_identitas = $request->file('foto_identitas')->store('foto_identitas', 'public');
         $logo = $request->file('logo')->store('logo', 'public');
 
-
         $user = User::create([
-                'name' => $request->nama_lengkap,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'no_tel' => $request->no_tel,
-                'foto' => $foto_profil,
-                'role_id' => '3',
-                'status' => 'aktif',
-            ]);
+            'name' => $request->nama_lengkap,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'no_tel' => $request->no_tel,
+            'foto' => $foto_profil,
+            'role_id' => '3',
+            'status' => 'aktif',
+        ]);
 
         $owner = Owner::create([
             'user_id' => $user->id,
@@ -224,7 +228,5 @@ class registrasiController extends Controller
         ]);
 
         return redirect()->route('halaman-login')->with('success', 'data owner berhasil ditambah');
-
-
     }
 }
