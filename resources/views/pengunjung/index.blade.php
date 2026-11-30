@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RimbaRent — Sewa Alat Outdoor & Camping Terdekat</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,9 +43,11 @@
             <div class="flex items-center justify-between h-20 gap-4">
                 
                 <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
-                    <div class="w-10 h-10 rounded-xl bg-rimba-coral flex items-center justify-center text-white font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
-                        R
-                    </div>
+                    <img 
+                        src="{{ asset('images/logo-rimbarent.png') }}" 
+                        alt="Logo RimbaRent" 
+                        class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
+                    >
                     <div>
                         <span class="block text-white font-extrabold text-lg tracking-tight leading-none">RimbaRent</span>
                         <span class="block text-[10px] font-semibold text-emerald-200/80 tracking-widest uppercase mt-1">Sewa Alat Outdoor</span>
@@ -74,7 +78,7 @@
                             placeholder="Cari tenda, carrier, atau nama rental outdoor..." 
                             class="w-full h-11 pl-4 pr-12 rounded-xl bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral shadow-inner"
                         >
-                        <button type="button" onclick="filterMitra()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition">
+                        <button type="button" onclick="filterMitra()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
@@ -143,7 +147,7 @@
     </header>
 
     <!-- ================= HERO SECTION ================= -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
         <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-8 sm:p-12 lg:p-14 shadow-xl">
             <div class="hidden lg:block absolute right-0 bottom-0 w-[460px] h-full pointer-events-none select-none">
                 <svg viewBox="0 0 460 360" fill="none" class="w-full h-full object-cover">
@@ -188,6 +192,63 @@
 
     <!-- ================= KATALOG REKOMENDASI MITRA RENTAL ================= -->
     <main id="katalog-mitra" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+
+        <!-- ================= IKLAN UTAMA FULL-WIDTH ================= -->
+        <div class="mb-8 w-full">
+            <div class="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-lg hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12">
+                
+                <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-white via-white to-rimba-soft/60">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2.5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
+                                ★ Iklan Utama
+                            </span>
+                            <span class="text-xs font-bold text-rimba-primary">
+                                • Info Sewa Outdoor
+                            </span>
+                        </div>
+
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                            Sewa Paket Camping 3 Hari, <span class="text-rimba-coral">Bonus Headlamp & Matras!</span>
+                        </h3>
+
+                        <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-2xl">
+                            Berlaku untuk ambil langsung di toko mitra terverifikasi RimbaRent selama kuota promo tersedia.
+                        </p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-emerald-700">
+                            ✓ Ambil di Toko Gratis • Unit Tercek
+                        </span>
+
+                        <a href="#mitraGrid" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-xs transition">
+                            <span>Jelajahi Mitra</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative min-h-[190px] sm:min-h-[220px] bg-rimba-dark overflow-hidden">
+                    <img 
+                        src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80" 
+                        alt="Promo Camping RimbaRent" 
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-rimba-dark/80 via-rimba-dark/20 to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4 text-white">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-rimba-coral text-[10px] font-extrabold uppercase">
+                            Paket Lengkap
+                        </span>
+                        <p class="text-xs font-bold text-white/95 mt-1 leading-tight">
+                            Tenda • Carrier • Alat Masak
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -232,7 +293,7 @@
     <footer class="bg-white border-t border-slate-200/80 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-rimba-primary text-white font-extrabold text-sm flex items-center justify-center">R</div>
+                <img src="{{ asset('images/logo-rimbarent.png') }}" alt="Logo RimbaRent" class="w-8 h-8 rounded-full object-cover border border-slate-200">
                 <span class="font-extrabold text-slate-900 text-sm">RimbaRent</span>
                 <span class="text-xs text-slate-400">• Platform Sewa Alat Outdoor</span>
             </div>
@@ -287,7 +348,9 @@
             { id: 6, nama: "Nusantara Gear Rental", inisial: "NG", rating: 4.8, ulasan: 276, lokasi: "Sukajadi, Kota Bandung", lat: -6.8879, lng: 107.5961, status: "Buka", buka24Jam: false, populer: true, spesialis: "Carrier 60L, Nesting Set, Lampu Tenda", hargaMulai: "15.000", bannerTheme: "from-[#193A28] to-[#2B5D41]" },
             { id: 3, nama: "Basecamp Camp & Hike", inisial: "BC", rating: 4.7, ulasan: 189, lokasi: "Dago Atas, Kota Bandung", lat: -6.8685, lng: 107.6215, status: "Tutup", buka24Jam: false, populer: false, spesialis: "Sepatu Gunung, Jaket Waterproof, Headlamp", hargaMulai: "15.000", bannerTheme: "from-[#142F21] to-[#234C36]" },
             { id: 2, nama: "Puncak Gear Outdoor", inisial: "PG", rating: 4.8, ulasan: 215, lokasi: "Lembang, Bandung Barat", lat: -6.8115, lng: 107.6175, status: "Buka", buka24Jam: true, populer: true, spesialis: "Tenda Kapasitas 4P–6P, Kompor, Tracking Pole", hargaMulai: "15.000", bannerTheme: "from-[#1E4430] to-[#326B4D]" },
-            { id: 5, nama: "Ciwidey Trekking Hub", inisial: "CT", rating: 4.6, ulasan: 128, lokasi: "Ciwidey, Kab. Bandung", lat: -7.0942, lng: 107.4453, status: "Buka", buka24Jam: false, populer: false, spesialis: "Tenda Ultralight, Sleeping Bag Polar, Matras", hargaMulai: "15.000", bannerTheme: "from-[#163524] to-[#27563C]" }
+            { id: 5, nama: "Ciwidey Trekking Hub", inisial: "CT", rating: 4.6, ulasan: 128, lokasi: "Ciwidey, Kab. Bandung", lat: -7.0942, lng: 107.4453, status: "Buka", buka24Jam: false, populer: false, spesialis: "Tenda Ultralight, Sleeping Bag Polar, Matras", hargaMulai: "15.000", bannerTheme: "from-[#163524] to-[#27563C]" },
+            { id: 7, nama: "Rinjani Basecamp Rental", inisial: "RB", rating: 4.8, ulasan: 194, lokasi: "Antapani, Kota Bandung", lat: -6.9154, lng: 107.6612, status: "Buka", buka24Jam: false, populer: true, spesialis: "Paket Tektok, Daypack 30L, Trekking Pole", hargaMulai: "15.000", bannerTheme: "from-[#1B3E2B] to-[#2E6446]" },
+            { id: 8, nama: "Sunda Camp Supply", inisial: "SC", rating: 4.7, ulasan: 156, lokasi: "Cibiru, Kota Bandung", lat: -6.9218, lng: 107.7215, status: "Buka", buka24Jam: true, populer: false, spesialis: "Kompor Windproof, Grill Set, Kursi Lipat", hargaMulai: "15.000", bannerTheme: "from-[#142F21] to-[#234C36]" }
         ];
 
         const routeDistanceCache = {};
@@ -325,6 +388,52 @@
 
         let currentFilter = 'all';
 
+        function renderIklanSisipan(iklanKe) {
+            return `
+                <div class="col-span-full my-2 group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-8 p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-r from-[#132E20] via-rimba-primary to-[#235439] text-white">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold uppercase tracking-wider">
+                                    ✦ Rekomendasi Sponsor #${iklanKe}
+                                </span>
+                                <span class="text-[11px] font-semibold text-emerald-200/90">
+                                    Booking Lebih Awal • Stok Terjamin
+                                </span>
+                            </div>
+
+                            <h3 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
+                                Rencanakan Trip Akhir Pekanmu Tanpa Takut Kehabisan Tenda & Carrier!
+                            </h3>
+
+                            <p class="text-xs sm:text-sm text-emerald-100/85 mt-1.5 max-w-2xl">
+                                Semua perlengkapan di mitra RimbaRent telah melalui proses pembersihan dan cek fisik sebelum jadwal pengambilan di toko.
+                            </p>
+                        </div>
+
+                        <div class="mt-5 flex flex-wrap items-center gap-3">
+                            <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}" class="px-5 py-2.5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-md transition">
+                                Cek Keranjang Sewa →
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 relative min-h-[170px] bg-rimba-dark overflow-hidden">
+                        <img 
+                            src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80" 
+                            alt="Tenda Camping Malam" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                        <div class="absolute bottom-3.5 left-4 right-4 text-white">
+                            <p class="text-xs font-extrabold">Paket Lengkap Mulai Rp 45.000/hari</p>
+                            <p class="text-[11px] text-white/80 mt-0.5">Tenda Dome • Sleeping Bag • Kompor</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         async function renderMitras() {
             const grid = document.getElementById('mitraGrid');
             const emptyState = document.getElementById('emptyState');
@@ -356,7 +465,9 @@
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map((mitra, index) => {
+            let html = '';
+
+            filtered.forEach((mitra, index) => {
                 const isBuka = mitra.status === 'Buka';
                 const statusBadge = isBuka 
                     ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Buka</span>`
@@ -364,7 +475,7 @@
                 const terdekatTag = index === 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rimba-coral text-white text-[10px] font-extrabold shadow-xs">Terdekat</span>` : '';
                 const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${mitra.lat},${mitra.lng}`;
 
-                return `
+                html += `
                 <article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                     <div>
                         <div class="relative h-32 bg-gradient-to-br ${mitra.bannerTheme} p-4 overflow-hidden">
@@ -415,7 +526,14 @@
                         </a>
                     </div>
                 </article>`;
-            }).join('');
+
+                // Tiap setelah 6 item munculkan iklan
+                if ((index + 1) % 6 === 0 && index !== filtered.length - 1) {
+                    html += renderIklanSisipan(Math.floor((index + 1) / 6));
+                }
+            });
+
+            grid.innerHTML = html;
         }
 
         function setFilter(filter, btn) {

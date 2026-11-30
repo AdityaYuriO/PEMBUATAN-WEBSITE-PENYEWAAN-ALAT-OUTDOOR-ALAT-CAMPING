@@ -113,7 +113,7 @@ class registrasiController extends Controller
         ]);
 
        // 5. Arahkan ke halaman login terlebih dahulu setelah berhasil daftar
-        return redirect()->route('halaman-login')->with('success', 'Pendaftaran berhasil! Silakan masuk menggunakan akun yang baru dibuat.');
+        return redirect()->route('halaman.login')->with('success', 'Pendaftaran berhasil! Silakan masuk menggunakan akun yang baru dibuat.');
     }
 
     public function indexOwner() {
