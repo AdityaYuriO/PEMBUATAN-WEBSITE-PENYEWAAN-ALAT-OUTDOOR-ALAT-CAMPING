@@ -146,108 +146,94 @@
         </div>
     </header>
 
-    <!-- ================= HERO SECTION ================= -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-8 sm:p-12 lg:p-14 shadow-xl">
-            <div class="hidden lg:block absolute right-0 bottom-0 w-[460px] h-full pointer-events-none select-none">
-                <svg viewBox="0 0 460 360" fill="none" class="w-full h-full object-cover">
-                    <circle cx="340" cy="72" r="24" fill="#FEF3C7" fill-opacity="0.15"/>
-                    <path d="M90 360L235 125L380 360H90Z" fill="#235139"/>
-                    <path d="M230 360L355 150L480 360H230Z" fill="#183A28"/>
-                    <path d="M250 325L315 215L380 325H250Z" fill="#DC765B"/>
-                    <path d="M315 215L380 325H338L315 215Z" fill="#B85A41"/>
-                    <path d="M294 325L315 262L336 325H294Z" fill="#132E20"/>
-                    <rect x="60" y="325" width="400" height="35" fill="#122B1E"/>
-                </svg>
-            </div>
+    <!-- ================= POLA 1: ASYMMETRIC HERO (65%) + IKLAN UTAMA (35%) ================= -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- KIRI (8 Kolom / ~65%): HERO BANNER UTAMA -->
+            <div class="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-7 sm:p-10 lg:p-11 shadow-xl flex flex-col justify-between">
+                <div class="hidden sm:block absolute right-0 bottom-0 w-[340px] h-full pointer-events-none select-none opacity-90">
+                    <svg viewBox="0 0 460 360" fill="none" class="w-full h-full object-cover">
+                        <circle cx="340" cy="72" r="24" fill="#FEF3C7" fill-opacity="0.15"/>
+                        <path d="M90 360L235 125L380 360H90Z" fill="#235139"/>
+                        <path d="M230 360L355 150L480 360H230Z" fill="#183A28"/>
+                        <path d="M250 325L315 215L380 325H250Z" fill="#DC765B"/>
+                        <path d="M315 215L380 325H338L315 215Z" fill="#B85A41"/>
+                        <path d="M294 325L315 262L336 325H294Z" fill="#132E20"/>
+                        <rect x="60" y="325" width="400" height="35" fill="#122B1E"/>
+                    </svg>
+                </div>
 
-            <div class="relative z-10 max-w-xl">
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold mb-5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Platform Sewa Perlengkapan Outdoor Terverifikasi
-                </span>
-                
-                <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.15]">
-                    Jelajahi Alam Tanpa Ribet Beli Alat!
-                </h1>
-                
-                <p class="mt-4 text-sm sm:text-base text-emerald-100/85 leading-relaxed">
-                    Pilih mitra rental outdoor terdekat dari lokasimu, cek ketersediaan stok secara real-time, dan langsung angkut perlengkapan camping terbaik.
-                </p>
+                <div class="relative z-10 max-w-lg">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Platform Sewa Perlengkapan Outdoor Terverifikasi
+                    </span>
+                    
+                    <h1 class="text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-white tracking-tight leading-[1.15]">
+                        Jelajahi Alam Tanpa Ribet Beli Alat!
+                    </h1>
+                    
+                    <p class="mt-3.5 text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+                        Pilih mitra rental outdoor terdekat dari lokasimu, cek ketersediaan stok secara real-time, dan langsung angkut perlengkapan camping terbaik.
+                    </p>
+                </div>
 
-                <div class="mt-8 flex flex-wrap items-center gap-4">
-                    <a href="#katalog-mitra" class="px-6 py-3.5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-sm font-bold shadow-lg shadow-rimba-coral/30 transition transform hover:-translate-y-0.5">
+                <div class="relative z-10 mt-7 flex flex-wrap items-center gap-3">
+                    <a href="#katalog-mitra" class="px-5 py-3 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs sm:text-sm font-bold shadow-lg shadow-rimba-coral/30 transition transform hover:-translate-y-0.5">
                         Jelajahi Rental Terdekat
                     </a>
 
                     @if(!Auth::check())
-                        <a href="{{ route('halaman.registrasi.owner') }}" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-bold transition">
+                        <a href="{{ route('halaman.registrasi.owner') }}" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs font-bold transition">
                             Daftar Sebagai Mitra Toko
                         </a>
                     @endif
                 </div>
             </div>
+
+            <!-- KANAN (4 Kolom / ~35%): KARTU IKLAN UTAMA -->
+            <aside class="lg:col-span-4 group relative overflow-hidden rounded-3xl bg-[#0F261A] shadow-xl border border-emerald-900/20 flex flex-col justify-between min-h-[260px]">
+                <img 
+                    src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=85" 
+                    alt="Promo Paket Camping" 
+                    class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-45"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0B1E14] via-[#133021]/85 to-[#163524]/40"></div>
+
+                <div class="relative z-10 p-6 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                        ✦ Iklan Utama
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-emerald-200 text-[10px] font-bold">
+                        Promo Akhir Pekan
+                    </span>
+                </div>
+
+                <div class="relative z-10 p-6 pt-2 space-y-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug">
+                            Sewa Paket Camping 3 Hari, <span class="text-amber-300">Gratis Headlamp & Matras!</span>
+                        </h2>
+                        <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">
+                            Berlaku untuk ambil langsung di toko mitra terverifikasi selama stok tersedia.
+                        </p>
+                    </div>
+
+                    <div class="pt-1">
+                        <a href="#mitraGrid" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-rimba-soft text-rimba-primary text-xs font-extrabold shadow-md transition">
+                            <span>Pilih Mitra Terdekat</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </aside>
+
         </div>
     </section>
 
     <!-- ================= KATALOG REKOMENDASI MITRA RENTAL ================= -->
     <main id="katalog-mitra" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-
-        <!-- ================= IKLAN UTAMA FULL-WIDTH ================= -->
-        <div class="mb-8 w-full">
-            <div class="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-lg hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12">
-                
-                <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-white via-white to-rimba-soft/60">
-                    <div>
-                        <div class="flex items-center gap-2 mb-2.5">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
-                                ★ Iklan Utama
-                            </span>
-                            <span class="text-xs font-bold text-rimba-primary">
-                                • Info Sewa Outdoor
-                            </span>
-                        </div>
-
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                            Sewa Paket Camping 3 Hari, <span class="text-rimba-coral">Bonus Headlamp & Matras!</span>
-                        </h3>
-
-                        <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-2xl">
-                            Berlaku untuk ambil langsung di toko mitra terverifikasi RimbaRent selama kuota promo tersedia.
-                        </p>
-                    </div>
-
-                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                        <span class="text-xs font-bold text-emerald-700">
-                            ✓ Ambil di Toko Gratis • Unit Tercek
-                        </span>
-
-                        <a href="#mitraGrid" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-xs transition">
-                            <span>Jelajahi Mitra</span>
-                            <span>→</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 relative min-h-[190px] sm:min-h-[220px] bg-rimba-dark overflow-hidden">
-                    <img 
-                        src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80" 
-                        alt="Promo Camping RimbaRent" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                    >
-                    <div class="absolute inset-0 bg-gradient-to-t from-rimba-dark/80 via-rimba-dark/20 to-transparent"></div>
-                    <div class="absolute bottom-4 left-4 right-4 text-white">
-                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-rimba-coral text-[10px] font-extrabold uppercase">
-                            Paket Lengkap
-                        </span>
-                        <p class="text-xs font-bold text-white/95 mt-1 leading-tight">
-                            Tenda • Carrier • Alat Masak
-                        </p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
 
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div>
@@ -390,45 +376,47 @@
 
         function renderIklanSisipan(iklanKe) {
             return `
-                <div class="col-span-full my-2 group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12">
-                    <div class="lg:col-span-8 p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-r from-[#132E20] via-rimba-primary to-[#235439] text-white">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2 mb-2">
-                                <span class="px-2.5 py-0.5 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold uppercase tracking-wider">
-                                    ✦ Rekomendasi Sponsor #${iklanKe}
-                                </span>
-                                <span class="text-[11px] font-semibold text-emerald-200/90">
-                                    Booking Lebih Awal • Stok Terjamin
-                                </span>
+                <div class="col-span-full my-2 group relative overflow-hidden rounded-[28px] bg-white p-1.5 shadow-lg border border-emerald-200/80">
+                    <div class="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#F9FBF9] via-white to-rimba-soft/80 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        
+                        <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white relative">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=500&q=80" 
+                                    alt="Gear Camping" 
+                                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                >
                             </div>
 
-                            <h3 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
-                                Rencanakan Trip Akhir Pekanmu Tanpa Takut Kehabisan Tenda & Carrier!
-                            </h3>
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-rimba-primary text-white text-[10px] font-extrabold uppercase tracking-wider">
+                                        ✦ Rekomendasi Sponsor #${iklanKe}
+                                    </span>
+                                    <span class="text-xs font-bold text-rimba-coral">
+                                        • Siap Berangkat Akhir Pekan
+                                    </span>
+                                </div>
 
-                            <p class="text-xs sm:text-sm text-emerald-100/85 mt-1.5 max-w-2xl">
-                                Semua perlengkapan di mitra RimbaRent telah melalui proses pembersihan dan cek fisik sebelum jadwal pengambilan di toko.
-                            </p>
+                                <h3 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                                    Amankan Tenda, Carrier & Alat Masak Sebelum Kehabisan Stok!
+                                </h3>
+
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-semibold text-slate-600 pt-0.5">
+                                    <span class="text-emerald-700">✓ Ambil Langsung di Toko</span>
+                                    <span class="text-emerald-700">✓ Unit Bersih & Terawat</span>
+                                    <span class="text-emerald-700">✓ Konfirmasi Cepat</span>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="mt-5 flex flex-wrap items-center gap-3">
-                            <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}" class="px-5 py-2.5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-md transition">
-                                Cek Keranjang Sewa →
+                        <div class="shrink-0 flex items-center justify-end">
+                            <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-extrabold shadow-md transition transform hover:-translate-y-0.5">
+                                <span>Cek Keranjang Sewa</span>
+                                <span>→</span>
                             </a>
                         </div>
-                    </div>
 
-                    <div class="lg:col-span-4 relative min-h-[170px] bg-rimba-dark overflow-hidden">
-                        <img 
-                            src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80" 
-                            alt="Tenda Camping Malam" 
-                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        >
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                        <div class="absolute bottom-3.5 left-4 right-4 text-white">
-                            <p class="text-xs font-extrabold">Paket Lengkap Mulai Rp 45.000/hari</p>
-                            <p class="text-[11px] text-white/80 mt-0.5">Tenda Dome • Sleeping Bag • Kompor</p>
-                        </div>
                     </div>
                 </div>
             `;
@@ -527,7 +515,7 @@
                     </div>
                 </article>`;
 
-                // Tiap setelah 6 item munculkan iklan
+                // Tiap setelah 6 item munculkan iklan sisipan full-width
                 if ((index + 1) % 6 === 0 && index !== filtered.length - 1) {
                     html += renderIklanSisipan(Math.floor((index + 1) / 6));
                 }
