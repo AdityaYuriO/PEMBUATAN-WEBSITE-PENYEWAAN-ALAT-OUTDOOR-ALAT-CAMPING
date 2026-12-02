@@ -81,7 +81,7 @@ Route::get('/halaman/operator/servis-kondisi/catat-baru', [operatorController::c
 Route::get('/halaman/operator/riwayat-transaksi', [operatorController::class, 'riwayatTransaksi'])->name('operator.riwayat.transaksi');
 Route::get('/halaman/operator/riwayat-transaksi/detail/{kode?}', [operatorController::class, 'detailTransaksi'])->name('operator.detail.transaksi');
 Route::get('/halaman/operator/jadwal-lengkap', [operatorController::class, 'jadwalLengkap'])->name('operator.jadwal.lengkap');
-
+Route::get('/halaman/operator/stok-ketersediaan/tambah-paket', [operatorController::class, 'tambahPaket'])->name('operator.tambah.paket');
 // Owner
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 
