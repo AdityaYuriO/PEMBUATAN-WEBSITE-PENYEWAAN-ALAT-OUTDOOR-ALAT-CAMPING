@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RimbaRent — Sewa Alat Outdoor & Camping Terdekat</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
     
-    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -42,18 +42,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20 gap-4">
                 
-                <!-- Brand Logo -->
                 <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
-                    <div class="w-10 h-10 rounded-xl bg-rimba-coral flex items-center justify-center text-white font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
-                        R
-                    </div>
+                    <img 
+                        src="{{ asset('images/logo-rimbarent.png') }}" 
+                        alt="Logo RimbaRent" 
+                        class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
+                    >
                     <div>
                         <span class="block text-white font-extrabold text-lg tracking-tight leading-none">RimbaRent</span>
                         <span class="block text-[10px] font-semibold text-emerald-200/80 tracking-widest uppercase mt-1">Sewa Alat Outdoor</span>
                     </div>
                 </a>
 
-                <!-- Pemilih Lokasi (Auto-Detect GPS + Manual) -->
                 <div class="hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer border border-white/10 max-w-xs" onclick="toggleLocationModal()">
                     <svg class="w-4 h-4 text-rimba-coral shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
@@ -69,7 +69,6 @@
                     </div>
                 </div>
 
-                <!-- Search Bar Global -->
                 <div class="flex-1 max-w-xl hidden sm:block">
                     <div class="relative flex items-center">
                         <input 
@@ -79,7 +78,7 @@
                             placeholder="Cari tenda, carrier, atau nama rental outdoor..." 
                             class="w-full h-11 pl-4 pr-12 rounded-xl bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral shadow-inner"
                         >
-                        <button type="button" onclick="filterMitra()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition">
+                        <button type="button" onclick="filterMitra()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
@@ -87,82 +86,155 @@
                     </div>
                 </div>
 
-                <!-- Tombol Masuk & Daftar -->
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <a href="{{ route('halaman.login') }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white border border-white/25 hover:bg-white/10 transition">
-                        Masuk
+                <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                    <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}" 
+                       class="relative p-2 text-white hover:text-emerald-200 transition" title="Keranjang Sewa">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span id="navCartBadge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">
+                            0
+                        </span>
                     </a>
-                    <a href="{{ route('halaman.registrasi') }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-rimba-coral hover:bg-rimba-coralHover shadow-md shadow-rimba-coral/25 transition">
-                        Daftar
-                    </a>
+
+                    @if(Auth::check())
+                        <div class="h-7 w-px bg-white/15"></div>
+
+                        <div class="relative group">
+                            <button type="button" class="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer py-1">
+                                <div class="w-9 h-9 rounded-full bg-rimba-coral text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                                    {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                                </div>
+
+                                <div class="hidden sm:block">
+                                    <p class="text-xs font-extrabold text-white leading-tight">{{ Auth::user()->name }}</p>
+                                    <p class="text-[10px] font-medium text-emerald-300/90 leading-tight mt-0.5">Identitas Terverifikasi</p>
+                                </div>
+
+                                <svg class="w-3.5 h-3.5 text-emerald-200/80 ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+
+                            <div class="hidden group-hover:block absolute right-0 mt-1 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 text-xs">
+                                <a href="{{ route('halaman.keranjang') }}" class="block px-4 py-2.5 font-bold text-slate-700 hover:bg-rimba-soft hover:text-rimba-primary transition">
+                                    Keranjang Sewa Saya
+                                </a>
+                                <a href="{{ route('halaman.pembayaran') }}" class="block px-4 py-2.5 font-bold text-slate-700 hover:bg-rimba-soft hover:text-rimba-primary transition">
+                                    Lanjut Pembayaran
+                                </a>
+                                <div class="my-1 border-t border-slate-100"></div>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left px-4 py-2.5 font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                        Keluar (Logout)
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ route('halaman.login') }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white border border-white/25 hover:bg-white/10 transition">
+                            Masuk
+                        </a>
+                        <a href="{{ route('halaman.registrasi') }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-rimba-coral hover:bg-rimba-coralHover shadow-md shadow-rimba-coral/25 transition">
+                            Daftar
+                        </a>
+                    @endif
                 </div>
 
             </div>
         </div>
     </header>
 
-    <!-- ================= HERO SECTION SIMPEL & MODERN ================= -->
+    <!-- ================= POLA 1: ASYMMETRIC HERO (65%) + IKLAN UTAMA (35%) ================= -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-8 sm:p-12 lg:p-14 shadow-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             
-            <!-- Ilustrasi Gunung & Tenda Minimalis -->
-            <div class="hidden lg:block absolute right-0 bottom-0 w-[460px] h-full pointer-events-none select-none">
-                <svg viewBox="0 0 460 360" fill="none" class="w-full h-full object-cover">
-                    <circle cx="340" cy="72" r="24" fill="#FEF3C7" fill-opacity="0.15"/>
-                    <path d="M342 58C333.5 58 327 64.5 327 73C327 81.5 333.5 88 342 88C345.5 88 348.7 86.8 351.2 84.8C344.8 84.2 339.8 78.8 339.8 72.2C339.8 66.4 343.6 61.5 348.9 59.9C346.8 58.7 344.5 58 342 58Z" fill="#FDE68A" fill-opacity="0.7"/>
-                    <circle cx="240" cy="65" r="2" fill="#FFFFFF" fill-opacity="0.4"/>
-                    <circle cx="290" cy="110" r="1.5" fill="#FFFFFF" fill-opacity="0.3"/>
-                    <circle cx="395" cy="105" r="2" fill="#FFFFFF" fill-opacity="0.4"/>
-                    
-                    <path d="M90 360L235 125L380 360H90Z" fill="#235139"/>
-                    <path d="M230 360L355 150L480 360H230Z" fill="#183A28"/>
-                    
-                    <path d="M135 280L155 235L175 280H135Z" fill="#132E20"/>
-                    <path d="M130 315L155 260L180 315H130Z" fill="#132E20"/>
-                    <rect x="152" y="315" width="6" height="25" fill="#132E20"/>
+            <!-- KIRI (8 Kolom / ~65%): HERO BANNER UTAMA -->
+            <div class="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-7 sm:p-10 lg:p-11 shadow-xl flex flex-col justify-between">
+                <div class="hidden sm:block absolute right-0 bottom-0 w-[340px] h-full pointer-events-none select-none opacity-90">
+                    <svg viewBox="0 0 460 360" fill="none" class="w-full h-full object-cover">
+                        <circle cx="340" cy="72" r="24" fill="#FEF3C7" fill-opacity="0.15"/>
+                        <path d="M90 360L235 125L380 360H90Z" fill="#235139"/>
+                        <path d="M230 360L355 150L480 360H230Z" fill="#183A28"/>
+                        <path d="M250 325L315 215L380 325H250Z" fill="#DC765B"/>
+                        <path d="M315 215L380 325H338L315 215Z" fill="#B85A41"/>
+                        <path d="M294 325L315 262L336 325H294Z" fill="#132E20"/>
+                        <rect x="60" y="325" width="400" height="35" fill="#122B1E"/>
+                    </svg>
+                </div>
 
-                    <path d="M250 325L315 215L380 325H250Z" fill="#DC765B"/>
-                    <path d="M315 215L380 325H338L315 215Z" fill="#B85A41"/>
-                    <path d="M294 325L315 262L336 325H294Z" fill="#132E20"/>
+                <div class="relative z-10 max-w-lg">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Platform Sewa Perlengkapan Outdoor Terverifikasi
+                    </span>
                     
-                    <path d="M214 322C214 313 221 306 221 306C221 306 228 313 228 322C228 326 225 329 221 329C217 329 214 326 214 322Z" fill="#F59E0B"/>
-                    <path d="M218 323C218 318 221 314 221 314C221 314 224 318 224 323C224 325.5 222.5 327 221 327C219.5 327 218 325.5 218 323Z" fill="#FEF08A"/>
+                    <h1 class="text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-white tracking-tight leading-[1.15]">
+                        Jelajahi Alam Tanpa Ribet Beli Alat!
+                    </h1>
                     
-                    <rect x="60" y="325" width="400" height="35" fill="#122B1E"/>
-                </svg>
-            </div>
+                    <p class="mt-3.5 text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+                        Pilih mitra rental outdoor terdekat dari lokasimu, cek ketersediaan stok secara real-time, dan langsung angkut perlengkapan camping terbaik.
+                    </p>
+                </div>
 
-            <div class="relative z-10 max-w-xl">
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold mb-5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Platform Sewa Perlengkapan Outdoor Terverifikasi
-                </span>
-                
-                <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.15]">
-                    Jelajahi Alam Tanpa Ribet Beli Alat!
-                </h1>
-                
-                <p class="mt-4 text-sm sm:text-base text-emerald-100/85 leading-relaxed">
-                    Pilih mitra rental outdoor terdekat dari lokasimu, cek ketersediaan stok secara real-time, dan langsung angkut perlengkapan camping terbaik.
-                </p>
-
-                <div class="mt-8 flex flex-wrap items-center gap-4">
-                    <a href="#katalog-mitra" class="px-6 py-3.5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-sm font-bold shadow-lg shadow-rimba-coral/30 transition transform hover:-translate-y-0.5">
+                <div class="relative z-10 mt-7 flex flex-wrap items-center gap-3">
+                    <a href="#katalog-mitra" class="px-5 py-3 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs sm:text-sm font-bold shadow-lg shadow-rimba-coral/30 transition transform hover:-translate-y-0.5">
                         Jelajahi Rental Terdekat
                     </a>
 
-                    <a href="{{ route('halaman.registrasi.owner') }}" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-bold transition">
-                        Daftar Sebagai Mitra Toko
-                    </a>
+                    @if(!Auth::check())
+                        <a href="{{ route('halaman.registrasi.owner') }}" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs font-bold transition">
+                            Daftar Sebagai Mitra Toko
+                        </a>
+                    @endif
                 </div>
             </div>
+
+            <!-- KANAN (4 Kolom / ~35%): KARTU IKLAN UTAMA -->
+            <aside class="lg:col-span-4 group relative overflow-hidden rounded-3xl bg-[#0F261A] shadow-xl border border-emerald-900/20 flex flex-col justify-between min-h-[260px]">
+                <img 
+                    src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=85" 
+                    alt="Promo Paket Camping" 
+                    class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-45"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0B1E14] via-[#133021]/85 to-[#163524]/40"></div>
+
+                <div class="relative z-10 p-6 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                        ✦ Iklan Utama
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-emerald-200 text-[10px] font-bold">
+                        Promo Akhir Pekan
+                    </span>
+                </div>
+
+                <div class="relative z-10 p-6 pt-2 space-y-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug">
+                            Sewa Paket Camping 3 Hari, <span class="text-amber-300">Gratis Headlamp & Matras!</span>
+                        </h2>
+                        <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">
+                            Berlaku untuk ambil langsung di toko mitra terverifikasi selama stok tersedia.
+                        </p>
+                    </div>
+
+                    <div class="pt-1">
+                        <a href="#mitraGrid" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-rimba-soft text-rimba-primary text-xs font-extrabold shadow-md transition">
+                            <span>Pilih Mitra Terdekat</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </aside>
 
         </div>
     </section>
 
     <!-- ================= KATALOG REKOMENDASI MITRA RENTAL ================= -->
     <main id="katalog-mitra" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        
+
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -201,14 +273,13 @@
                 Reset Pencarian
             </button>
         </div>
-
     </main>
 
-    <!-- ================= FOOTER SIMPEL ================= -->
+    <!-- ================= FOOTER ================= -->
     <footer class="bg-white border-t border-slate-200/80 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-rimba-primary text-white font-extrabold text-sm flex items-center justify-center">R</div>
+                <img src="{{ asset('images/logo-rimbarent.png') }}" alt="Logo RimbaRent" class="w-8 h-8 rounded-full object-cover border border-slate-200">
                 <span class="font-extrabold text-slate-900 text-sm">RimbaRent</span>
                 <span class="text-xs text-slate-400">• Platform Sewa Alat Outdoor</span>
             </div>
@@ -216,7 +287,7 @@
         </div>
     </footer>
 
-    <!-- ================= MODAL PILIH & DETEKSI LOKASI ================= -->
+    <!-- ================= MODAL LOKASI ================= -->
     <div id="locationModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between mb-4">
@@ -224,7 +295,6 @@
                 <button type="button" onclick="toggleLocationModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-sm font-bold cursor-pointer">✕</button>
             </div>
 
-            <!-- Tombol Deteksi Otomatis GPS -->
             <button type="button" onclick="detectUserLocation(true)" class="w-full mb-4 px-4 py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
                 <svg class="w-4 h-4 text-rimba-coral" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
@@ -259,128 +329,38 @@
         let userLng = 107.6705;
 
         const mitras = [
-            {
-                id: 4,
-                nama: "Jejak Rimba Equip",
-                inisial: "JR",
-                rating: 4.9,
-                ulasan: 412,
-                lokasi: "Buah Batu, Kota Bandung",
-                lat: -6.9532,
-                lng: 107.6389,
-                status: "Buka",
-                buka24Jam: true,
-                populer: true,
-                spesialis: "Paket Camping Keluarga, Flysheet, Kursi Lipat",
-                hargaMulai: "15.000",
-                bannerTheme: "from-[#1B3E2B] to-[#2E6446]"
-            },
-            {
-                id: 1,
-                nama: "Rimba Adventure Bandung",
-                inisial: "R",
-                rating: 4.9,
-                ulasan: 340,
-                lokasi: "Coblong, Kota Bandung",
-                lat: -6.8898,
-                lng: 107.6143,
-                status: "Buka",
-                buka24Jam: false,
-                populer: true,
-                spesialis: "Tenda Dome, Carrier, Sleeping Bag",
-                hargaMulai: "15.000",
-                bannerTheme: "from-[#163524] to-[#28593E]"
-            },
-            {
-                id: 6,
-                nama: "Nusantara Gear Rental",
-                inisial: "NG",
-                rating: 4.8,
-                ulasan: 276,
-                lokasi: "Sukajadi, Kota Bandung",
-                lat: -6.8879,
-                lng: 107.5961,
-                status: "Buka",
-                buka24Jam: false,
-                populer: true,
-                spesialis: "Carrier 60L, Nesting Set, Lampu Tenda",
-                hargaMulai: "15.000",
-                bannerTheme: "from-[#193A28] to-[#2B5D41]"
-            },
-            {
-                id: 3,
-                nama: "Basecamp Camp & Hike",
-                inisial: "BC",
-                rating: 4.7,
-                ulasan: 189,
-                lokasi: "Dago Atas, Kota Bandung",
-                lat: -6.8685,
-                lng: 107.6215,
-                status: "Tutup",
-                buka24Jam: false,
-                populer: false,
-                spesialis: "Sepatu Gunung, Jaket Waterproof, Headlamp",
-                hargaMulai: "15.000",
-                bannerTheme: "from-[#142F21] to-[#234C36]"
-            },
-            {
-                id: 2,
-                nama: "Puncak Gear Outdoor",
-                inisial: "PG",
-                rating: 4.8,
-                ulasan: 215,
-                lokasi: "Lembang, Bandung Barat",
-                lat: -6.8115,
-                lng: 107.6175,
-                status: "Buka",
-                buka24Jam: true,
-                populer: true,
-                spesialis: "Tenda Kapasitas 4P–6P, Kompor, Tracking Pole",
-                hargaMulai: "15.000",
-                bannerTheme: "from-[#1E4430] to-[#326B4D]"
-            },
-            {
-                id: 5,
-                nama: "Ciwidey Trekking Hub",
-                inisial: "CT",
-                rating: 4.6,
-                ulasan: 128,
-                lokasi: "Ciwidey, Kab. Bandung",
-                lat: -7.0942,
-                lng: 107.4453,
-                status: "Buka",
-                buka24Jam: false,
-                populer: false,
-                spesialis: "Tenda Ultralight, Sleeping Bag Polar, Matras",
-                hargaMulai: "15.000",
-                bannerTheme: "from-[#163524] to-[#27563C]"
-            }
+            { id: 4, nama: "Jejak Rimba Equip", inisial: "JR", rating: 4.9, ulasan: 412, lokasi: "Buah Batu, Kota Bandung", lat: -6.9532, lng: 107.6389, status: "Buka", buka24Jam: true, populer: true, spesialis: "Paket Camping Keluarga, Flysheet, Kursi Lipat", hargaMulai: "15.000", bannerTheme: "from-[#1B3E2B] to-[#2E6446]" },
+            { id: 1, nama: "Rimba Adventure Bandung", inisial: "R", rating: 4.9, ulasan: 340, lokasi: "Coblong, Kota Bandung", lat: -6.8898, lng: 107.6143, status: "Buka", buka24Jam: false, populer: true, spesialis: "Tenda Dome, Carrier, Sleeping Bag", hargaMulai: "15.000", bannerTheme: "from-[#163524] to-[#28593E]" },
+            { id: 6, nama: "Nusantara Gear Rental", inisial: "NG", rating: 4.8, ulasan: 276, lokasi: "Sukajadi, Kota Bandung", lat: -6.8879, lng: 107.5961, status: "Buka", buka24Jam: false, populer: true, spesialis: "Carrier 60L, Nesting Set, Lampu Tenda", hargaMulai: "15.000", bannerTheme: "from-[#193A28] to-[#2B5D41]" },
+            { id: 3, nama: "Basecamp Camp & Hike", inisial: "BC", rating: 4.7, ulasan: 189, lokasi: "Dago Atas, Kota Bandung", lat: -6.8685, lng: 107.6215, status: "Tutup", buka24Jam: false, populer: false, spesialis: "Sepatu Gunung, Jaket Waterproof, Headlamp", hargaMulai: "15.000", bannerTheme: "from-[#142F21] to-[#234C36]" },
+            { id: 2, nama: "Puncak Gear Outdoor", inisial: "PG", rating: 4.8, ulasan: 215, lokasi: "Lembang, Bandung Barat", lat: -6.8115, lng: 107.6175, status: "Buka", buka24Jam: true, populer: true, spesialis: "Tenda Kapasitas 4P–6P, Kompor, Tracking Pole", hargaMulai: "15.000", bannerTheme: "from-[#1E4430] to-[#326B4D]" },
+            { id: 5, nama: "Ciwidey Trekking Hub", inisial: "CT", rating: 4.6, ulasan: 128, lokasi: "Ciwidey, Kab. Bandung", lat: -7.0942, lng: 107.4453, status: "Buka", buka24Jam: false, populer: false, spesialis: "Tenda Ultralight, Sleeping Bag Polar, Matras", hargaMulai: "15.000", bannerTheme: "from-[#163524] to-[#27563C]" },
+            { id: 7, nama: "Rinjani Basecamp Rental", inisial: "RB", rating: 4.8, ulasan: 194, lokasi: "Antapani, Kota Bandung", lat: -6.9154, lng: 107.6612, status: "Buka", buka24Jam: false, populer: true, spesialis: "Paket Tektok, Daypack 30L, Trekking Pole", hargaMulai: "15.000", bannerTheme: "from-[#1B3E2B] to-[#2E6446]" },
+            { id: 8, nama: "Sunda Camp Supply", inisial: "SC", rating: 4.7, ulasan: 156, lokasi: "Cibiru, Kota Bandung", lat: -6.9218, lng: 107.7215, status: "Buka", buka24Jam: true, populer: false, spesialis: "Kompor Windproof, Grill Set, Kursi Lipat", hargaMulai: "15.000", bannerTheme: "from-[#142F21] to-[#234C36]" }
         ];
 
-        // Cache rute OSRM agar cepat & hemat request
         const routeDistanceCache = {};
 
-        // Hitung jarak RUTE JALAN RAYA asli via OSRM (sesuai rute jalan Google Maps)
+        function updateNavCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('rimbarent_cart') || '[]');
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('navCartBadge');
+            if (badge) badge.textContent = totalQty;
+        }
+
         async function hitungJarakRuteAsli(lat1, lon1, lat2, lon2, mitraId) {
             const cacheKey = `${lat1.toFixed(4)},${lon1.toFixed(4)}-${mitraId}`;
-            if (routeDistanceCache[cacheKey]) {
-                return routeDistanceCache[cacheKey];
-            }
-
+            if (routeDistanceCache[cacheKey]) return routeDistanceCache[cacheKey];
             try {
                 const url = `https://router.project-osrm.org/route/v1/driving/${lon1},${lat1};${lon2},${lat2}?overview=false`;
                 const res = await fetch(url);
                 const data = await res.json();
-
                 if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
                     const kmJalanRaya = Number((data.routes[0].distance / 1000).toFixed(1));
                     routeDistanceCache[cacheKey] = kmJalanRaya;
                     return kmJalanRaya;
                 }
-            } catch (e) {
-                // Fallback jika offline/timeout
-            }
-
+            } catch (e) {}
             return hitungJarakHaversine(lat1, lon1, lat2, lon2);
         }
 
@@ -388,22 +368,65 @@
             const R = 6371;
             const dLat = (lat2 - lat1) * Math.PI / 180;
             const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return Number((R * c * 1.35).toFixed(1));
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.35).toFixed(1));
         }
 
         let currentFilter = 'all';
+
+        function renderIklanSisipan(iklanKe) {
+            return `
+                <div class="col-span-full my-2 group relative overflow-hidden rounded-[28px] bg-white p-1.5 shadow-lg border border-emerald-200/80">
+                    <div class="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#F9FBF9] via-white to-rimba-soft/80 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        
+                        <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white relative">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=500&q=80" 
+                                    alt="Gear Camping" 
+                                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                >
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-rimba-primary text-white text-[10px] font-extrabold uppercase tracking-wider">
+                                        ✦ Rekomendasi Sponsor #${iklanKe}
+                                    </span>
+                                    <span class="text-xs font-bold text-rimba-coral">
+                                        • Siap Berangkat Akhir Pekan
+                                    </span>
+                                </div>
+
+                                <h3 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                                    Amankan Tenda, Carrier & Alat Masak Sebelum Kehabisan Stok!
+                                </h3>
+
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-semibold text-slate-600 pt-0.5">
+                                    <span class="text-emerald-700">✓ Ambil Langsung di Toko</span>
+                                    <span class="text-emerald-700">✓ Unit Bersih & Terawat</span>
+                                    <span class="text-emerald-700">✓ Konfirmasi Cepat</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="shrink-0 flex items-center justify-end">
+                            <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-extrabold shadow-md transition transform hover:-translate-y-0.5">
+                                <span>Cek Keranjang Sewa</span>
+                                <span>→</span>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
 
         async function renderMitras() {
             const grid = document.getElementById('mitraGrid');
             const emptyState = document.getElementById('emptyState');
             const keyword = document.getElementById('searchInput').value.toLowerCase();
 
-            // Hitung jarak rute jalan raya asli untuk setiap mitra & urutkan terdekat
             const mitrasDenganJarak = await Promise.all(
                 mitras.map(async (item) => ({
                     ...item,
@@ -414,10 +437,7 @@
             mitrasDenganJarak.sort((a, b) => a.jarakDinamis - b.jarakDinamis);
 
             const filtered = mitrasDenganJarak.filter(item => {
-                const matchKeyword = item.nama.toLowerCase().includes(keyword) || 
-                                     item.spesialis.toLowerCase().includes(keyword) ||
-                                     item.lokasi.toLowerCase().includes(keyword);
-
+                const matchKeyword = item.nama.toLowerCase().includes(keyword) || item.spesialis.toLowerCase().includes(keyword) || item.lokasi.toLowerCase().includes(keyword);
                 if (!matchKeyword) return false;
                 if (currentFilter === 'terdekat') return item.jarakDinamis <= 15;
                 if (currentFilter === 'rating') return item.rating >= 4.8;
@@ -433,29 +453,20 @@
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map((mitra, index) => {
+            let html = '';
+
+            filtered.forEach((mitra, index) => {
                 const isBuka = mitra.status === 'Buka';
                 const statusBadge = isBuka 
                     ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Buka</span>`
                     : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 text-slate-200">Tutup</span>`;
-
-                const terdekatTag = index === 0
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-rimba-coral text-white text-[10px] font-extrabold shadow-xs">Terdekat</span>`
-                    : '';
-
+                const terdekatTag = index === 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rimba-coral text-white text-[10px] font-extrabold shadow-xs">Terdekat</span>` : '';
                 const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${mitra.lat},${mitra.lng}`;
 
-                return `
+                html += `
                 <article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                     <div>
                         <div class="relative h-32 bg-gradient-to-br ${mitra.bannerTheme} p-4 overflow-hidden">
-                            <svg viewBox="0 0 240 120" fill="none" class="absolute right-2 bottom-0 w-44 h-28 opacity-90 group-hover:scale-105 transition-transform duration-500">
-                                <path d="M40 120L105 30L170 120H40Z" fill="#235139"/>
-                                <path d="M105 120L160 45L215 120H105Z" fill="#143021"/>
-                                <path d="M125 110L160 55L195 110H125Z" fill="#DC765B"/>
-                                <path d="M148 110L160 76L172 110H148Z" fill="#11271B"/>
-                            </svg>
-
                             <div class="relative z-10 flex justify-between items-start gap-2">
                                 <div class="flex items-center gap-1.5">
                                     ${terdekatTag}
@@ -475,10 +486,7 @@
                                 </span>
                             </div>
 
-                            <h3 class="text-base font-extrabold text-slate-900 group-hover:text-rimba-primary transition-colors">
-                                ${mitra.nama}
-                            </h3>
-                            
+                            <h3 class="text-base font-extrabold text-slate-900 group-hover:text-rimba-primary transition-colors">${mitra.nama}</h3>
                             <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
                                 <span class="text-amber-500 font-bold">★ ${mitra.rating}</span>
                                 <span>(${mitra.ulasan} ulasan)</span>
@@ -488,19 +496,10 @@
 
                             <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs text-slate-600 flex items-center gap-1.5 truncate">
-                                        <svg class="w-3.5 h-3.5 text-rimba-coral shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
-                                        </svg>
-                                        <span class="truncate">${mitra.lokasi}</span>
-                                    </p>
-                                    <a href="${googleMapsUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-rimba-primary hover:underline shrink-0">
-                                        Lihat Rute ↗
-                                    </a>
+                                    <p class="text-xs text-slate-600 truncate">${mitra.lokasi}</p>
+                                    <a href="${googleMapsUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-rimba-primary hover:underline shrink-0">Lihat Rute ↗</a>
                                 </div>
-                                <p class="text-[11px] text-slate-500 line-clamp-1">
-                                    <span class="font-semibold text-slate-700">Alat:</span> ${mitra.spesialis}
-                                </p>
+                                <p class="text-[11px] text-slate-500 line-clamp-1"><span class="font-semibold text-slate-700">Alat:</span> ${mitra.spesialis}</p>
                             </div>
                         </div>
                     </div>
@@ -514,9 +513,15 @@
                             Kunjungi Rental
                         </a>
                     </div>
-                </article>
-                `;
-            }).join('');
+                </article>`;
+
+                // Tiap setelah 6 item munculkan iklan sisipan full-width
+                if ((index + 1) % 6 === 0 && index !== filtered.length - 1) {
+                    html += renderIklanSisipan(Math.floor((index + 1) / 6));
+                }
+            });
+
+            grid.innerHTML = html;
         }
 
         function setFilter(filter, btn) {
@@ -530,20 +535,15 @@
             renderMitras();
         }
 
-        function filterMitra() {
-            renderMitras();
-        }
+        function filterMitra() { renderMitras(); }
 
         function resetFilters() {
             document.getElementById('searchInput').value = '';
             currentFilter = 'all';
-            const firstBtn = document.querySelector('.filter-btn');
-            setFilter('all', firstBtn);
+            setFilter('all', document.querySelector('.filter-btn'));
         }
 
-        function toggleLocationModal() {
-            document.getElementById('locationModal').classList.toggle('hidden');
-        }
+        function toggleLocationModal() { document.getElementById('locationModal').classList.toggle('hidden'); }
 
         function selectManualCoords(fullName, shortName, lat, lng) {
             userLat = lat;
@@ -555,7 +555,6 @@
             toggleLocationModal();
         }
 
-        // ================= DETEKSI LOKASI GPS + HITUNG RUTE JALAN ASLI =================
         function detectUserLocation(closeModalAfter = false) {
             const statusLabel = document.getElementById('locationStatusLabel');
             const locationText = document.getElementById('selectedLocation');
@@ -576,19 +575,14 @@
                 async (position) => {
                     userLat = position.coords.latitude;
                     userLng = position.coords.longitude;
-
-                    // Langsung hitung jarak rute jalan raya asli dari koordinat GPS user
                     renderMitras();
-
                     try {
                         const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${userLat}&lon=${userLng}&accept-language=id`);
                         const data = await response.json();
                         const addr = data.address || {};
-
                         const kecamatan = addr.suburb || addr.village || addr.town || addr.city_district || '';
                         const kota = addr.city || addr.county || addr.regency || addr.state || 'Jawa Barat';
                         const lokasiLengkap = kecamatan ? `${kecamatan}, ${kota}` : kota;
-
                         statusLabel.textContent = 'Lokasi Kamu Saat Ini:';
                         locationText.textContent = lokasiLengkap;
                         areaLabel.textContent = lokasiLengkap;
@@ -597,28 +591,19 @@
                         locationText.textContent = `${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
                         areaLabel.textContent = 'titik GPS kamu';
                     }
-
-                    if (closeModalAfter) {
-                        toggleLocationModal();
-                    }
+                    if (closeModalAfter) toggleLocationModal();
                 },
                 () => {
                     statusLabel.textContent = 'Lokasi Default:';
                     locationText.textContent = 'Buahbatu, Bandung';
                     areaLabel.textContent = 'Buahbatu, Bandung';
                     renderMitras();
-                    if (closeModalAfter) {
-                        alert('Izin lokasi browser belum aktif. Aktifkan izin Location di ikon sebelah kiri URL browser.');
-                    }
                 },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 8000,
-                    maximumAge: 0
-                }
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
             );
         }
 
+        updateNavCartBadge();
         renderMitras();
         detectUserLocation(false);
     </script>
