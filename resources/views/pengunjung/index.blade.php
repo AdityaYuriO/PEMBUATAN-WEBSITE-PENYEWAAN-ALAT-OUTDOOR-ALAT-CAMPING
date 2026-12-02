@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RimbaRent — Sewa Alat Outdoor & Camping Terdekat</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
-    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-rimbarent.jpeg') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo-rimbarent.jpeg') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,12 +44,12 @@
                 
                 <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
                     <img 
-                        src="{{ asset('images/logo-rimbarent.png') }}" 
+                        src="{{ asset('images/logo-rimbarent.jpeg') }}" 
                         alt="Logo RimbaRent" 
                         class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
                     >
                     <div>
-                        <span class="block text-white font-extrabold text-lg tracking-tight leading-none">RimbaRent</span>
+                        <span class="block text-white font-extrabold text-lg tracking-tight leading-none">outdoorrent</span>
                         <span class="block text-[10px] font-semibold text-emerald-200/80 tracking-widest uppercase mt-1">Sewa Alat Outdoor</span>
                     </div>
                 </a>
@@ -279,7 +279,7 @@
     <footer class="bg-white border-t border-slate-200/80 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
-                <img src="{{ asset('images/logo-rimbarent.png') }}" alt="Logo RimbaRent" class="w-8 h-8 rounded-full object-cover border border-slate-200">
+                <img src="{{ asset('images/logo-rimbarent.jpeg') }}" alt="Logo RimbaRent" class="w-8 h-8 rounded-full object-cover border border-slate-200">
                 <span class="font-extrabold text-slate-900 text-sm">RimbaRent</span>
                 <span class="text-xs text-slate-400">• Platform Sewa Alat Outdoor</span>
             </div>
