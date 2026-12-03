@@ -2,11 +2,159 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class superAdminController extends Controller
 {
-    public function index() {
-        return view('superAdmin.index');
+    public function index()
+    {
+        return view('superAdmin.dashboard.index');
     }
+
+    public function pengguna()
+    {
+        $users = User::orderByDesc('id')->paginate(10);
+        $totalPengguna = User::count();
+        $penggunaAktif = User::where('status', 'Aktif')->count();
+        $nonAktif      = User::where('status', 'Non-Aktif')->count();
+        $blokir        = User::where('status', 'Blokir')->count();
+
+        return view('superAdmin.pengguna.pengguna', compact(
+            'users',
+            'totalPengguna',
+            'penggunaAktif',
+            'nonAktif',
+            'blokir'
+        ));
+    }
+
+    public function dataRental()
+    {
+        return view('superAdmin.data rental.data-rental');
+    }
+
+    public function paketLangganan()
+    {
+        return view('superAdmin.paket & langganan.paket-langganan');
+    }
+    public function verifikasiMitra()
+{
+    return view('superAdmin.verifikasi mitra.verifikasi-mitra');
+}
+public function laporan()
+{
+    return view('superAdmin.laporan.laporan');
+}
+public function auditLog()
+{
+    return view('superAdmin.audit log.audit-log');
+}
+public function pengaturanSistem()
+{
+    return view('superAdmin.pengaturan sistem.pengaturan-sistem');
+}
+
+    public function storePengguna(Request $request)
+    {
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
+            'role'     => 'required|string',
+        ]);
+
+        $user = new User();
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->password = Hash::make($request->password);
+        $user->role = $request->role;
+        $user->domisili = $request->domisili ?? 'Kota Bandung';
+        $user->status = $request->status ?? 'Aktif';
+        $user->save();
+
+        return back()->with('success', 'Pengguna baru berhasil ditambahkan!');
+    }
+
+    public function updatePengguna(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'name'  => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'role'  => 'required|string',
+        ]);
+
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->role = $request->role;
+        $user->domisili = $request->domisili;
+        $user->status = $request->status;
+
+        if ($request->filled('password')) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        return back()->with('success', 'Data pengguna berhasil diperbarui!');
+    }
+
+    public function destroyPengguna($id)
+    {
+        $user = User::findOrFail($id);
+        $user->delete();
+
+        return back()->with('success', 'Data pengguna berhasil dihapus!');
+    }
+    public function tambahPaket()
+{
+    return view('superAdmin.paket & langganan.tambah-paket');
+}
+
+public function editPaket($slug = 'pro-rimba')
+{
+    // Data simulasi berdasarkan paket yang diklik agar form otomatis terisi
+    $daftarPaket = [
+        'starter-camp' => (object)[
+            'nama' => 'Starter Camp',
+            'harga_bulanan' => '199000',
+            'harga_tahunan' => '1910000',
+            'maks_unit' => '50',
+            'maks_cabang' => '1',
+            'komisi' => '5',
+            'populer' => false,
+            'status' => 'aktif',
+            'fitur' => "Maks. 50 Unit Alat\n1 Cabang Lokasi\nKomisi Transaksi 5%\nLaporan Penjualan Dasar"
+        ],
+        'pro-rimba' => (object)[
+            'nama' => 'Pro Rimba',
+            'harga_bulanan' => '449000',
+            'harga_tahunan' => '4310000',
+            'maks_unit' => '250',
+            'maks_cabang' => '3',
+            'komisi' => '2.5',
+            'populer' => true,
+            'status' => 'aktif',
+            'fitur' => "Maks. 250 Unit Alat\n3 Cabang Lokasi\nKomisi Transaksi 2,5%\nPrioritas Pencarian"
+        ],
+        'enterprise-basecamp' => (object)[
+            'nama' => 'Enterprise Basecamp',
+            'harga_bulanan' => '899000',
+            'harga_tahunan' => '8630000',
+            'maks_unit' => 'Unlimited',
+            'maks_cabang' => 'Unlimited',
+            'komisi' => '1',
+            'populer' => false,
+            'status' => 'aktif',
+            'fitur' => "Unit Alat Tanpa Batas\nMulti-Cabang & API\nKomisi Transaksi 1%\nDedicated Account Manager"
+        ],
+    ];
+
+    $paket = $daftarPaket[$slug] ?? $daftarPaket['pro-rimba'];
+
+    return view('superAdmin.paket & langganan.edit-paket', compact('paket', 'slug'));
+}
 }
