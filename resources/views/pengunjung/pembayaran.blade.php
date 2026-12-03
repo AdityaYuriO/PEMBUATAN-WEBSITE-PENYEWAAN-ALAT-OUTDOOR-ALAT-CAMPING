@@ -108,8 +108,8 @@
             </div>
         @endif
 
-        <!-- FORM UTAMA -->
-        <form action="{{ route('pembayaran.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- FORM UTAMA (Otomatis menghapus keranjang saat submit) -->
+        <form action="{{ route('pembayaran.store') }}" method="POST" enctype="multipart/form-data" onsubmit="hapusKeranjangSetelahBayar()" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             @csrf
             
             <!-- Input Hidden untuk Database -->
@@ -229,14 +229,14 @@
                             <p class="text-[9px] text-slate-500 font-semibold mb-3">NMID: ID1026650837812 • A01</p>
 
                             <div onclick="openQrisModal()" title="Klik untuk memperbesar QRIS" class="w-44 mx-auto bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs cursor-zoom-in hover:ring-2 hover:ring-rimba-primary transition">
-                                <img id="qrisImage" src="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" alt="QRIS" class="w-full h-auto rounded-xl object-contain">
+                                <img src="{{ asset('storage/qris/qris.jpg') }}" alt="QRIS Pembayaran" class="w-40 h-40 object-contain mx-auto">
                             </div>
                             <p class="text-[10px] text-slate-400 mt-1.5">Klik gambar untuk memperbesar QRIS</p>
 
                             <p class="text-[10px] text-slate-400 mt-3">Total Nominal Pembayaran:</p>
                             <p id="qrisCardAmount" class="text-base font-extrabold text-rimba-primary">Rp 250.000</p>
 
-                            <a href="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-3 w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
+                            <a href="{{ asset('storage/qris/qris.jpg') }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-3 w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
                                 <span>↓</span>
                                 <span>Unduh Gambar QRIS</span>
                             </a>
@@ -398,15 +398,15 @@
                 <span class="text-xs font-extrabold text-slate-800">Scan QRIS Pembayaran</span>
                 <button type="button" onclick="closeQrisModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">✕</button>
             </div>
-            <img src="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" alt="QRIS" class="w-full rounded-2xl border border-slate-200">
-            <a href="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-4 block w-full py-2.5 rounded-xl bg-rimba-primary text-white text-xs font-bold">
+            <img src="{{ asset('storage/qris/qris.jpg') }}" alt="QRIS" class="w-full rounded-2xl border border-slate-200">
+            <a href="{{ asset('storage/qris/qris.jpg') }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-4 block w-full py-2.5 rounded-xl bg-rimba-primary text-white text-xs font-bold">
                 ↓ Simpan QRIS ke Galeri
             </a>
         </div>
     </div>
 
     <script>
-        let cart = JSON.parse(localStorage.getItem('rimbarent_cart') || '[]');
+        let cart = JSON.parse(localStorage.getItem('rimbarent_checkout_active') || localStorage.getItem('rimbarent_cart') || '[]');
 
         if (cart.length === 0) {
             cart = [
@@ -468,7 +468,6 @@
             document.getElementById('qrisCardAmount').textContent = formatRupiah(grandTotal);
             document.getElementById('nominalInput').value = formatRupiah(grandTotal);
             
-            // Masukkan nilai angka murni ke input hidden agar terkirim ke database
             document.getElementById('inputTotalAmount').value = grandTotal;
 
             const listContainer = document.getElementById('checkoutItemsList');
@@ -506,6 +505,12 @@
 
         function closeQrisModal() {
             document.getElementById('qrisZoomModal').classList.add('hidden');
+        }
+
+        // Kosongkan keranjang otomatis saat tombol submit pembayaran ditekan
+        function hapusKeranjangSetelahBayar() {
+            localStorage.removeItem('rimbarent_cart');
+            localStorage.removeItem('rimbarent_checkout_active');
         }
 
         updateTanggalKembali();
