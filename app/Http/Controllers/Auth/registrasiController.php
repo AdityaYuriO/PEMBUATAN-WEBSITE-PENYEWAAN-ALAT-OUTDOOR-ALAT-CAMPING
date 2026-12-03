@@ -227,12 +227,8 @@ class registrasiController extends Controller
             'tanggal_bergabung' => now()->toDateString(),
         ]);
 
-<<<<<<< HEAD
         return redirect()->route('halaman.login')->with('success', 'data owner berhasil ditambah');
 
 
-=======
-        return redirect()->route('halaman-login')->with('success', 'data owner berhasil ditambah');
->>>>>>> 1d6f4f3baf085678446178c8b8abb783d14ddd59
     }
 }

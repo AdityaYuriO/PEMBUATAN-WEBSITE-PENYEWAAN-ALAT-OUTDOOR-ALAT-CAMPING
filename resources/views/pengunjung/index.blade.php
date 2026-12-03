@@ -6,11 +6,11 @@
     <title>RimbaRent — Sewa Alat Outdoor & Camping Terdekat</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -41,11 +41,11 @@
     <header class="sticky top-0 z-50 bg-rimba-primary/95 backdrop-blur-md border-b border-white/10 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20 gap-4">
-                
-                <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
-                    <img 
-                        src="{{ asset('images/logo-rimbarent.png') }}" 
-                        alt="Logo RimbaRent" 
+
+                <a href="#" class="flex items-center gap-3 shrink-0 group">
+                    <img
+                        src="{{ asset('images/logo-rimbarent.png') }}"
+                        alt="Logo RimbaRent"
                         class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
                     >
                     <div>
@@ -71,11 +71,11 @@
 
                 <div class="flex-1 max-w-xl hidden sm:block">
                     <div class="relative flex items-center">
-                        <input 
-                            type="text" 
+                        <input
+                            type="text"
                             id="searchInput"
                             onkeyup="filterMitra()"
-                            placeholder="Cari tenda, carrier, atau nama rental outdoor..." 
+                            placeholder="Cari tenda, carrier, atau nama rental outdoor..."
                             class="w-full h-11 pl-4 pr-12 rounded-xl bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral shadow-inner"
                         >
                         <button type="button" onclick="filterMitra()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="flex items-center gap-3 sm:gap-4 shrink-0">
-                    <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}" 
+                    <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}"
                        class="relative p-2 text-white hover:text-emerald-200 transition" title="Keranjang Sewa">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -101,22 +101,30 @@
                         <div class="h-7 w-px bg-white/15"></div>
 
                         <div class="relative group">
-                            <button type="button" class="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer py-1">
-                                <div class="w-9 h-9 rounded-full bg-rimba-coral text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
-                                </div>
+<a href="{{ route('profil.datadiri', $user->id) }}">
+    <button type="button" class="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer py-1">
+        
+        <!-- ✅ FOTO PROFIL DINAMIS -->
+        <div class="w-9 h-9 rounded-full bg-rimba-coral text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+            @if(!empty(Auth::user()->foto))
+                <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto Profil" class="w-full h-full object-cover">
+            @else
+                <span>{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</span>
+            @endif
+        </div>
 
-                                <div class="hidden sm:block">
-                                    <p class="text-xs font-extrabold text-white leading-tight">{{ Auth::user()->name }}</p>
-                                    <p class="text-[10px] font-medium text-emerald-300/90 leading-tight mt-0.5">Identitas Terverifikasi</p>
-                                </div>
+        <div class="hidden sm:block">
+            <p class="text-xs font-extrabold text-white leading-tight">{{ Auth::user()->name }}</p>
+            <p class="text-[10px] font-medium text-emerald-300/90 leading-tight mt-0.5">Identitas Terverifikasi</p>
+        </div>
 
-                                <svg class="w-3.5 h-3.5 text-emerald-200/80 ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                                </svg>
-                            </button>
+        <svg class="w-3.5 h-3.5 text-emerald-200/80 ml-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+    </button>
+</a>
 
-                            <div class="hidden group-hover:block absolute right-0 mt-1 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 text-xs">
+                            {{-- <div class="hidden group-hover:block absolute right-0 mt-1 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 text-xs">
                                 <a href="{{ route('halaman.keranjang') }}" class="block px-4 py-2.5 font-bold text-slate-700 hover:bg-rimba-soft hover:text-rimba-primary transition">
                                     Keranjang Sewa Saya
                                 </a>
@@ -130,7 +138,7 @@
                                         Keluar (Logout)
                                     </button>
                                 </form>
-                            </div>
+                            </div> --}}
                         </div>
                     @else
                         <a href="{{ route('halaman.login') }}" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white border border-white/25 hover:bg-white/10 transition">
@@ -149,7 +157,7 @@
     <!-- ================= POLA 1: ASYMMETRIC HERO (65%) + IKLAN UTAMA (35%) ================= -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            
+
             <!-- KIRI (8 Kolom / ~65%): HERO BANNER UTAMA -->
             <div class="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-7 sm:p-10 lg:p-11 shadow-xl flex flex-col justify-between">
                 <div class="hidden sm:block absolute right-0 bottom-0 w-[340px] h-full pointer-events-none select-none opacity-90">
@@ -169,11 +177,11 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         Platform Sewa Perlengkapan Outdoor Terverifikasi
                     </span>
-                    
+
                     <h1 class="text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-white tracking-tight leading-[1.15]">
                         Jelajahi Alam Tanpa Ribet Beli Alat!
                     </h1>
-                    
+
                     <p class="mt-3.5 text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
                         Pilih mitra rental outdoor terdekat dari lokasimu, cek ketersediaan stok secara real-time, dan langsung angkut perlengkapan camping terbaik.
                     </p>
@@ -194,9 +202,9 @@
 
             <!-- KANAN (4 Kolom / ~35%): KARTU IKLAN UTAMA -->
             <aside class="lg:col-span-4 group relative overflow-hidden rounded-3xl bg-[#0F261A] shadow-xl border border-emerald-900/20 flex flex-col justify-between min-h-[260px]">
-                <img 
-                    src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=85" 
-                    alt="Promo Paket Camping" 
+                <img
+                    src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=85"
+                    alt="Promo Paket Camping"
                     class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-45"
                 >
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0B1E14] via-[#133021]/85 to-[#163524]/40"></div>
@@ -378,12 +386,12 @@
             return `
                 <div class="col-span-full my-2 group relative overflow-hidden rounded-[28px] bg-white p-1.5 shadow-lg border border-emerald-200/80">
                     <div class="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#F9FBF9] via-white to-rimba-soft/80 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                        
+
                         <div class="flex items-start sm:items-center gap-4 sm:gap-5">
                             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white relative">
-                                <img 
-                                    src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=500&q=80" 
-                                    alt="Gear Camping" 
+                                <img
+                                    src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=500&q=80"
+                                    alt="Gear Camping"
                                     class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                                 >
                             </div>
@@ -457,7 +465,7 @@
 
             filtered.forEach((mitra, index) => {
                 const isBuka = mitra.status === 'Buka';
-                const statusBadge = isBuka 
+                const statusBadge = isBuka
                     ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Buka</span>`
                     : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 text-slate-200">Tutup</span>`;
                 const terdekatTag = index === 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rimba-coral text-white text-[10px] font-extrabold shadow-xs">Terdekat</span>` : '';

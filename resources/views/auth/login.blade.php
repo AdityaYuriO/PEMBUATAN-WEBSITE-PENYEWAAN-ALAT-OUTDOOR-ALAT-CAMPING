@@ -57,7 +57,7 @@
             </div>
 
             <!-- Logo -->
-            <a href="{{ route('halaman.pengunjung') }}" class="relative z-20 flex items-center gap-3 w-fit">
+            <a href="{{ route('login.masuk') }}" class="relative z-20 flex items-center gap-3 w-fit">
                 <div class="w-10 h-10 bg-rimba-orange rounded-lg flex items-center justify-center font-bold text-lg shadow-md">R</div>
                 <div>
                     <h1 class="text-lg font-semibold leading-none tracking-wide">RimbaRent</h1>
