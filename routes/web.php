@@ -107,11 +107,35 @@ Route::get('/halaman/superAdmin/pengaturan-sistem', [superAdminController::class
 Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::class, 'tambahPaket'])->name('superadmin.paket.tambah');
 Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminController::class, 'editPaket'])->name('superadmin.paket.edit');
 
-
-
-
-// Owner
+// Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
+
+// Kelola Alat Owner (CRUD)
+Route::get('/halaman/owner/kelola-alat', [ownerController::class, 'alat'])->name('owner.alat');
+Route::get('/halaman/owner/kelola-alat/tambah', [ownerController::class, 'tambahAlat'])->name('owner.alat.tambah');
+Route::post('/halaman/owner/kelola-alat', [ownerController::class, 'simpanAlat'])->name('owner.alat.store');
+Route::get('/halaman/owner/kelola-alat/detail/{id}', [ownerController::class, 'detailAlat'])->name('owner.alat.detail');
+Route::get('/halaman/owner/kelola-alat/ubah/{id}', [ownerController::class, 'ubahAlat'])->name('owner.alat.ubah');
+Route::put('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'updateAlat'])->name('owner.alat.update');
+Route::delete('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'hapusAlat'])->name('owner.alat.destroy');
+
+// Transaksi Owner
+Route::get('/halaman/owner/transaksi', [ownerController::class, 'transaksi'])->name('owner.transaksi');
+Route::get('/halaman/owner/transaksi/detail/{kode?}', [ownerController::class, 'detailTransaksi'])->name('owner.transaksi.detail');
+
+// Data Operator Owner (CRUD Lengkap)
+Route::get('/halaman/owner/operator', [ownerController::class, 'operator'])->name('owner.operator');
+Route::get('/halaman/owner/operator/tambah', [ownerController::class, 'tambahOperator'])->name('owner.operator.tambah');
+Route::post('/halaman/owner/operator', [ownerController::class, 'simpanOperator'])->name('owner.operator.store');
+Route::get('/halaman/owner/operator/detail/{id}', [ownerController::class, 'detailOperator'])->name('owner.operator.detail');
+Route::get('/halaman/owner/operator/ubah/{id}', [ownerController::class, 'ubahOperator'])->name('owner.operator.ubah');
+Route::put('/halaman/owner/operator/{id}', [ownerController::class, 'updateOperator'])->name('owner.operator.update');
+Route::delete('/halaman/owner/operator/{id}', [ownerController::class, 'hapusOperator'])->name('owner.operator.destroy');
+
+// Laporan, Pengaturan & Profil Owner
+Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
+Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
+Route::get('/halaman/owner/profil', [ownerController::class, 'profil'])->name('owner.profil');
 
 // Route Wilayah
 Route::prefix('wilayah')->name('wilayah.')->group(function () {
