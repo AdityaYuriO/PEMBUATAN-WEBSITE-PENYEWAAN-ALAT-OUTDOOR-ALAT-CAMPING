@@ -41,10 +41,15 @@
                 <!-- Brand Logo -->
                 <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
                     <div class="w-10 h-10 rounded-xl bg-rimba-coral flex items-center justify-center text-white font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
-                        R
+                           <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
+                    <img 
+                        src="{{ asset('images/logo-rimbarent.jpeg') }}" 
+                        alt="Logo RimbaRent" 
+                        class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
+                    > 
                     </div>
                     <div>
-                        <span class="block text-white font-extrabold text-lg tracking-tight leading-none">RimbaRent</span>
+                        <span class="block text-white font-extrabold text-lg tracking-tight leading-none">outdoorre</span>
                         <span class="block text-[10px] font-semibold text-emerald-200/80 tracking-widest uppercase mt-1">Sewa Alat Outdoor</span>
                     </div>
                 </a>

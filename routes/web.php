@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\registrasiController;
 use App\Http\Controllers\WilayahController;
@@ -9,7 +11,6 @@ use App\Http\Controllers\operatorController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
 use App\Http\Controllers\profilController;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 
 // Login & Registrasi
@@ -50,9 +51,12 @@ Route::get('/mitra/{id}/katalog', function ($id) {
     return view('pengunjung.katalog', ['mitraId' => $id]);
 })->name('mitra.katalog');
 
-
 // Halaman Keranjang Sewa
 Route::get('/keranjang', function () {
+    if (!Auth::check()) {
+        return redirect()->route('login.masuk')
+            ->with('info', 'Silakan daftar akun terlebih dahulu untuk membuka keranjang dan menyewa alat.');
+    }
     return view('pengunjung.keranjang');
 })->name('halaman.keranjang');
 
@@ -69,16 +73,8 @@ Route::get('/qris-image/{filename}', function ($filename) {
     return response()->file($path);
 })->name('qris.image');
 
-Route::get('/keranjang', function () {
-    if (!Auth::check()) {
-        return redirect()->route('login.masuk')
-            ->with('info', 'Silakan daftar akun terlebih dahulu untuk membuka keranjang dan menyewa alat.');
-    }
-    return view('pengunjung.keranjang');
-})->name('halaman.keranjang');
-
-Route::post('/logout', function (\Illuminate\Http\Request $request) {
-    \Illuminate\Support\Facades\Auth::logout();
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
     return redirect()->route('halaman.pengunjung');
@@ -114,7 +110,21 @@ Route::post('/logout/cus', [profilController::class, 'logout'])->name('logout.cu
 
 // Operator
 Route::get('/halaman/utama/operator', [operatorController::class, 'index'])->name('halaman.operator');
-
+Route::get('/halaman/operator/pesanan-masuk', [operatorController::class, 'pesananMasuk'])->name('operator.pesanan.masuk');
+Route::get('/halaman/operator/pesanan-masuk/konfirmasi/{kode?}', [operatorController::class, 'konfirmasiPesanan'])->name('operator.konfirmasi.pesanan');
+Route::get('/halaman/operator/penyewaan-aktif', [operatorController::class, 'penyewaanAktif'])->name('operator.penyewaan.aktif');
+Route::get('/halaman/operator/penyewaan-aktif/detail/{kode?}', [operatorController::class, 'detailPenyewaan'])->name('operator.detail.penyewaan');
+Route::get('/halaman/operator/pengembalian', [operatorController::class, 'pengembalian'])->name('operator.pengembalian');
+Route::get('/halaman/operator/pengembalian/detail/{kode?}', [operatorController::class, 'detailPengembalian'])->name('operator.detail.pengembalian');
+Route::get('/halaman/operator/data-pelanggan', [operatorController::class, 'dataPelanggan'])->name('operator.data.pelanggan');
+Route::get('/halaman/operator/stok-ketersediaan', [operatorController::class, 'stokKetersediaan'])->name('operator.stok.ketersediaan');
+Route::get('/halaman/operator/stok-ketersediaan/tambah-unit', [operatorController::class, 'tambahUnitAlat'])->name('operator.tambah.unit');
+Route::get('/halaman/operator/servis-kondisi', [operatorController::class, 'servisKondisi'])->name('operator.servis.kondisi');
+Route::get('/halaman/operator/servis-kondisi/catat-baru', [operatorController::class, 'catatServisBaru'])->name('operator.catat.servis');
+Route::get('/halaman/operator/riwayat-transaksi', [operatorController::class, 'riwayatTransaksi'])->name('operator.riwayat.transaksi');
+Route::get('/halaman/operator/riwayat-transaksi/detail/{kode?}', [operatorController::class, 'detailTransaksi'])->name('operator.detail.transaksi');
+Route::get('/halaman/operator/jadwal-lengkap', [operatorController::class, 'jadwalLengkap'])->name('operator.jadwal.lengkap');
+Route::get('/halaman/operator/stok-ketersediaan/tambah-paket', [operatorController::class, 'tambahPaket'])->name('operator.tambah.paket');
 // Owner
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 
