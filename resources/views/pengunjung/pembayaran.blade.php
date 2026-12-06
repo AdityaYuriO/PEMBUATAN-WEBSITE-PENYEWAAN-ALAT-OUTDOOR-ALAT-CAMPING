@@ -102,11 +102,10 @@
               class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             @csrf
 
-            <!-- Hidden Inputs untuk Total Harga & Detail Item Keranjang -->
             <input type="hidden" name="total_harga" id="inputTotalHarga" value="{{ old('total_harga', 0) }}">
             <input type="hidden" name="detail_items" id="inputDetailItems" value="{{ old('detail_items', '[]') }}">
 
-            <!-- ================= KOLOM KIRI (7 KOLOM): FORM IDENTITAS & JADWAL ================= -->
+            <!-- ================= KOLOM KIRI (7 KOLOM) ================= -->
             <div class="lg:col-span-7 space-y-6">
 
                 <!-- 1. Identitas Penyewa -->
@@ -217,7 +216,7 @@
 
             </div>
 
-            <!-- ================= KOLOM KANAN (5 KOLOM): QRIS & UPLOAD BUKTI OCR ================= -->
+            <!-- ================= KOLOM KANAN (5 KOLOM) ================= -->
             <aside class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm sticky top-28 space-y-5">
 
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -304,7 +303,6 @@
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <script>
-        // 1. HITUNG TANGGAL KEMBALI & TOTAL HARGA DARI KERANJANG LOCALSTORAGE
         const tglMulaiInput = document.getElementById('tanggalMulai');
         const durasiInput = document.getElementById('durasiHari');
         const tglKembaliInput = document.getElementById('tanggalKembali');
@@ -334,7 +332,6 @@
             const durasi = Math.max(1, parseInt(durasiInput.value) || 1);
             labelDurasiTotal.textContent = durasi;
 
-            // Hitung tanggal kembali
             if (tglMulaiInput.value) {
                 const startDate = new Date(tglMulaiInput.value + 'T00:00:00');
                 startDate.setDate(startDate.getDate() + durasi);
@@ -342,7 +339,6 @@
                 tglKembaliInput.value = startDate.toLocaleDateString('id-ID', opsiTgl) + ' • Maks. 18:00 WIB';
             }
 
-            // Render item keranjang & total
             let grandTotal = 0;
             const detailUntukDb = [];
 
@@ -368,7 +364,6 @@
                     `;
                 }).join('');
             } else {
-                // Fallback jika pengguna langsung membuka /pembayaran tanpa lewat keranjang
                 badgeJumlahItem.textContent = '1 Paket';
                 grandTotal = 50000 * durasi;
                 detailUntukDb.push({
@@ -397,7 +392,7 @@
         durasiInput.addEventListener('input', hitungJadwalDanTotal);
         hitungJadwalDanTotal();
 
-        // 2. DETEKSI KEASLIAN FOTO BUKTI TRANSFER MENGGUNAKAN OCR (TESSERACT.JS)
+        // DETEKSI KEASLIAN FOTO BUKTI TRANSFER (ATURAN KETAT)
         const inputBukti = document.getElementById('inputBuktiBayar');
         const statusOcr = document.getElementById('statusOcrBukti');
         const btnSubmit = document.getElementById('btnSubmitBayar');
@@ -416,13 +411,11 @@
                 return;
             }
 
-            // Cek tipe file gambar
             if (!file.type.startsWith('image/')) {
                 tolakFoto('✕ File harus berupa gambar screenshot (JPG/PNG), bukan file teks atau dokumen.');
                 return;
             }
 
-            // Cek resolusi dimensi gambar terlebih dahulu
             const imgUrl = URL.createObjectURL(file);
             const dimensiOk = await new Promise(resolve => {
                 const tempImg = new Image();
@@ -436,7 +429,6 @@
                 return;
             }
 
-            // Kunci tombol submit selama proses pemindaian OCR berlangsung
             buktiValid = false;
             btnSubmit.disabled = true;
             previewWrapper.classList.add('hidden');
@@ -448,17 +440,29 @@
                 const result = await Tesseract.recognize(file, 'ind+eng');
                 const teksTerbaca = result.data.text.toLowerCase();
 
-                // Kata kunci transaksi yang wajib terdeteksi pada struk/screenshot pembayaran
-                const kataKunciBukti = [
-                    'berhasil', 'sukses', 'success', 'qris', 'transfer', 'pembayaran',
-                    'transaksi', 'rp', 'idr', 'total', 'nominal', 'merchant', 'penerima',
-                    'referensi', 'rrn', 'bca', 'bri', 'bni', 'mandiri', 'bsi', 'seabank',
-                    'dana', 'ovo', 'gopay', 'shopeepay', 'linkaja', 'rimba', 'bayar', 'saldo'
+                // 1. Tolak screenshot halaman katalog / inventaris / web sendiri
+                const kataTerlarang = [
+                    'detail alat', 'inventaris', 'stok tersedia', 'harga sewa',
+                    'katalog', 'keranjang', 'daftar alat', 'sedang disewa', 'perlu servis'
                 ];
+                if (kataTerlarang.some(kata => teksTerbaca.includes(kata))) {
+                    tolakFoto('✕ Foto ditolak! Itu screenshot halaman katalog/inventaris, bukan bukti pembayaran.');
+                    return;
+                }
 
-                const kataCocok = kataKunciBukti.filter(kata => teksTerbaca.includes(kata));
+                // 2. Wajib cocok minimal 2 kata kunci khusus struk pembayaran
+                const kataKunciStruk = [
+                    'berhasil', 'sukses', 'success', 'qris', 'transfer', 'pembayaran',
+                    'transaksi', 'nominal', 'merchant', 'penerima', 'referensi', 'rrn',
+                    'bca', 'bri', 'bni', 'mandiri', 'bsi', 'seabank', 'dana', 'ovo',
+                    'gopay', 'shopeepay', 'linkaja', 'saldo', 'biaya admin', 'total bayar'
+                ];
+                const jumlahCocok = kataKunciStruk.filter(kata => teksTerbaca.includes(kata)).length;
 
-                if (kataCocok.length >= 2) {
+                // 3. Wajib ada nominal rupiah
+                const adaNominal = teksTerbaca.includes('rp') || teksTerbaca.includes('idr');
+
+                if (jumlahCocok >= 2 && adaNominal) {
                     buktiValid = true;
                     btnSubmit.disabled = false;
                     statusOcr.className = 'mt-2 text-xs font-bold p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800';
@@ -467,7 +471,7 @@
                     imgPreview.src = imgUrl;
                     previewWrapper.classList.remove('hidden');
                 } else {
-                    tolakFoto('✕ Foto ditolak! Gambar tidak terdeteksi sebagai struk/screenshot bukti pembayaran QRIS atau transfer. Jangan unggah foto asal.');
+                    tolakFoto('✕ Foto ditolak! Gambar tidak terdeteksi sebagai struk bukti pembayaran QRIS/transfer yang sah.');
                 }
             } catch (error) {
                 tolakFoto('✕ Gambar gagal dipindai atau file rusak. Gunakan screenshot bukti pembayaran yang asli.');
