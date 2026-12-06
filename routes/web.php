@@ -79,6 +79,36 @@ Route::get('/halaman/operator/riwayat-transaksi', [operatorController::class, 'r
 Route::get('/halaman/operator/riwayat-transaksi/detail/{kode?}', [operatorController::class, 'detailTransaksi'])->name('operator.detail.transaksi');
 Route::get('/halaman/operator/jadwal-lengkap', [operatorController::class, 'jadwalLengkap'])->name('operator.jadwal.lengkap');
 Route::get('/halaman/operator/stok-ketersediaan/tambah-paket', [operatorController::class, 'tambahPaket'])->name('operator.tambah.paket');
+Route::get('/halaman/utama/operator', function () 
+
+ {
+    $pesananBaruCount = Payment::whereIn('status', ['Pending', 'pending'])->count();
+    $sedangDisewaCount = Payment::whereIn('status', ['Lunas', 'lunas', 'Disetujui', 'disetujui'])
+        ->where(function ($q) {
+            $q->where('status_pengembalian', '!=', 'Selesai')
+              ->orWhereNull('status_pengembalian');
+        })->count();
+    $pengembalianHariIniCount = Payment::whereIn('status', ['Lunas', 'lunas', 'Disetujui', 'disetujui'])
+        ->where('status_pengembalian', 'Menunggu Cek Fisik')
+        ->count();
+    $perluCekKondisiCount = Payment::whereIn('status_pengembalian', ['Menunggu Cek Fisik', 'Terlambat'])
+        ->count();
+
+    $pesananTerbaru = Payment::latest()->take(5)->get();
+    $jadwalHariIni = Payment::whereIn('status', ['Lunas', 'lunas', 'Disetujui', 'disetujui'])
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return view('operator.dashboard.index', compact(
+        'pesananBaruCount',
+        'sedangDisewaCount',
+        'pengembalianHariIniCount',
+        'perluCekKondisiCount',
+        'pesananTerbaru',
+        'jadwalHariIni'
+    ));
+})->name('halaman.operator');
 
 // Rute Verifikasi Pembayaran Pesanan Masuk
 Route::get('/halaman/operator/pesanan-masuk', [PaymentController::class, 'index'])->name('operator.pesanan.masuk');
