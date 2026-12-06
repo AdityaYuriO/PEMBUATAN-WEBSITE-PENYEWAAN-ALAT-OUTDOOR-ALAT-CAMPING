@@ -86,11 +86,16 @@ Route::post('/halaman/operator/pesanan-masuk/proses/{id}', [PaymentController::c
 Route::post('/halaman/operator/pesanan-masuk/tolak/{id}', [PaymentController::class, 'tolak'])->name('operator.pesanan.tolak');
 Route::post('/pembayaran/simpan', [PaymentController::class, 'store'])->name('pembayaran.store');
 
+
 // Halaman Konfirmasi Pengunjung
-Route::get('/konfirmasi', function () {
-    $payment = Payment::latest()->first();
-    return view('pengunjung.konfirmasi', compact('payment'));
-})->name('halaman.konfirmasi');
+Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
+// Halaman Konfirmasi & Edit Revisi Pengunjung
+Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
+Route::get('/konfirmasi/edit/{id}', [PaymentController::class, 'editPengunjung'])->name('pengunjung.pembayaran.edit');
+Route::put('/konfirmasi/update/{id}', [PaymentController::class, 'updatePengunjung'])->name('pengunjung.pembayaran.update');
+
+
+
 
 // Super Admin & Manajemen Pengguna, Data Rental, serta Paket & Langganan
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
