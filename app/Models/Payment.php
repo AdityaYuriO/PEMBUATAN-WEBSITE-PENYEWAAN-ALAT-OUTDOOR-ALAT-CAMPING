@@ -37,5 +37,11 @@ class Payment extends Model
         'verified_by',
         'alasan_tolak',
         'operator_notes',
+        'status_pengembalian',
+        'denda',
+        'jenis_denda',
+        'kondisi_alat',
+        'catatan_pengembalian',
+        'waktu_dikembalikan',
     ];
 }

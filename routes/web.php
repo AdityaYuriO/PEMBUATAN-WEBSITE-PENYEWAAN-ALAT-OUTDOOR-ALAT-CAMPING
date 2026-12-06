@@ -12,6 +12,7 @@ use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
 use App\Http\Controllers\PaymentController;
 use App\Models\Payment;
+use App\Http\Controllers\PengembalianController;
 
 // Halaman Utama Pengunjung
 Route::get('/', function () {
@@ -90,11 +91,17 @@ Route::post('/pembayaran/simpan', [PaymentController::class, 'store'])->name('pe
 // Halaman Konfirmasi Pengunjung
 Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
 // Halaman Konfirmasi & Edit Revisi Pengunjung
+
+
 Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
 Route::get('/konfirmasi/edit/{id}', [PaymentController::class, 'editPengunjung'])->name('pengunjung.pembayaran.edit');
 Route::put('/konfirmasi/update/{id}', [PaymentController::class, 'updatePengunjung'])->name('pengunjung.pembayaran.update');
 
 
+// CRUD Pengembalian & Pengecekan Alat Operator
+Route::get('/halaman/operator/pengembalian', [PengembalianController::class, 'index'])->name('operator.pengembalian');
+Route::put('/halaman/operator/pengembalian/proses/{id}', [PengembalianController::class, 'proses'])->name('operator.pengembalian.proses');
+Route::delete('/halaman/operator/pengembalian/reset/{id}', [PengembalianController::class, 'reset'])->name('operator.pengembalian.reset');
 
 
 // Super Admin & Manajemen Pengguna, Data Rental, serta Paket & Langganan
