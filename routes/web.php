@@ -137,6 +137,8 @@ Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])-
 
 
 
+
+
 // Route Wilayah
 Route::prefix('wilayah')->name('wilayah.')->group(function () {
     Route::get('/provinces', [WilayahController::class, 'provinces'])->name('provinces');
