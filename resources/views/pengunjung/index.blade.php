@@ -101,7 +101,7 @@
                         <div class="h-7 w-px bg-white/15"></div>
 
                         <div class="relative group">
-<a href="{{ route('profil.datadiri', $user->id) }}">
+<a href="{{ route('profil.datadiri', Auth::id()) }}">
     <button type="button" class="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer py-1">
 
         <!-- ✅ FOTO PROFIL DINAMIS -->
