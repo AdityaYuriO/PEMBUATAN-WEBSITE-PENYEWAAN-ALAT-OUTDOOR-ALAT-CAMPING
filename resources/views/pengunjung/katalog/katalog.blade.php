@@ -40,14 +40,11 @@
                 
                 <!-- Brand Logo -->
                 <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
-                    <div class="w-10 h-10 rounded-xl bg-rimba-coral flex items-center justify-center text-white font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
-                           <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-3 shrink-0 group">
                     <img 
                         src="{{ asset('images/logo-rimbarent.jpeg') }}" 
                         alt="Logo RimbaRent" 
                         class="w-10 h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
                     > 
-                    </div>
                     <div>
                         <span class="block text-white font-extrabold text-lg tracking-tight leading-none">outdoorre</span>
                         <span class="block text-[10px] font-semibold text-emerald-200/80 tracking-widest uppercase mt-1">Sewa Alat Outdoor</span>
@@ -61,7 +58,7 @@
                             type="text" 
                             id="searchAlatInput"
                             onkeyup="renderKatalog()"
-                            placeholder="Cari alat di Rimba Adventure Bandung (Tenda, Carrier, Kompor)..." 
+                            placeholder="Cari alat di mitra ini..." 
                             class="w-full h-11 pl-4 pr-12 rounded-xl bg-white text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral shadow-inner"
                         >
                         <button type="button" onclick="renderKatalog()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
@@ -270,7 +267,21 @@
         function addToCart(produkId) {
             const item = produkList.find(p => p.id === produkId);
             if (!item) return;
+
             let cart = getCart();
+
+            // Pengecekan ketat: Jika keranjang sudah ada isinya dan dari MITRA YANG BERBEDA
+            if (cart.length > 0) {
+                const existingMitraId = cart[0].mitraId || 1;
+                if (existingMitraId !== mitraId) {
+                    const gantiMitra = confirm(`Keranjangmu berisi alat dari "${cart[0].mitraNama}". Ingin mengosongkan keranjang untuk menyewa dari "${currentMitra.nama}"?`);
+                    if (!gantiMitra) {
+                        return; // Jika user menolak, batalkan penambahan
+                    }
+                    cart = []; // Kosongkan keranjang lama karena pindah mitra
+                }
+            }
+
             const existing = cart.find(c => c.id === produkId);
             if (existing) {
                 if (existing.qty < item.stok) existing.qty += 1;
@@ -283,7 +294,8 @@
 
         function updateQty(produkId, delta) {
             let cart = getCart();
-            const idx = cart.findIndex(c => c.id === produkId);
+            // Hanya ambil item yang sesuai dengan mitra aktif di halaman ini
+            const idx = cart.findIndex(c => c.id === produkId && (c.mitraId || 1) === mitraId);
             if (idx === -1) return;
             cart[idx].qty += delta;
             if (cart[idx].qty <= 0) cart.splice(idx, 1);
@@ -293,8 +305,11 @@
 
         function updateCartUI() {
             const cart = getCart();
-            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            const totalHarga = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
+            // Hitung hanya item yang berasal dari mitra yang sedang aktif dibuka
+            const cartCurrentMitra = cart.filter(i => (i.mitraId || 1) === mitraId);
+            const totalQty = cartCurrentMitra.reduce((sum, i) => sum + i.qty, 0);
+            const totalHarga = cartCurrentMitra.reduce((sum, i) => sum + (i.harga * i.qty), 0);
+
             document.getElementById('cartBadge').textContent = totalQty;
             const floatingBar = document.getElementById('floatingCartBar');
             if (totalQty > 0) {
@@ -328,7 +343,7 @@
 
             const grid = document.getElementById('katalogGrid');
             grid.innerHTML = filtered.map(item => {
-                const inCart = cart.find(c => c.id === item.id);
+                const inCart = cart.find(c => c.id === item.id && (c.mitraId || 1) === mitraId);
                 const actionButton = inCart
                     ? `<div class="flex items-center gap-2 bg-rimba-soft px-2.5 py-1.5 rounded-xl border border-emerald-200">
                             <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-rimba-primary font-extrabold text-xs shadow-2xs hover:bg-slate-100 cursor-pointer">-</button>

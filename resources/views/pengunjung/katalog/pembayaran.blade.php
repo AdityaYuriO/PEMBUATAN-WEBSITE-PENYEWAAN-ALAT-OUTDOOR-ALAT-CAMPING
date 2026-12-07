@@ -102,8 +102,21 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Selesaikan pembayaran via QRIS dan unggah detail bukti transaksi agar pesanan langsung diproses mitra.</p>
         </div>
 
-        <form onsubmit="submitPengajuanQRIS(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        @if(session('success'))
+            <div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 shadow-2xs">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- FORM UTAMA (Otomatis menghapus keranjang saat submit) -->
+        <form action="{{ route('pembayaran.store') }}" method="POST" enctype="multipart/form-data" onsubmit="hapusKeranjangSetelahBayar()" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            @csrf
             
+            <!-- Input Hidden untuk Database -->
+            <input type="hidden" name="customer_name" value="{{ Auth::user()->name ?? 'Siti Rahmawati' }}">
+            <input type="hidden" name="amount" id="inputTotalAmount" value="250000">
+            <input type="hidden" name="payment_method" value="QRIS">
+
             <!-- ================= KOLOM KIRI (7 KOLOM) ================= -->
             <div class="lg:col-span-7 space-y-6">
                 
@@ -208,23 +221,22 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
                         
-                        <!-- Kiri: Kartu Gambar QRIS Merchant via Route Storage -->
+                        <!-- Kiri: Kartu Gambar QRIS Merchant -->
                         <div class="md:col-span-5 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 text-center">
                             <p class="text-xs font-extrabold text-slate-900 tracking-wide">QRIS</p>
                             <p class="text-[9px] text-slate-400">QR Code Standar Pembayaran Nasional</p>
                             <p class="text-[11px] font-extrabold text-rimba-primary mt-2">boking outdoor, Mainan</p>
                             <p class="text-[9px] text-slate-500 font-semibold mb-3">NMID: ID1026650837812 • A01</p>
 
-                            <!-- Gambar QRIS dari storage/app/public/qris/cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg -->
                             <div onclick="openQrisModal()" title="Klik untuk memperbesar QRIS" class="w-44 mx-auto bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs cursor-zoom-in hover:ring-2 hover:ring-rimba-primary transition">
-                                <img id="qrisImage" src="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" alt="QRIS boking outdoor, Mainan" class="w-full h-auto rounded-xl object-contain">
+                                <img src="{{ asset('storage/qris/qris.jpg') }}" alt="QRIS Pembayaran" class="w-40 h-40 object-contain mx-auto">
                             </div>
                             <p class="text-[10px] text-slate-400 mt-1.5">Klik gambar untuk memperbesar QRIS</p>
 
                             <p class="text-[10px] text-slate-400 mt-3">Total Nominal Pembayaran:</p>
                             <p id="qrisCardAmount" class="text-base font-extrabold text-rimba-primary">Rp 250.000</p>
 
-                            <a href="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-3 w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
+                            <a href="{{ asset('storage/qris/qris.jpg') }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-3 w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
                                 <span>↓</span>
                                 <span>Unduh Gambar QRIS</span>
                             </a>
@@ -234,7 +246,7 @@
                         <div class="md:col-span-7 space-y-3.5">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">Detail & Bukti Pembayaran QRIS</h3>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Scan QRIS di samping menggunakan M-Banking atau E-Wallet (GoPay, OVO, DANA, ShopeePay).</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Scan QRIS di samping menggunakan M-Banking atau E-Wallet.</p>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -242,7 +254,7 @@
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">
                                         Aplikasi / Bank Pengirim <span class="text-rose-500">*</span>
                                     </label>
-                                    <select required class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-primary">
+                                    <select name="payment_app" required class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-primary">
                                         <option value="BCA Mobile / Blu">BCA Mobile / Blu</option>
                                         <option value="BRI / BRImo">BRI / BRImo</option>
                                         <option value="Mandiri / Livin">Mandiri / Livin'</option>
@@ -257,14 +269,14 @@
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">
                                         No. Referensi / RRN Transaksi <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="text" required placeholder="Contoh: QR202611249981204" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-primary">
+                                    <input type="text" name="reference_no" required placeholder="Contoh: QR202611249981204" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-primary">
                                 </div>
 
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">
                                         Nama Pemilik Akun Pengirim <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="text" required value="{{ Auth::user()->name ?? 'Siti Rahmawati' }}" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-primary">
+                                    <input type="text" name="sender_name" required value="{{ Auth::user()->name ?? 'Siti Rahmawati' }}" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rimba-primary">
                                 </div>
 
                                 <div>
@@ -281,7 +293,7 @@
                                     Unggah Bukti / Screenshot Detail Transaksi QRIS <span class="text-rose-500">*</span>
                                 </label>
                                 <label for="buktiQrisFile" class="block border-2 border-dashed border-emerald-700/35 hover:border-rimba-primary bg-rimba-soft/30 hover:bg-rimba-soft/60 rounded-2xl p-4 text-center cursor-pointer transition">
-                                    <input type="file" id="buktiQrisFile" accept="image/png,image/jpeg,image/webp" required onchange="previewBukti(event)" class="hidden">
+                                    <input type="file" id="buktiQrisFile" name="payment_proof" accept="image/png,image/jpeg,image/webp" required onchange="previewBukti(event)" class="hidden">
                                     
                                     <div id="uploadPlaceholder">
                                         <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-rimba-primary flex items-center justify-center mx-auto mb-2 shadow-2xs">
@@ -296,7 +308,7 @@
                                     </div>
 
                                     <div id="uploadPreviewBox" class="hidden space-y-2">
-                                        <img id="buktiPreviewImg" src="" alt="Preview Bukti QRIS" class="max-h-36 mx-auto rounded-xl border border-slate-200 shadow-xs">
+                                        <img id="buktiPreviewImg" src="" alt="Preview" class="max-h-36 mx-auto rounded-xl border border-slate-200 shadow-xs">
                                         <p id="buktiFileName" class="text-[11px] font-bold text-emerald-700"></p>
                                     </div>
                                 </label>
@@ -307,7 +319,7 @@
                     <!-- Catatan Tambahan -->
                     <div class="pt-2">
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tambahan untuk Mitra (Opsional)</label>
-                        <input type="text" placeholder="Mohon siapkan unit tenda warna terakota/hijau jika tersedia, terima kasih." class="w-full h-11 px-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary">
+                        <input type="text" name="notes" placeholder="Mohon siapkan unit tenda warna terakota/hijau jika tersedia, terima kasih." class="w-full h-11 px-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary">
                     </div>
                 </section>
 
@@ -321,10 +333,9 @@
 
             </div>
 
-            <!-- ================= KOLOM KANAN: RINGKASAN PESANAN (5 KOLOM) ================= -->
+            <!-- ================= KOLOM KANAN: RINGKASAN PESANAN ================= -->
             <aside class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm sticky top-28 space-y-5">
                 
-                <!-- Info Mitra -->
                 <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                     <div id="summaryMitraBadge" class="w-11 h-11 rounded-full bg-rimba-primary text-white font-extrabold text-sm flex items-center justify-center shrink-0">
                         R
@@ -335,13 +346,11 @@
                     </div>
                 </div>
 
-                <!-- Daftar Alat yang Diajukan -->
                 <div>
                     <p id="summaryItemsTitle" class="text-xs font-bold text-slate-500 mb-3">Alat yang Diajukan (0 Unit • 2 Hari)</p>
                     <div id="checkoutItemsList" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
                 </div>
 
-                <!-- Rincian Biaya -->
                 <div class="pt-4 border-t border-slate-100 space-y-2.5 text-xs">
                     <div class="flex justify-between text-slate-500">
                         <span id="subtotalLabel">Subtotal Sewa Alat (2 Hari)</span>
@@ -357,13 +366,11 @@
                     </div>
                 </div>
 
-                <!-- Total Dibayar via QRIS -->
                 <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
                     <span class="text-sm font-extrabold text-slate-900">Total Dibayar via QRIS</span>
                     <span id="grandTotalText" class="text-xl sm:text-2xl font-extrabold text-rimba-primary">Rp 0</span>
                 </div>
 
-                <!-- Box Proses Verifikasi -->
                 <div class="p-4 rounded-2xl bg-rimba-soft/80 border border-emerald-200/70 text-[11px] text-emerald-950 space-y-1">
                     <p class="font-extrabold text-emerald-900">Proses Verifikasi Pembayaran QRIS:</p>
                     <p>1. Mitra mencocokkan bukti & mutasi QRIS (±10 menit).</p>
@@ -371,7 +378,7 @@
                     <p>3. Tunjukkan kode booking & e-KTP asli saat ambil alat.</p>
                 </div>
 
-                <!-- Tombol Submit Utama -->
+                <!-- Tombol Submit Nyata ke Database -->
                 <button type="submit" class="w-full py-4 rounded-2xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-sm font-extrabold shadow-lg shadow-rimba-coral/25 transition transform hover:-translate-y-0.5 cursor-pointer">
                     Kirim Pengajuan & Bukti QRIS
                 </button>
@@ -391,35 +398,15 @@
                 <span class="text-xs font-extrabold text-slate-800">Scan QRIS Pembayaran</span>
                 <button type="button" onclick="closeQrisModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">✕</button>
             </div>
-            <img src="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" alt="QRIS Full" class="w-full rounded-2xl border border-slate-200">
-            <a href="{{ route('qris.image', ['filename' => 'cdd8033e-e88f-40fe-bed7-3a7bd6928307.jpg']) }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-4 block w-full py-2.5 rounded-xl bg-rimba-primary text-white text-xs font-bold">
+            <img src="{{ asset('storage/qris/qris.jpg') }}" alt="QRIS" class="w-full rounded-2xl border border-slate-200">
+            <a href="{{ asset('storage/qris/qris.jpg') }}" download="QRIS-boking-outdoor-Mainan.jpg" class="mt-4 block w-full py-2.5 rounded-xl bg-rimba-primary text-white text-xs font-bold">
                 ↓ Simpan QRIS ke Galeri
             </a>
         </div>
     </div>
 
-    <!-- ================= MODAL SUKSES PENGAJUAN ================= -->
-    <div id="successModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
-            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-extrabold mx-auto mb-4">
-                ✓
-            </div>
-            <h3 class="text-xl font-extrabold text-slate-900">Bukti QRIS Berhasil Dikirim!</h3>
-            <p class="text-xs sm:text-sm text-slate-500 mt-2">
-                Mitra sedang memverifikasi pembayaranmu (±10 menit). Simpan kode booking berikut untuk pengambilan alat:
-            </p>
-            <div class="my-5 p-4 rounded-2xl bg-rimba-cream border-2 border-dashed border-rimba-primary/40">
-                <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Kode Booking Pengambilan</p>
-                <p id="kodeBookingText" class="text-2xl font-extrabold text-rimba-primary tracking-widest mt-1">RMB-8492</p>
-            </div>
-            <a href="{{ route('halaman.konfirmasi') }}" onclick="localStorage.removeItem('rimbarent_cart')" class="block w-full py-3.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-bold transition">
-                Selesai & Kembali ke Beranda
-            </a>
-        </div>
-    </div>
-
     <script>
-        let cart = JSON.parse(localStorage.getItem('rimbarent_cart') || '[]');
+        let cart = JSON.parse(localStorage.getItem('rimbarent_checkout_active') || localStorage.getItem('rimbarent_cart') || '[]');
 
         if (cart.length === 0) {
             cart = [
@@ -480,6 +467,8 @@
             document.getElementById('grandTotalText').textContent = formatRupiah(grandTotal);
             document.getElementById('qrisCardAmount').textContent = formatRupiah(grandTotal);
             document.getElementById('nominalInput').value = formatRupiah(grandTotal);
+            
+            document.getElementById('inputTotalAmount').value = grandTotal;
 
             const listContainer = document.getElementById('checkoutItemsList');
             listContainer.innerHTML = cart.map(item => `
@@ -518,11 +507,10 @@
             document.getElementById('qrisZoomModal').classList.add('hidden');
         }
 
-        function submitPengajuanQRIS(e) {
-            e.preventDefault();
-            const randomCode = 'RMB-' + Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('kodeBookingText').textContent = randomCode;
-            document.getElementById('successModal').classList.remove('hidden');
+        // Kosongkan keranjang otomatis saat tombol submit pembayaran ditekan
+        function hapusKeranjangSetelahBayar() {
+            localStorage.removeItem('rimbarent_cart');
+            localStorage.removeItem('rimbarent_checkout_active');
         }
 
         updateTanggalKembali();

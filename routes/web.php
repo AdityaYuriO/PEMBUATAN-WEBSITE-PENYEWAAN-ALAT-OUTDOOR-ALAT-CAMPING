@@ -10,6 +10,8 @@ use App\Http\Controllers\customerController;
 use App\Http\Controllers\operatorController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
+use App\Http\Controllers\PaymentController;
+use App\Models\Payment;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 
@@ -45,6 +47,11 @@ Route::get('/', [customerController::class, 'index'])->name('halaman.pengunjung'
 // Route::get('/', function () {
 //     return view('pengunjung.index');
 // })->name('halaman.pengunjung');
+
+// Halaman Utama Pengunjung
+Route::get('/', function () {
+    return view('pengunjung.index');
+})->name('halaman.pengunjung');
 
 // Katalog Alat & Paket Mitra
 Route::get('/mitra/{id}/katalog', function ($id) {
@@ -95,23 +102,8 @@ Route::post('/logout/cus', [profilController::class, 'logout'])->name('logout.cu
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Operator
+// Rute Operator Utama
 Route::get('/halaman/utama/operator', [operatorController::class, 'index'])->name('halaman.operator');
-Route::get('/halaman/operator/pesanan-masuk', [operatorController::class, 'pesananMasuk'])->name('operator.pesanan.masuk');
-Route::get('/halaman/operator/pesanan-masuk/konfirmasi/{kode?}', [operatorController::class, 'konfirmasiPesanan'])->name('operator.konfirmasi.pesanan');
 Route::get('/halaman/operator/penyewaan-aktif', [operatorController::class, 'penyewaanAktif'])->name('operator.penyewaan.aktif');
 Route::get('/halaman/operator/penyewaan-aktif/detail/{kode?}', [operatorController::class, 'detailPenyewaan'])->name('operator.detail.penyewaan');
 Route::get('/halaman/operator/pengembalian', [operatorController::class, 'pengembalian'])->name('operator.pengembalian');
@@ -125,6 +117,38 @@ Route::get('/halaman/operator/riwayat-transaksi', [operatorController::class, 'r
 Route::get('/halaman/operator/riwayat-transaksi/detail/{kode?}', [operatorController::class, 'detailTransaksi'])->name('operator.detail.transaksi');
 Route::get('/halaman/operator/jadwal-lengkap', [operatorController::class, 'jadwalLengkap'])->name('operator.jadwal.lengkap');
 Route::get('/halaman/operator/stok-ketersediaan/tambah-paket', [operatorController::class, 'tambahPaket'])->name('operator.tambah.paket');
+
+// Rute Verifikasi Pembayaran Pesanan Masuk
+Route::get('/halaman/operator/pesanan-masuk', [PaymentController::class, 'index'])->name('operator.pesanan.masuk');
+Route::get('/halaman/operator/pesanan-masuk/konfirmasi/{id}', [PaymentController::class, 'konfirmasi'])->name('operator.pesanan.konfirmasi');
+Route::post('/halaman/operator/pesanan-masuk/proses/{id}', [PaymentController::class, 'prosesKonfirmasi'])->name('operator.pesanan.proses');
+Route::post('/halaman/operator/pesanan-masuk/tolak/{id}', [PaymentController::class, 'tolak'])->name('operator.pesanan.tolak');
+Route::post('/pembayaran/simpan', [PaymentController::class, 'store'])->name('pembayaran.store');
+
+// Halaman Konfirmasi Pengunjung
+Route::get('/konfirmasi', function () {
+    $payment = Payment::latest()->first();
+    return view('pengunjung.konfirmasi', compact('payment'));
+})->name('halaman.konfirmasi');
+
+// Super Admin & Manajemen Pengguna, Data Rental, serta Paket & Langganan
+Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
+Route::get('/halaman/superAdmin/pengguna', [superAdminController::class, 'pengguna'])->name('superadmin.pengguna');
+Route::post('/halaman/superAdmin/pengguna/simpan', [superAdminController::class, 'storePengguna'])->name('superadmin.pengguna.store');
+Route::put('/halaman/superAdmin/pengguna/update/{id}', [superAdminController::class, 'updatePengguna'])->name('superadmin.pengguna.update');
+Route::delete('/halaman/superAdmin/pengguna/hapus/{id}', [superAdminController::class, 'destroyPengguna'])->name('superadmin.pengguna.destroy');
+Route::get('/halaman/superAdmin/data-rental', [superAdminController::class, 'dataRental'])->name('superadmin.data.rental');
+Route::get('/halaman/superAdmin/paket-langganan', [superAdminController::class, 'paketLangganan'])->name('superadmin.paket');
+Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class, 'verifikasiMitra'])->name('superadmin.verifikasi');
+Route::get('/halaman/superAdmin/laporan', [superAdminController::class, 'laporan'])->name('superadmin.laporan');
+Route::get('/halaman/superAdmin/audit-log', [superAdminController::class, 'auditLog'])->name('superadmin.audit');
+Route::get('/halaman/superAdmin/pengaturan-sistem', [superAdminController::class, 'pengaturanSistem'])->name('superadmin.pengaturan');
+Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::class, 'tambahPaket'])->name('superadmin.paket.tambah');
+Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminController::class, 'editPaket'])->name('superadmin.paket.edit');
+
+
+
+
 // Owner
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Payment;
 
 class operatorController extends Controller
 {
@@ -11,9 +12,12 @@ class operatorController extends Controller
         return view('operator.dashboard.index');
     }
 
-    public function pesananMasuk()
+public function pesananMasuk()
     {
-        return view('operator.pesanan-masuk.pesanan-masuk');
+        // Ambil data pembayaran dari database
+        $payments = Payment::latest()->get();
+        
+        return view('operator.pesanan-masuk.pesanan-masuk', compact('payments'));
     }
 
     public function konfirmasiPesanan($kode = 'RR-2026-081')
