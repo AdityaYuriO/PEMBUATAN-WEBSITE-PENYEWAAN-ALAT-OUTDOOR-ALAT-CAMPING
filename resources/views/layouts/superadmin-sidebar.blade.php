@@ -1,6 +1,6 @@
 <!-- ================= SIDEBAR SUPER ADMIN ================= -->
 <aside class="w-64 bg-rimba-primary text-white flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen select-none">
-    
+
     <div>
         <!-- Brand Header -->
         <div class="p-6 flex items-center gap-3.5">
@@ -16,7 +16,7 @@
         <!-- Menu Utama -->
         <div class="px-4 mt-2">
             <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-wider uppercase mb-2.5">MENU UTAMA</p>
-            
+
             <nav class="space-y-1 text-xs font-semibold">
                 <!-- Dashboard -->
                 <a href="{{ route('halaman.super.admin') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl {{ request()->routeIs('halaman.super.admin') ? 'bg-white/15 text-white font-bold shadow-2xs' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }} transition">
@@ -37,7 +37,7 @@
                 </a>
 
                 <!-- Paket & Langganan -->
-                <a href="{{ route('superadmin.paket') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl {{ request()->routeIs('superadmin.paket*') ? 'bg-white/15 text-white font-bold shadow-2xs' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }} transition">
+                <a href="{{ route('langganan.mitra') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl {{ request()->routeIs('superadmin.paket*') ? 'bg-white/15 text-white font-bold shadow-2xs' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }} transition">
                     <span class="w-2 {{ request()->routeIs('superadmin.paket*') ? 'h-2 rounded-full bg-white' : '' }}"></span>
                     <span>Paket & Langganan</span>
                 </a>

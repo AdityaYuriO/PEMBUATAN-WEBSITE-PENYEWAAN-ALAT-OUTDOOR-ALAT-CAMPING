@@ -38,7 +38,7 @@
 
     <!-- ================= KONTEN KANAN ================= -->
     <div class="flex-1 flex flex-col min-w-0">
-        
+
         <!-- Top Header -->
         <header class="bg-white border-b border-slate-200/80 px-8 h-20 flex items-center justify-between gap-4 sticky top-0 z-30">
             <div>
@@ -61,10 +61,10 @@
 
         <!-- Main Workspace -->
         <main class="p-8 space-y-6 max-w-[1400px] w-full mx-auto">
-            
+
             <!-- Tombol Kembali & Breadcrumb -->
             <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
-                <a href="{{ route('superadmin.paket') }}" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 shadow-2xs transition flex items-center gap-1.5">
+                <a href="{{ route('langganan.mitra') }}" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 shadow-2xs transition flex items-center gap-1.5">
                     <span>←</span>
                     <span>Kembali ke Katalog Paket</span>
                 </a>
@@ -75,11 +75,10 @@
             </div>
 
             <!-- Form Tambah Paket (2 Kolom) -->
-            <form action="{{ route('superadmin.paket') }}" method="GET" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- KOLOM KIRI (8 Kolom): Detail Tarif & Kuota -->
+            <form action="{{ route('tambah.langganan.mitra') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                    
+                    @csrf
+                <!-- KOLOM KIRI (8 Kolom): Detail Tarif & Kuota -->
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Informasi Utama & Skema Tarif</h3>
                         <p class="text-[11px] text-slate-400 mt-0.5">Tentukan nama paket, biaya berlangganan bulanan, serta batasan operasional toko</p>
@@ -88,50 +87,54 @@
                     <div class="space-y-4 text-xs">
                         <div>
                             <label class="block font-extrabold text-slate-700 mb-1.5">Nama Paket Langganan *</label>
-                            <input type="text" id="inputNama" oninput="updatePreview()" placeholder="Contoh: Expedition Pro" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                            <input type="text" name="nama" id="inputNama" oninput="updatePreview()" placeholder="Contoh: Expedition Pro" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block font-extrabold text-slate-700 mb-1.5">Tarif Bulanan (Rp) *</label>
-                                <input type="number" id="inputHarga" oninput="updatePreview()" placeholder="349000" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                                <input type="number" name="tarif_bulan" id="inputHarga" oninput="updatePreview()" placeholder="349000" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
                             </div>
                             <div>
                                 <label class="block font-extrabold text-slate-700 mb-1.5">Tarif Tahunan Diskon 20% (Rp)</label>
-                                <input type="number" id="inputHargaTahunan" placeholder="Otomatis terhitung" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                                <input type="number" name="tarif_tahun" id="inputHargaTahunan" placeholder="Otomatis terhitung" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block font-extrabold text-slate-700 mb-1.5">Maksimal Unit Alat *</label>
-                                <input type="text" placeholder="Contoh: 150 atau Unlimited" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                                <input type="text" name="max_unit" placeholder="Contoh: 150 atau Unlimited" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
                             </div>
                             <div>
                                 <label class="block font-extrabold text-slate-700 mb-1.5">Maksimal Cabang Lokasi *</label>
-                                <input type="text" placeholder="Contoh: 2" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                                <input type="text" name="max_cabang" placeholder="Contoh: 2" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
                             </div>
                             <div>
-                                <label class="block font-extrabold text-slate-700 mb-1.5">Komisi Transaksi (%) *</label>
-                                <input type="text" placeholder="Contoh: 3,5" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                                <label class="block font-extrabold text-slate-700 mb-1.5">Diskon Bulannan *</label>
+                                <input type="text" name="disbul" placeholder="Contoh: 3,5" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+                            </div>
+                            <div>
+                                <label class="block font-extrabold text-slate-700 mb-1.5">Diskon Tahunan *</label>
+                                <input type="text" name="distah" placeholder="Contoh: 3,5" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
                             </div>
                         </div>
 
                         <div>
                             <label class="block font-extrabold text-slate-700 mb-1.5">Daftar Poin Fitur (1 baris per poin) *</label>
-                            <textarea id="inputFitur" oninput="updatePreview()" rows="4" placeholder="Maks. 150 Unit Alat&#10;2 Cabang Lokasi&#10;Komisi Transaksi 3,5%&#10;Laporan Keuangan Lengkap" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition"></textarea>
+                            <textarea id="inputFitur" name="deskripsi" oninput="updatePreview()" rows="4" placeholder="Maks. 150 Unit Alat&#10;2 Cabang Lokasi&#10;Komisi Transaksi 3,5%&#10;Laporan Keuangan Lengkap" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition"></textarea>
                             <p class="text-[10px] text-slate-400 mt-1">Tekan Enter untuk menambahkan baris poin centang baru pada kartu paket.</p>
                         </div>
 
                         <div class="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100">
                             <label class="flex items-center gap-2.5 cursor-pointer">
-                                <input type="checkbox" id="checkPopuler" onchange="updatePreview()" class="w-4 h-4 rounded accent-rimba-primary">
+                                <input type="checkbox" name="populer" value="ya" id="checkPopuler" class="w-4 h-4 rounded accent-rimba-primary">
                                 <span class="font-extrabold text-slate-700">Tandai sebagai "PALING POPULER" (Highlight Border Hijau)</span>
                             </label>
 
-                            <select class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-700 cursor-pointer">
+                            <select name="status" class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-700 cursor-pointer">
                                 <option value="aktif">Status: Aktif (Tampil)</option>
-                                <option value="draft">Status: Draft (Sembunyikan)</option>
+                                <option value="non-aktif">Status: Draft (Sembunyikan)</option>
                             </select>
                         </div>
                     </div>
@@ -140,7 +143,7 @@
 
                 <!-- KOLOM KANAN (4 Kolom): Live Preview Kartu Paket & Tombol Simpan -->
                 <div class="lg:col-span-4 space-y-5">
-                    
+
                     <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-1">PRATINJAU KARTU PAKET</p>
 
                     <!-- Card Preview -->
@@ -169,10 +172,10 @@
 
                     <!-- Tombol Simpan -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-2.5">
-                        <button type="submit" onclick="alert('Paket langganan baru berhasil ditambahkan ke katalog!')" class="w-full py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+                        <button type="submit" class="w-full py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
                             ✓ Simpan & Terbitkan Paket
                         </button>
-                        <a href="{{ route('superadmin.paket') }}" class="block w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold text-center transition">
+                        <a href="{{ route('langganan.mitra') }}" class="block w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold text-center transition">
                             Batal
                         </a>
                     </div>

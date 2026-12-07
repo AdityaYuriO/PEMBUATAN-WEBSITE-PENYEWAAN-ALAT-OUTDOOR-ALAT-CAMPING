@@ -13,6 +13,7 @@ class Customer extends Model
         'nama_lengkap',
         'nama_panggilan',
         'tanggal_lahir',
+        'tempat_lahir',
         'jenis_kelamin',
         'no_tel',
         'golda',

@@ -11,7 +11,7 @@ use App\Http\Controllers\operatorController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
 use App\Http\Controllers\PaymentController;
-use App\Models\Payment;
+use App\Http\Controllers\LanggananSuperController;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 
@@ -151,7 +151,15 @@ Route::post('/halaman/superAdmin/pengguna/simpan', [superAdminController::class,
 Route::put('/halaman/superAdmin/pengguna/update/{id}', [superAdminController::class, 'updatePengguna'])->name('superadmin.pengguna.update');
 Route::delete('/halaman/superAdmin/pengguna/hapus/{id}', [superAdminController::class, 'destroyPengguna'])->name('superadmin.pengguna.destroy');
 Route::get('/halaman/superAdmin/data-rental', [superAdminController::class, 'dataRental'])->name('superadmin.data.rental');
-Route::get('/halaman/superAdmin/paket-langganan', [superAdminController::class, 'paketLangganan'])->name('superadmin.paket');
+// Route::get('/halaman/superAdmin/paket-langganan', [superAdminController::class, 'paketLangganan'])->name('superadmin.paket');
+
+//Langganan Super
+Route::get('/langganan/super/adminsuper', [LanggananSuperController::class, 'index'])->name('langganan.mitra');
+Route::get('/halaman/tambah/langganan/super', [LanggananSuperController::class, 'create'])->name('halaman.langganan.mitra');
+Route::post('/create/langganan', [LanggananSuperController::class, 'store'])->name('tambah.langganan.mitra');
+Route::get('/halaman/edit/paket/langganan/mitra/{id}', [LanggananSuperController::class, 'edit'])->name('edit.super.paket');
+Route::put('/update/paket/super/{id}', [LanggananSuperController::class, 'update'])->name('update.super.paket');
+
 Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class, 'verifikasiMitra'])->name('superadmin.verifikasi');
 Route::get('/halaman/superAdmin/laporan', [superAdminController::class, 'laporan'])->name('superadmin.laporan');
 Route::get('/halaman/superAdmin/audit-log', [superAdminController::class, 'auditLog'])->name('superadmin.audit');

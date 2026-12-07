@@ -96,6 +96,10 @@
                             <input type="date" value="{{ old('tanggal_lahir') }}" name="tanggal_lahir" required class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none text-sm text-gray-500 transition-all">
                         </div>
                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
+                            <input type="text" value="{{ old('tempat_lahir') }}" name="tempat_lahir" required class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none text-sm text-gray-500 transition-all">
+                        </div>
+                        <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
                             <select name="jenis_kelamin" required class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none text-sm text-gray-600 transition-all bg-white">
                                 <option value="" selected disabled>Jenis-Kelamin</option>

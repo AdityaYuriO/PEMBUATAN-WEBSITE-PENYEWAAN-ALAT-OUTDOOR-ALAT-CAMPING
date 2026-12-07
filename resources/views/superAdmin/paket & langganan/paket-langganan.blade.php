@@ -38,7 +38,7 @@
 
     <!-- ================= KONTEN KANAN ================= -->
     <div class="flex-1 flex flex-col min-w-0">
-        
+
         <!-- Top Header -->
         <header class="bg-white border-b border-slate-200/80 px-8 h-20 flex items-center justify-between gap-4 sticky top-0 z-30">
             <div>
@@ -77,7 +77,7 @@
 
         <!-- Main Workspace -->
         <main class="p-8 space-y-6 max-w-[1400px] w-full mx-auto">
-            
+
             <!-- Judul Halaman & Tombol Aksi -->
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -93,7 +93,7 @@
                     </div>
 
                     <!-- Tombol Buat Paket Baru -->
-                    <a href="{{ route('superadmin.paket.tambah') }}" class="px-4 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+                    <a href="{{ route('halaman.langganan.mitra') }}" class="px-4 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
                         <span>+</span>
                         <span>Buat Paket Baru</span>
                     </a>
@@ -102,7 +102,7 @@
 
             <!-- 4 Kartu Statistik -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                
+
                 <!-- Card 1 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MITRA BERLANGGANAN</p>
@@ -145,23 +145,24 @@
 
             <!-- 3 Kartu Katalog Paket -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
-                
+
                 <!-- Paket 1: Starter Camp -->
+                @foreach ( $langganan as $lgn )
                 <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-6">
                     <div>
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-extrabold text-slate-900">Starter Camp</h3>
+                            <h3 class="text-base font-extrabold text-slate-900">{{ $lgn->nama }}</h3>
                             <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">38 Mitra Aktif</span>
                         </div>
 
                         <div class="mt-4 flex items-baseline gap-1">
-                            <span class="harga-paket text-3xl font-extrabold text-slate-900 tracking-tight" data-bulanan="Rp 199.000" data-tahunan="Rp 1.910.000">Rp 199.000</span>
+                            <span class="harga-paket text-3xl font-extrabold text-slate-900 tracking-tight" data-bulanan="Rp {{ $lgn->tarif_bulan }}" data-tahunan="Rp {{ $lgn->tarif_tahun }}">Rp {{ $lgn->tarif_bulan }}</span>
                             <span class="periode-paket text-xs font-semibold text-slate-400">/bln</span>
                         </div>
 
                         <ul class="mt-6 space-y-3 text-xs font-medium text-slate-600">
                             <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Maks. 50 Unit Alat
+                                <span class="text-emerald-600 font-bold">✓</span> Maks. {{ $lgn->max_unit }} Unit Alat
                             </li>
                             <li class="flex items-center gap-2.5">
                                 <span class="text-emerald-600 font-bold">✓</span> 1 Cabang Lokasi
@@ -175,13 +176,13 @@
                         </ul>
                     </div>
 
-                    <a href="{{ route('superadmin.paket.edit', 'starter-camp') }}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center transition">
+                    <a href="{{ route('edit.super.paket', $lgn->id) }}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center transition">
                         Edit Paket
                     </a>
                 </div>
 
                 <!-- Paket 2: Pro Rimba (Paling Populer - Highlight Border) -->
-                <div class="bg-white rounded-3xl border-2 border-rimba-primary p-6 shadow-xl flex flex-col justify-between relative space-y-6">
+                {{-- <div class="bg-white rounded-3xl border-2 border-rimba-primary p-6 shadow-xl flex flex-col justify-between relative space-y-6">
                     <!-- Badge Paling Populer -->
                     <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-rimba-primary text-white text-[10px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
                         PALING POPULER
@@ -217,41 +218,8 @@
                     <a href="{{ route('superadmin.paket.edit', 'pro-rimba') }}" class="w-full py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold text-center shadow-2xs transition">
                         Edit Paket
                     </a>
-                </div>
-
-                <!-- Paket 3: Enterprise Basecamp -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-6">
-                    <div>
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-extrabold text-slate-900">Enterprise Basecamp</h3>
-                            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">14 Mitra Aktif</span>
-                        </div>
-
-                        <div class="mt-4 flex items-baseline gap-1">
-                            <span class="harga-paket text-3xl font-extrabold text-slate-900 tracking-tight" data-bulanan="Rp 899.000" data-tahunan="Rp 8.630.000">Rp 899.000</span>
-                            <span class="periode-paket text-xs font-semibold text-slate-400">/bln</span>
-                        </div>
-
-                        <ul class="mt-6 space-y-3 text-xs font-medium text-slate-600">
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Unit Alat Tanpa Batas
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Multi-Cabang & API
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Komisi Transaksi 1%
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Dedicated Account Manager
-                            </li>
-                        </ul>
-                    </div>
-
-                    <a href="{{ route('superadmin.paket.edit', 'enterprise-basecamp') }}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center transition">
-                        Edit Paket
-                    </a>
-                </div>
+                </div> --}}
+                @endforeach
 
             </div>
 
