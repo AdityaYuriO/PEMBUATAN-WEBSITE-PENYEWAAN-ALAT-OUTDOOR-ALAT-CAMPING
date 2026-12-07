@@ -8,7 +8,7 @@ class Rental extends Model
 {
     protected $table = 'rental';
 
-    protected $fillable = ([
+    protected $fillable = [
         'owner_id',
         'nama_usaha',
         'alamat_usaha',
@@ -16,9 +16,12 @@ class Rental extends Model
         'email',
         'logo',
         'tanggal_bergabung',
-    ]);
+        'status',
+        'alasan',
+    ];
 
-    public function owner() {
+    public function owner()
+    {
         return $this->belongsTo(Owner::class);
     }
 }

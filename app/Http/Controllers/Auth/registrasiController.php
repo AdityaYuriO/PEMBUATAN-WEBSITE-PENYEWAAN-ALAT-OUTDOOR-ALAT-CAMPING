@@ -217,16 +217,16 @@ class registrasiController extends Controller
             'kode_pos' => $request->kode_pos,
         ]);
 
-        Rental::create([
-            'owner_id' => $owner->id,
-            'nama_usaha' => $request->nama_usaha,
-            'alamat_usaha' => $request->alamat_usaha,
-            'no_tel' => $request->no_tel_usaha,
-            'email' => $request->email_usaha,
-            'logo' => $logo,
-            'tanggal_bergabung' => now()->toDateString(),
-        ]);
-
+                Rental::create([
+                    'owner_id'          => $owner->id,
+                    'nama_usaha'        => $request->nama_usaha,
+                    'alamat_usaha'      => $request->alamat_usaha,
+                    'no_tel'            => $request->no_tel_usaha,
+                    'email'             => $request->email_usaha,
+                    'logo'              => $logo,
+                    'tanggal_bergabung' => now()->toDateString(),
+                    'status'            => 'Pending',
+                ]);
         return redirect()->route('halaman.login')->with('success', 'data owner berhasil ditambah');
 
 

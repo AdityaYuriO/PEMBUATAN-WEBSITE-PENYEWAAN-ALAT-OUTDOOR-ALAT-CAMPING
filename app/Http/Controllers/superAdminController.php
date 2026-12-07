@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -30,31 +31,86 @@ class superAdminController extends Controller
         ));
     }
 
-    public function dataRental()
+    public function dataRental(Request $request)
     {
-        return view('superAdmin.data rental.data-rental');
+        // Hitung statistik untuk 4 kartu di bagian atas
+        $totalAktif   = Rental::where('status', 'ACC (Aktif)')->count();
+        $totalPending = Rental::where('status', 'Pending')->count();
+        $totalDitolak = Rental::where('status', 'Ditolak')->count();
+        $totalBlokir  = Rental::where('status', 'Diblokir')->count();
+
+        // Query daftar mitra dengan filter tab status & kotak pencarian
+        $query = Rental::with('owner')->latest();
+
+        if ($request->filled('status') && $request->status !== 'Semua') {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_usaha', 'like', "%{$search}%")
+                  ->orWhere('alamat_usaha', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $rentals = $query->paginate(10)->withQueryString();
+
+        return view('superAdmin.data rental.data-rental', compact(
+            'rentals',
+            'totalAktif',
+            'totalPending',
+            'totalDitolak',
+            'totalBlokir'
+        ));
+    }
+
+    public function ubahStatusMitra(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:ACC (Aktif),Pending,Ditolak,Diblokir',
+            'alasan' => 'nullable|string|max:255',
+        ]);
+
+        $rental = Rental::findOrFail($id);
+        $rental->status = $request->status;
+
+        if (in_array($request->status, ['Ditolak', 'Diblokir'])) {
+            $rental->alasan = $request->alasan ?? 'Dokumen / syarat tidak valid';
+        } else {
+            $rental->alasan = null;
+        }
+
+        $rental->save();
+
+        return back()->with('success', "Status mitra '{$rental->nama_usaha}' berhasil diperbarui menjadi {$request->status}.");
     }
 
     public function paketLangganan()
     {
         return view('superAdmin.paket & langganan.paket-langganan');
     }
+
     public function verifikasiMitra()
-{
-    return view('superAdmin.verifikasi mitra.verifikasi-mitra');
-}
-public function laporan()
-{
-    return view('superAdmin.laporan.laporan');
-}
-public function auditLog()
-{
-    return view('superAdmin.audit log.audit-log');
-}
-public function pengaturanSistem()
-{
-    return view('superAdmin.pengaturan sistem.pengaturan-sistem');
-}
+    {
+        return view('superAdmin.verifikasi mitra.verifikasi-mitra');
+    }
+
+    public function laporan()
+    {
+        return view('superAdmin.laporan.laporan');
+    }
+
+    public function auditLog()
+    {
+        return view('superAdmin.audit log.audit-log');
+    }
+
+    public function pengaturanSistem()
+    {
+        return view('superAdmin.pengaturan sistem.pengaturan-sistem');
+    }
 
     public function storePengguna(Request $request)
     {
@@ -109,52 +165,53 @@ public function pengaturanSistem()
 
         return back()->with('success', 'Data pengguna berhasil dihapus!');
     }
+
     public function tambahPaket()
-{
-    return view('superAdmin.paket & langganan.tambah-paket');
-}
+    {
+        return view('superAdmin.paket & langganan.tambah-paket');
+    }
 
-public function editPaket($slug = 'pro-rimba')
-{
-    // Data simulasi berdasarkan paket yang diklik agar form otomatis terisi
-    $daftarPaket = [
-        'starter-camp' => (object)[
-            'nama' => 'Starter Camp',
-            'harga_bulanan' => '199000',
-            'harga_tahunan' => '1910000',
-            'maks_unit' => '50',
-            'maks_cabang' => '1',
-            'komisi' => '5',
-            'populer' => false,
-            'status' => 'aktif',
-            'fitur' => "Maks. 50 Unit Alat\n1 Cabang Lokasi\nKomisi Transaksi 5%\nLaporan Penjualan Dasar"
-        ],
-        'pro-rimba' => (object)[
-            'nama' => 'Pro Rimba',
-            'harga_bulanan' => '449000',
-            'harga_tahunan' => '4310000',
-            'maks_unit' => '250',
-            'maks_cabang' => '3',
-            'komisi' => '2.5',
-            'populer' => true,
-            'status' => 'aktif',
-            'fitur' => "Maks. 250 Unit Alat\n3 Cabang Lokasi\nKomisi Transaksi 2,5%\nPrioritas Pencarian"
-        ],
-        'enterprise-basecamp' => (object)[
-            'nama' => 'Enterprise Basecamp',
-            'harga_bulanan' => '899000',
-            'harga_tahunan' => '8630000',
-            'maks_unit' => 'Unlimited',
-            'maks_cabang' => 'Unlimited',
-            'komisi' => '1',
-            'populer' => false,
-            'status' => 'aktif',
-            'fitur' => "Unit Alat Tanpa Batas\nMulti-Cabang & API\nKomisi Transaksi 1%\nDedicated Account Manager"
-        ],
-    ];
+    public function editPaket($slug = 'pro-rimba')
+    {
+        // Data simulasi berdasarkan paket yang diklik agar form otomatis terisi
+        $daftarPaket = [
+            'starter-camp' => (object)[
+                'nama' => 'Starter Camp',
+                'harga_bulanan' => '199000',
+                'harga_tahunan' => '1910000',
+                'maks_unit' => '50',
+                'maks_cabang' => '1',
+                'komisi' => '5',
+                'populer' => false,
+                'status' => 'aktif',
+                'fitur' => "Maks. 50 Unit Alat\n1 Cabang Lokasi\nKomisi Transaksi 5%\nLaporan Penjualan Dasar"
+            ],
+            'pro-rimba' => (object)[
+                'nama' => 'Pro Rimba',
+                'harga_bulanan' => '449000',
+                'harga_tahunan' => '4310000',
+                'maks_unit' => '250',
+                'maks_cabang' => '3',
+                'komisi' => '2.5',
+                'populer' => true,
+                'status' => 'aktif',
+                'fitur' => "Maks. 250 Unit Alat\n3 Cabang Lokasi\nKomisi Transaksi 2,5%\nPrioritas Pencarian"
+            ],
+            'enterprise-basecamp' => (object)[
+                'nama' => 'Enterprise Basecamp',
+                'harga_bulanan' => '899000',
+                'harga_tahunan' => '8630000',
+                'maks_unit' => 'Unlimited',
+                'maks_cabang' => 'Unlimited',
+                'komisi' => '1',
+                'populer' => false,
+                'status' => 'aktif',
+                'fitur' => "Unit Alat Tanpa Batas\nMulti-Cabang & API\nKomisi Transaksi 1%\nDedicated Account Manager"
+            ],
+        ];
 
-    $paket = $daftarPaket[$slug] ?? $daftarPaket['pro-rimba'];
+        $paket = $daftarPaket[$slug] ?? $daftarPaket['pro-rimba'];
 
-    return view('superAdmin.paket & langganan.edit-paket', compact('paket', 'slug'));
-}
+        return view('superAdmin.paket & langganan.edit-paket', compact('paket', 'slug'));
+    }
 }
