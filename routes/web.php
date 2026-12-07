@@ -55,8 +55,16 @@ Route::get('/', function () {
 
 // Katalog Alat & Paket Mitra
 Route::get('/mitra/{id}/katalog', function ($id) {
-    return view('pengunjung.katalog', ['mitraId' => $id]);
+    $katalogAlat = \App\Models\Alat::where('status_tayang', 'Tayang di Katalog')
+        ->latest()
+        ->get();
+
+    return view('pengunjung.katalog.katalog', [
+        'mitraId'     => $id,
+        'katalogAlat' => $katalogAlat,
+    ]);
 })->name('mitra.katalog');
+
 
 // Halaman Keranjang Sewa
 Route::get('/keranjang', function () {
@@ -154,6 +162,8 @@ Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('hal
 
 // Super Admin
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
+
+
 
 
 
