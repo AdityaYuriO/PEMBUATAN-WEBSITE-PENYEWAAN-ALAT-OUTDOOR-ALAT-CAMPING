@@ -72,7 +72,7 @@ Route::get('/keranjang', function () {
         return redirect()->route('login.masuk')
             ->with('info', 'Silakan daftar akun terlebih dahulu untuk membuka keranjang dan menyewa alat.');
     }
-    return view('pengunjung.keranjang');
+    return view('pengunjung.katalog.keranjang');
 })->name('halaman.keranjang');
 
 // Halaman Pembayaran / Checkout Sewa

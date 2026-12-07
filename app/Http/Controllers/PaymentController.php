@@ -46,7 +46,7 @@ class PaymentController extends Controller
         $kodeBooking = 'BKG-' . date('Ymd') . '-' . strtoupper(Str::random(4));
 
         $payment = Payment::create([
-            'user_id'          => $user ? $user->id : null,
+            'user_id'          => $user->id,
             'kode_booking'     => $kodeBooking,
             'transaction_code' => $kodeBooking,
             'customer_name'    => $request->nama_penyewa,
