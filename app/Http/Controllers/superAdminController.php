@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,21 +20,23 @@ class superAdminController extends Controller
         $query = User::orderByDesc('id');
 
         if ($request->filled('search')) {
-            $search =$request->search;
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "\%{$search}%")
+                $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
                   ->orWhere('domisili', 'like', "%{$search}%");
             });
         }
 
-        if ($request->filled('status') &&$request->status !== 'Semua') {
-            $query->where('status',$request->status);
+        if ($request->filled('status') && $request->status !== 'Semua') {
+            $query->where('status', $request->status);
         }
 
-        $users         =$query->paginate(10)->withQueryString();
-        $totalPengguna = User::count();$penggunaAktif = User::where('status', 'Aktif')->count();
-        $nonAktif      = User::where('status', 'Non-Aktif')->count();$blokir        = User::where('status', 'Blokir')->count();
+        $users         = $query->paginate(10)->withQueryString();
+        $totalPengguna = User::count();
+        $penggunaAktif = User::where('status', 'Aktif')->count();
+        $nonAktif      = User::where('status', 'Non-Aktif')->count();
+        $blokir        = User::where('status', 'Blokir')->count();
 
         return view('superAdmin.pengguna.pengguna', compact(
             'users',
@@ -47,26 +50,28 @@ class superAdminController extends Controller
     public function dataRental(Request $request)
     {
         // Hitung statistik untuk 4 kartu di bagian atas
-        $totalAktif   = Rental::where('status', 'ACC (Aktif)')->count();$totalPending = Rental::where('status', 'Pending')->count();
-        $totalDitolak = Rental::where('status', 'Ditolak')->count();$totalBlokir  = Rental::where('status', 'Diblokir')->count();
+        $totalAktif   = Rental::where('status', 'ACC (Aktif)')->count();
+        $totalPending = Rental::where('status', 'Pending')->count();
+        $totalDitolak = Rental::where('status', 'Ditolak')->count();
+        $totalBlokir  = Rental::where('status', 'Diblokir')->count();
 
         // Query daftar mitra dengan filter tab status & kotak pencarian
         $query = Rental::with('owner')->latest();
 
-        if ($request->filled('status') &&$request->status !== 'Semua') {
-            $query->where('status',$request->status);
+        if ($request->filled('status') && $request->status !== 'Semua') {
+            $query->where('status', $request->status);
         }
 
         if ($request->filled('search')) {
-            $search =$request->search;
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('nama_usaha', 'like', "\%{$search}%")
+                $q->where('nama_usaha', 'like', "%{$search}%")
                   ->orWhere('alamat_usaha', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
-        $rentals =$query->paginate(10)->withQueryString();
+        $rentals = $query->paginate(10)->withQueryString();
 
         return view('superAdmin.data rental.data-rental', compact(
             'rentals',
@@ -77,7 +82,7 @@ class superAdminController extends Controller
         ));
     }
 
-    public function ubahStatusMitra(Request $request,$id)
+    public function ubahStatusMitra(Request $request, $id)
     {
         $request->validate([
             'status' => 'required|in:ACC (Aktif),Pending,Ditolak,Diblokir',
@@ -85,10 +90,10 @@ class superAdminController extends Controller
         ]);
 
         $rental = Rental::with('owner')->findOrFail($id);
-        $rental->status =$request->status;
+        $rental->status = $request->status;
 
         if (in_array($request->status, ['Ditolak', 'Diblokir'])) {
-            $rental->alasan =$request->alasan ?? 'Dokumen / syarat tidak valid';
+            $rental->alasan = $request->alasan ?? 'Dokumen / syarat tidak valid';
         } else {
             $rental->alasan = null;
         }
@@ -96,7 +101,7 @@ class superAdminController extends Controller
         $rental->save();
 
         // Sinkronkan status akun di tabel users milik Owner
-        if ($rental->owner &&$rental->owner->user_id) {
+        if ($rental->owner && $rental->owner->user_id) {
             $statusUser = match ($request->status) {
                 'ACC (Aktif)' => 'Aktif',
                 'Diblokir'    => 'Blokir',
@@ -107,6 +112,13 @@ class superAdminController extends Controller
                 'status' => $statusUser,
             ]);
         }
+
+        AuditLog::catat(
+            auth()->user()->name ?? 'Super Admin',
+            auth()->user()->email ?? 'admin@rimbarent.com',
+            "Mengubah status Mitra '{$rental->nama_usaha}' menjadi {$request->status}",
+            in_array($request->status, ['Ditolak', 'Diblokir']) ? 'Peringatan' : 'Sukses'
+        );
 
         return back()->with('success', "Status mitra '{$rental->nama_usaha}' berhasil diperbarui menjadi {$request->status}.");
     }
@@ -126,9 +138,26 @@ class superAdminController extends Controller
         return view('superAdmin.laporan.laporan');
     }
 
-    public function auditLog()
+    public function auditLog(Request $request)
     {
-        return view('superAdmin.audit log.audit-log');
+        $query = AuditLog::latest();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('pengguna', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('aktivitas', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('tanggal')) {
+            $query->whereDate('created_at', $request->tanggal);
+        }
+
+        $logs = $query->paginate(10)->withQueryString();
+
+        return view('superAdmin.audit log.audit-log', compact('logs'));
     }
 
     public function pengaturanSistem()
@@ -146,18 +175,25 @@ class superAdminController extends Controller
         ]);
 
         $user = new User();
-        $user->name     =$request->name;
-        $user->email    =$request->email;
+        $user->name     = $request->name;
+        $user->email    = $request->email;
         $user->password = Hash::make($request->password);
-        $user->role_id  =$request->role_id;
-        $user->domisili =$request->domisili ?? 'Kota Bandung';
-        $user->status   =$request->status ?? 'Aktif';
+        $user->role_id  = $request->role_id;
+        $user->domisili = $request->domisili ?? 'Kota Bandung';
+        $user->status   = $request->status ?? 'Aktif';
         $user->save();
+
+        AuditLog::catat(
+            auth()->user()->name ?? 'Super Admin',
+            auth()->user()->email ?? 'admin@rimbarent.com',
+            "Menambahkan pengguna baru '{$user->name}'",
+            'Sukses'
+        );
 
         return back()->with('success', 'Pengguna baru berhasil ditambahkan!');
     }
 
-    public function updatePengguna(Request $request,$id)
+    public function updatePengguna(Request $request, $id)
     {
         $user = User::findOrFail($id);
 
@@ -167,11 +203,11 @@ class superAdminController extends Controller
             'role_id' => 'required|in:1,2,3,4',
         ]);
 
-        $user->name     =$request->name;
-        $user->email    =$request->email;
-        $user->role_id  =$request->role_id;
-        $user->domisili =$request->domisili;
-        $user->status   =$request->status;
+        $user->name     = $request->name;
+        $user->email    = $request->email;
+        $user->role_id  = $request->role_id;
+        $user->domisili = $request->domisili;
+        $user->status   = $request->status;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
@@ -179,12 +215,28 @@ class superAdminController extends Controller
 
         $user->save();
 
+        AuditLog::catat(
+            auth()->user()->name ?? 'Super Admin',
+            auth()->user()->email ?? 'admin@rimbarent.com',
+            "Memperbarui data pengguna '{$user->name}' (Status: {$user->status})",
+            'Sukses'
+        );
+
         return back()->with('success', 'Data pengguna berhasil diperbarui!');
     }
 
     public function destroyPengguna($id)
     {
-        $user = User::findOrFail($id);$user->delete();
+        $user = User::findOrFail($id);
+        $namaUser = $user->name;
+        $user->delete();
+
+        AuditLog::catat(
+            auth()->user()->name ?? 'Super Admin',
+            auth()->user()->email ?? 'admin@rimbarent.com',
+            "Menghapus akun pengguna '{$namaUser}'",
+            'Peringatan'
+        );
 
         return back()->with('success', 'Data pengguna berhasil dihapus!');
     }
@@ -233,7 +285,7 @@ class superAdminController extends Controller
             ],
         ];
 
-        $paket =$daftarPaket[$slug] ?? $daftarPaket['pro-rimba'];
+        $paket = $daftarPaket[$slug] ?? $daftarPaket['pro-rimba'];
 
         return view('superAdmin.paket & langganan.edit-paket', compact('paket', 'slug'));
     }
