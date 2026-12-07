@@ -198,7 +198,6 @@ Route::delete('/halaman/owner/operator/{id}', [ownerController::class, 'hapusOpe
 Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
 Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
 Route::get('/halaman/owner/profil', [ownerController::class, 'profil'])->name('owner.profil');
->>>>>>> fitur-crud-pembayaran
 
 // Route Wilayah
 Route::prefix('wilayah')->name('wilayah.')->group(function () {
