@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Payment;
 
-#[Fillable(['name', 'email', 'no_tel', 'foto', 'role_id', 'status', 'password'])]
+#[Fillable(['name', 'email', 'no_tel', 'foto', 'role_id', 'domisili', 'status', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -47,8 +47,9 @@ class User extends Authenticatable
         return $this->hasOne(Owner::class);
     }
 
-    public function payment() {
-        return $this->hasMany(Payemnt::class);
+    public function payment()
+    {
+        return $this->hasMany(Payment::class);
     }
 
     /**
@@ -79,7 +80,8 @@ class User extends Authenticatable
             'no_tel'   => $request->no_tel,
             'foto'     => $fotoDiri,
             'role_id'  => $roleCustomer->id,
-            'status'   => 'aktif',
+            'domisili' => $request->regency ?? 'Kota Bandung',
+            'status'   => 'Aktif',
         ]);
 
         // 4. Simpan ke tabel customers jika model Customer tersedia

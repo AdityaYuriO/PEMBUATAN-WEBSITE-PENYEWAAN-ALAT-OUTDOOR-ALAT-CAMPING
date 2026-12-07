@@ -160,6 +160,10 @@ Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::
 Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminController::class, 'editPaket'])->name('superadmin.paket.edit');
 Route::get('/halaman/superAdmin/data-rental', [superAdminController::class, 'dataRental'])->name('superadmin.data.rental');
 Route::post('/halaman/superAdmin/data-rental/{id}/status', [superAdminController::class, 'ubahStatusMitra'])->name('superadmin.mitra.status');
+Route::get('/halaman/superAdmin/pengguna', [superAdminController::class, 'pengguna'])->name('superadmin.pengguna');
+Route::post('/halaman/superAdmin/pengguna', [superAdminController::class, 'storePengguna'])->name('superadmin.pengguna.store');
+Route::put('/halaman/superAdmin/pengguna/{id}', [superAdminController::class, 'updatePengguna'])->name('superadmin.pengguna.update');
+Route::delete('/halaman/superAdmin/pengguna/{id}', [superAdminController::class, 'destroyPengguna'])->name('superadmin.pengguna.destroy');
 // Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 

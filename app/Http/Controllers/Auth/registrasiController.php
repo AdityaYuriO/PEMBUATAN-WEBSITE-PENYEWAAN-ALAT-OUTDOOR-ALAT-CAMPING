@@ -76,7 +76,7 @@ class registrasiController extends Controller
         // 2. Pastikan role id=1 tersedia agar tidak error foreign key
         Role::firstOrCreate(['id' => 1], ['nama_role' => 'customer']);
 
-        // 3. Simpan ke tabel users
+        // 3. Simpan ke tabel users (otomatis masuk ke Manajemen Pengguna Super Admin)
         $user = User::create([
             'name' => $request->nama_lengkap,
             'email' => $request->email,
@@ -84,10 +84,11 @@ class registrasiController extends Controller
             'no_tel' => $request->no_tel,
             'foto' => $foto_diri,
             'role_id' => '1',
-            'status' => 'aktif',
+            'domisili' => $request->regency ?? 'Kota Bandung',
+            'status' => 'Aktif',
         ]);
 
-        // 4. Simpan ke tabel customers (posisi foto_identitas & foto_diri sudah dibenarkan)
+        // 4. Simpan ke tabel customers
         Customer::create([
             'user_id' => $user->id,
             'nama_lengkap' => $request->nama_lengkap,
@@ -112,7 +113,7 @@ class registrasiController extends Controller
             'foto_diri' => $foto_diri,
         ]);
 
-       // 5. Arahkan ke halaman login terlebih dahulu setelah berhasil daftar
+        // 5. Arahkan ke halaman login terlebih dahulu setelah berhasil daftar
         return redirect()->route('halaman.login')->with('success', 'Pendaftaran berhasil! Silakan masuk menggunakan akun yang baru dibuat.');
     }
 
@@ -187,6 +188,8 @@ class registrasiController extends Controller
         $foto_identitas = $request->file('foto_identitas')->store('foto_identitas', 'public');
         $logo = $request->file('logo')->store('logo', 'public');
 
+        Role::firstOrCreate(['id' => 3], ['nama_role' => 'owner']);
+
         $user = User::create([
             'name' => $request->nama_lengkap,
             'email' => $request->email,
@@ -194,7 +197,8 @@ class registrasiController extends Controller
             'no_tel' => $request->no_tel,
             'foto' => $foto_profil,
             'role_id' => '3',
-            'status' => 'aktif',
+            'domisili' => $request->regency ?? 'Kota Bandung',
+            'status' => 'Non-Aktif',
         ]);
 
         $owner = Owner::create([
@@ -217,18 +221,17 @@ class registrasiController extends Controller
             'kode_pos' => $request->kode_pos,
         ]);
 
-                Rental::create([
-                    'owner_id'          => $owner->id,
-                    'nama_usaha'        => $request->nama_usaha,
-                    'alamat_usaha'      => $request->alamat_usaha,
-                    'no_tel'            => $request->no_tel_usaha,
-                    'email'             => $request->email_usaha,
-                    'logo'              => $logo,
-                    'tanggal_bergabung' => now()->toDateString(),
-                    'status'            => 'Pending',
-                ]);
+        Rental::create([
+            'owner_id'          => $owner->id,
+            'nama_usaha'        => $request->nama_usaha,
+            'alamat_usaha'      => $request->alamat_usaha,
+            'no_tel'            => $request->no_tel_usaha,
+            'email'             => $request->email_usaha,
+            'logo'              => $logo,
+            'tanggal_bergabung' => now()->toDateString(),
+            'status'            => 'Pending',
+        ]);
+
         return redirect()->route('halaman.login')->with('success', 'data owner berhasil ditambah');
-
-
     }
 }
