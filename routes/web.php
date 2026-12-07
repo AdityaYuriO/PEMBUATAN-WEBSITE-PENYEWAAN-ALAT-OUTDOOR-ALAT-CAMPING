@@ -48,8 +48,16 @@ Route::get('/', [customerController::class, 'index'])->name('halaman.pengunjung'
 
 // Katalog Alat & Paket Mitra
 Route::get('/mitra/{id}/katalog', function ($id) {
-    return view('pengunjung.katalog', ['mitraId' => $id]);
+    $katalogAlat = \App\Models\Alat::where('status_tayang', 'Tayang di Katalog')
+        ->latest()
+        ->get();
+
+    return view('pengunjung.katalog.katalog', [
+        'mitraId'     => $id,
+        'katalogAlat' => $katalogAlat,
+    ]);
 })->name('mitra.katalog');
+
 
 // Halaman Keranjang Sewa
 Route::get('/keranjang', function () {
