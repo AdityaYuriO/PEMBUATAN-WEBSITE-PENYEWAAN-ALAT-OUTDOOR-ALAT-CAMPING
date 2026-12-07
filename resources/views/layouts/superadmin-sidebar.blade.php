@@ -71,7 +71,7 @@
 
     <!-- Tombol Keluar (Logout) -->
     <div class="p-4">
-        <form action="{{ route('logout') }}" method="POST">
+        <form action="{{ route('logout.cus') }}" method="POST">
             @csrf
             <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-emerald-100 hover:text-white transition cursor-pointer">
                 <svg class="w-4 h-4 text-rimba-coral shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
