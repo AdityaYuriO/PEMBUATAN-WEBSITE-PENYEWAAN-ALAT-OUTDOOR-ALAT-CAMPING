@@ -160,6 +160,7 @@ Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::
 Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminController::class, 'editPaket'])->name('superadmin.paket.edit');
 Route::get('/halaman/superAdmin/data-rental', [superAdminController::class, 'dataRental'])->name('superadmin.data.rental');
 Route::post('/halaman/superAdmin/data-rental/{id}/status', [superAdminController::class, 'ubahStatusMitra'])->name('superadmin.mitra.status');
+Route::post('/halaman/superAdmin/data-rental', [superAdminController::class, 'storeRental'])->name('superadmin.data.rental.store');
 // Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 

@@ -13,7 +13,6 @@
         <!-- Sidebar Super Admin -->
         <aside class="w-64 bg-[#143D29] text-white flex flex-col justify-between shrink-0">
             <div class="p-6 space-y-8">
-                <!-- Logo -->
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-[#D96B43] flex items-center justify-center font-extrabold text-white text-base">
                         R
@@ -24,7 +23,6 @@
                     </div>
                 </div>
 
-                <!-- Menu Utama -->
                 <nav class="space-y-1.5 text-xs font-bold">
                     <p class="px-3 text-[10px] font-extrabold tracking-wider uppercase text-emerald-200/50 mb-2">Menu Utama</p>
                     <a href="{{ url('/halaman/utama/superAdmin') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/80 hover:bg-white/10 transition">
@@ -55,7 +53,6 @@
                 </nav>
             </div>
 
-            <!-- Logout -->
             <div class="p-6">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -80,24 +77,36 @@
                         <input type="hidden" name="status" value="{{ request('status', 'Semua') }}">
                         <input type="text" name="search" value="{{ request('search') }}"
                                placeholder="Cari mitra atau lokasi..."
-                               class="w-64 h-10 pl-4 pr-4 rounded-full bg-white border border-slate-200/80 text-xs font-medium focus:outline-none focus:border-[#143D29]">
+                               class="w-60 h-10 pl-4 pr-4 rounded-full bg-white border border-slate-200/80 text-xs font-medium focus:outline-none focus:border-[#143D29]">
                     </form>
+
+                    <button type="button" onclick="bukaModalTambahRental()"
+                            class="px-4 py-2.5 rounded-xl bg-[#143D29] hover:bg-[#0F2F20] text-white text-xs font-extrabold cursor-pointer transition">
+                        + Tambah Rental
+                    </button>
+
                     <div class="flex items-center gap-2.5 pl-2">
                         <div class="w-9 h-9 rounded-full bg-[#143D29] text-white flex items-center justify-center text-xs font-extrabold">
-                            SA
+                            {{ strtoupper(substr(auth()->user()->name ?? 'SA', 0, 2)) }}
                         </div>
                         <div class="text-xs leading-tight">
-                            <p class="font-extrabold text-slate-900">Super Admin</p>
+                            <p class="font-extrabold text-slate-900">{{ auth()->user()->name ?? 'Super Admin' }}</p>
                             <p class="text-[11px] text-slate-400">Administrator</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Notifikasi Berhasil -->
+            <!-- Notifikasi -->
             @if(session('success'))
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
-                    <span>✅ {{ session('success') }}</span>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                    ✅ {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                    ⚠️ {{ $errors->first() }}
                 </div>
             @endif
 
@@ -130,7 +139,6 @@
 
             <!-- Tabel Data Mitra & Inventaris -->
             <div class="bg-white rounded-3xl border border-slate-200/70 shadow-2xs overflow-hidden">
-                <!-- Header Tabel & Filter Tabs -->
                 <div class="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">Data Mitra &amp; Inventaris Alat</h2>
@@ -138,7 +146,6 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <!-- Tab Filter Status -->
                         @php $activeStatus = request('status', 'Semua'); @endphp
                         <div class="inline-flex items-center bg-[#F6F5ED] p-1 rounded-2xl text-xs font-bold">
                             @foreach(['Semua', 'ACC (Aktif)', 'Pending', 'Ditolak', 'Diblokir'] as $tab)
@@ -149,7 +156,6 @@
                             @endforeach
                         </div>
 
-                        <!-- Pencarian Dalam Tabel -->
                         <form action="{{ route('superadmin.data.rental') }}" method="GET">
                             <input type="hidden" name="status" value="{{ $activeStatus }}">
                             <input type="text" name="search" value="{{ request('search') }}"
@@ -159,7 +165,6 @@
                     </div>
                 </div>
 
-                <!-- Isi Tabel -->
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -173,8 +178,11 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-xs">
                             @forelse($rentals as $rental)
+                                @php
+                                    $jkRaw = strtolower((string) ($rental->owner->jenis_kelamin ?? ''));
+                                    $jkLabel = in_array($jkRaw, ['l', 'pria', 'laki-laki']) ? 'Laki-laki' : (in_array($jkRaw, ['p', 'wanita', 'perempuan']) ? 'Perempuan' : '-');
+                                @endphp
                                 <tr class="hover:bg-slate-50/70 transition">
-                                    <!-- Nama Mitra -->
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-3.5">
                                             <div class="w-10 h-10 rounded-full bg-[#143D29] text-white flex items-center justify-center font-extrabold text-xs uppercase shrink-0">
@@ -194,12 +202,10 @@
                                         </div>
                                     </td>
 
-                                    <!-- Lokasi -->
                                     <td class="px-6 py-4 font-semibold text-slate-700">
                                         {{ $rental->alamat_usaha ?? '-' }}
                                     </td>
 
-                                    <!-- Kontak & Tanggal Bergabung -->
                                     <td class="px-6 py-4">
                                         <p class="font-extrabold text-slate-800">{{ $rental->no_tel ?? '-' }}</p>
                                         <p class="text-[11px] text-slate-400">
@@ -207,7 +213,6 @@
                                         </p>
                                     </td>
 
-                                    <!-- Badge Status -->
                                     <td class="px-6 py-4">
                                         @if($rental->status === 'ACC (Aktif)')
                                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[#0D8A4E] font-extrabold text-[11px]">
@@ -228,10 +233,8 @@
                                         @endif
                                     </td>
 
-                                    <!-- Tombol Kontrol Status + Detail Berkas -->
                                     <td class="px-6 py-4 text-right">
                                         <div class="inline-flex items-center justify-end gap-2">
-                                            <!-- Tombol Lihat Detail & Berkas -->
                                             <button type="button"
                                                 onclick="bukaModalDetail({
                                                     id: '{{ $rental->id }}',
@@ -239,11 +242,24 @@
                                                     alamat_usaha: @js($rental->alamat_usaha ?? '-'),
                                                     no_tel: @js($rental->no_tel ?? '-'),
                                                     email_usaha: @js($rental->email ?? '-'),
+                                                    tanggal_bergabung: @js($rental->tanggal_bergabung ?? $rental->created_at?->format('d M Y') ?? '-'),
+                                                    alasan: @js($rental->alasan ?? ''),
                                                     logo: '{{ $rental->logo ? asset('storage/' . $rental->logo) : '' }}',
                                                     nama_owner: @js($rental->owner->nama_lengkap ?? $rental->owner->name ?? '-'),
-                                                    nik_owner: @js($rental->owner->nik ?? '-'),
-                                                    no_hp_owner: @js($rental->owner->no_hp ?? $rental->owner->no_telp ?? '-'),
-                                                    foto_ktp: '{{ !empty($rental->owner?->foto_ktp) ? asset('storage/' . $rental->owner->foto_ktp) : '' }}',
+                                                    kode_owner: @js($rental->owner->kode_owner ?? '-'),
+                                                    email_owner: @js($rental->owner->email ?? '-'),
+                                                    no_hp_owner: @js($rental->owner->no_tel ?? '-'),
+                                                    tempat_lahir: @js($rental->owner->tempat_lahir ?? '-'),
+                                                    tanggal_lahir: @js($rental->owner->tanggal_lahir ?? '-'),
+                                                    jenis_kelamin: @js($jkLabel),
+                                                    jenis_identitas: @js(strtoupper($rental->owner->jenis_identitas ?? 'KTP')),
+                                                    alamat_owner: @js($rental->owner->alamat ?? '-'),
+                                                    province: @js($rental->owner->province ?? '-'),
+                                                    regency: @js($rental->owner->regency ?? '-'),
+                                                    district: @js($rental->owner->district ?? '-'),
+                                                    village: @js($rental->owner->village ?? '-'),
+                                                    kode_pos: @js($rental->owner->kode_pos ?? '-'),
+                                                    foto_ktp: '{{ !empty($rental->owner?->foto_identitas) ? asset('storage/' . $rental->owner->foto_identitas) : '' }}',
                                                     foto_profil: '{{ !empty($rental->owner?->foto_profil) ? asset('storage/' . $rental->owner->foto_profil) : '' }}',
                                                     status: '{{ $rental->status }}'
                                                 })"
@@ -350,61 +366,251 @@
         </main>
     </div>
 
-    <!-- Modal Detail & Verifikasi Berkas Mitra -->
+    <!-- Modal Tambah Mitra Rental Baru -->
+    <div id="modalTambahRental" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 bg-[#143D29] text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">Tambah Mitra Rental Baru</h3>
+                    <p class="text-[11px] text-emerald-200">Akun login Owner &amp; profil toko rental akan dibuat sekaligus</p>
+                </div>
+                <button type="button" onclick="tutupModalTambahRental()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <form action="{{ route('superadmin.data.rental.store') }}" method="POST" enctype="multipart/form-data" class="p-6 overflow-y-auto space-y-4 text-xs">
+                @csrf
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#143D29]">1. Data Akun &amp; Identitas Pemilik (Owner)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Nama Lengkap Owner *</label>
+                        <input type="text" name="nama_lengkap" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">No. HP / WhatsApp *</label>
+                        <input type="text" name="no_tel" required placeholder="08..." class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Email Login Owner *</label>
+                        <input type="email" name="email" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Password Login *</label>
+                        <input type="password" name="password" required minlength="6" placeholder="Min. 6 karakter" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Tempat Lahir *</label>
+                        <input type="text" name="tempat_lahir" required placeholder="Contoh: Bandung" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Tanggal Lahir *</label>
+                        <input type="date" name="tanggal_lahir" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Jenis Kelamin *</label>
+                        <select name="jenis_kelamin" required class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white">
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Kode Pos *</label>
+                        <input type="text" name="kode_pos" required placeholder="40111" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Provinsi *</label>
+                        <input type="text" name="province" required placeholder="Jawa Barat" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Kota / Kabupaten *</label>
+                        <input type="text" name="regency" required placeholder="Kota Bandung" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Kecamatan *</label>
+                        <input type="text" name="district" required placeholder="Sukajadi" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Kelurahan / Desa *</label>
+                        <input type="text" name="village" required placeholder="Pasteur" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">Alamat Domisili Owner *</label>
+                    <input type="text" name="alamat" required placeholder="Alamat lengkap pemilik" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Foto Profil Owner <span class="font-normal text-slate-400">(opsional)</span></label>
+                        <input type="file" name="foto_profil" accept="image/png,image/jpeg" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-[#F6F5ED] file:text-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Foto KTP Owner <span class="font-normal text-slate-400">(opsional)</span></label>
+                        <input type="file" name="foto_identitas" accept="image/png,image/jpeg" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-[#F6F5ED] file:text-[#143D29]">
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#143D29]">2. Profil Usaha Rental</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Nama Usaha Rental *</label>
+                        <input type="text" name="nama_usaha" required placeholder="Contoh: Rimba Camp Bandung" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">No. Telepon Usaha *</label>
+                        <input type="text" name="no_tel_usaha" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Email Usaha *</label>
+                        <input type="email" name="email_usaha" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                    </div>
+                    <div>
+                        <label class="block font-extrabold text-slate-700 mb-1">Status Awal *</label>
+                        <select name="status" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-bold">
+                            <option value="ACC (Aktif)">ACC (Aktif) — Langsung Tayang</option>
+                            <option value="Pending">Pending — Menunggu Verifikasi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">Alamat Lengkap Usaha *</label>
+                    <input type="text" name="alamat_usaha" required placeholder="Contoh: Jl. Setiabudi No. 45, Kota Bandung" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#143D29]">
+                </div>
+
+                <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">Logo Usaha <span class="font-normal text-slate-400">(opsional, JPG/PNG maks. 2MB)</span></label>
+                    <input type="file" name="logo" accept="image/png,image/jpeg" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-[#F6F5ED] file:text-[#143D29]">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="tutupModalTambahRental()" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600 cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#0D8A4E] hover:bg-[#0A6E3E] text-white font-extrabold cursor-pointer">Simpan Mitra Rental</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail & Verifikasi Berkas Mitra Lengkap -->
     <div id="modalDetailMitra" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-            <!-- Header Modal -->
+        <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
             <div class="px-6 py-4 bg-[#143D29] text-white flex items-center justify-between">
                 <div>
                     <h3 id="md_nama_usaha" class="text-base font-extrabold">Detail Berkas Mitra</h3>
-                    <p id="md_status_badge" class="text-[11px] text-emerald-200 mt-0.5">Status: Pending</p>
+                    <p id="md_status_badge" class="text-[11px] text-emerald-200 mt-0.5">Status saat ini: Pending</p>
                 </div>
                 <button type="button" onclick="tutupModalDetail()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">
                     ✕
                 </button>
             </div>
 
-            <!-- Isi Scrollable -->
             <div class="p-6 overflow-y-auto space-y-6 text-xs">
-                <!-- Informasi Usaha & Owner -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F6F5ED] p-4 rounded-2xl">
-                    <div>
-                        <p class="text-[10px] font-extrabold uppercase text-slate-400">Nama Pemilik (Owner)</p>
-                        <p id="md_nama_owner" class="font-extrabold text-slate-900 mt-0.5">-</p>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-extrabold uppercase text-slate-400">NIK / No. HP Owner</p>
-                        <p id="md_kontak_owner" class="font-bold text-slate-800 mt-0.5">-</p>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-extrabold uppercase text-slate-400">Email &amp; Telepon Usaha</p>
-                        <p id="md_kontak_usaha" class="font-bold text-slate-800 mt-0.5">-</p>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-extrabold uppercase text-slate-400">Alamat Usaha</p>
-                        <p id="md_alamat_usaha" class="font-bold text-slate-800 mt-0.5">-</p>
+                <!-- Alert Alasan Penolakan / Blokir jika ada -->
+                <div id="md_alasan_box" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-bold">
+                    Alasan Status: <span id="md_alasan_text">-</span>
+                </div>
+
+                <!-- Bagian 1: Identitas Lengkap Pemilik (Owner) -->
+                <div class="space-y-3">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#143D29]">1. Data Lengkap Pemilik (Owner)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#F6F5ED] p-4 rounded-2xl">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Nama Lengkap Owner</p>
+                            <p id="md_nama_owner" class="font-extrabold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Kode Owner &amp; Identitas</p>
+                            <p id="md_kode_owner" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Jenis Kelamin</p>
+                            <p id="md_jenis_kelamin" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Email Login Owner</p>
+                            <p id="md_email_owner" class="font-bold text-slate-800 mt-0.5 break-all">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">No. HP / WhatsApp Owner</p>
+                            <p id="md_no_hp_owner" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Tempat, Tanggal Lahir</p>
+                            <p id="md_ttl_owner" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Provinsi</p>
+                            <p id="md_province" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Kota / Kabupaten</p>
+                            <p id="md_regency" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Kecamatan &amp; Kelurahan</p>
+                            <p id="md_district_village" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Alamat Domisili Owner</p>
+                            <p id="md_alamat_owner" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Kode Pos</p>
+                            <p id="md_kode_pos" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Preview Berkas Foto -->
+                <!-- Bagian 2: Profil Usaha Rental -->
+                <div class="space-y-3">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#143D29]">2. Profil Usaha Rental</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#F6F5ED] p-4 rounded-2xl">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Nama Usaha Rental</p>
+                            <p id="md_nama_usaha_box" class="font-extrabold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Email Usaha</p>
+                            <p id="md_email_usaha" class="font-bold text-slate-800 mt-0.5 break-all">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">No. Telepon Usaha</p>
+                            <p id="md_no_tel_usaha" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Alamat Lengkap Usaha</p>
+                            <p id="md_alamat_usaha" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400">Tanggal Bergabung</p>
+                            <p id="md_tanggal_bergabung" class="font-bold text-slate-800 mt-0.5">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 3: Lampiran Berkas & Foto -->
                 <div>
-                    <p class="text-xs font-extrabold text-slate-900 mb-3">Lampiran Berkas Pendaftaran</p>
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#143D29] mb-3">3. Lampiran Berkas Pendaftaran</p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <!-- Foto KTP -->
                         <div class="border border-slate-200 rounded-2xl p-3 text-center">
                             <p class="text-[11px] font-extrabold text-slate-700 mb-2">Foto KTP Owner</p>
                             <img id="md_img_ktp" src="" alt="Foto KTP" class="w-full h-36 object-cover rounded-xl bg-slate-100 hidden">
                             <p id="md_no_ktp" class="py-12 text-[11px] text-slate-400">Tidak ada file KTP</p>
                         </div>
 
-                        <!-- Foto Profil Owner -->
                         <div class="border border-slate-200 rounded-2xl p-3 text-center">
                             <p class="text-[11px] font-extrabold text-slate-700 mb-2">Foto Profil Owner</p>
                             <img id="md_img_profil" src="" alt="Foto Profil" class="w-full h-36 object-cover rounded-xl bg-slate-100 hidden">
                             <p id="md_no_profil" class="py-12 text-[11px] text-slate-400">Tidak ada foto profil</p>
                         </div>
 
-                        <!-- Logo Usaha -->
                         <div class="border border-slate-200 rounded-2xl p-3 text-center">
                             <p class="text-[11px] font-extrabold text-slate-700 mb-2">Logo Usaha Rental</p>
                             <img id="md_img_logo" src="" alt="Logo Usaha" class="w-full h-36 object-cover rounded-xl bg-slate-100 hidden">
@@ -414,7 +620,6 @@
                 </div>
             </div>
 
-            <!-- Footer Aksi Langsung dari Modal -->
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
                 <button type="button" onclick="tutupModalDetail()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">
                     Tutup
@@ -444,6 +649,18 @@
     </div>
 
     <script>
+        function bukaModalTambahRental() {
+            const modal = document.getElementById('modalTambahRental');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalTambahRental() {
+            const modal = document.getElementById('modalTambahRental');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         function setPreviewImg(imgId, emptyId, url) {
             const img = document.getElementById(imgId);
             const empty = document.getElementById(emptyId);
@@ -460,11 +677,37 @@
         function bukaModalDetail(data) {
             document.getElementById('md_nama_usaha').textContent = data.nama_usaha;
             document.getElementById('md_status_badge').textContent = 'Status saat ini: ' + data.status;
-            document.getElementById('md_nama_owner').textContent = data.nama_owner;
-            document.getElementById('md_kontak_owner').textContent = data.nik_owner + ' • ' + data.no_hp_owner;
-            document.getElementById('md_kontak_usaha').textContent = data.email_usaha + ' • ' + data.no_tel;
-            document.getElementById('md_alamat_usaha').textContent = data.alamat_usaha;
 
+            // Alasan penolakan/blokir
+            const alasanBox = document.getElementById('md_alasan_box');
+            if (data.alasan) {
+                document.getElementById('md_alasan_text').textContent = data.alasan;
+                alasanBox.classList.remove('hidden');
+            } else {
+                alasanBox.classList.add('hidden');
+            }
+
+            // Data Owner Lengkap
+            document.getElementById('md_nama_owner').textContent = data.nama_owner;
+            document.getElementById('md_kode_owner').textContent = data.kode_owner + ' (' + data.jenis_identitas + ')';
+            document.getElementById('md_jenis_kelamin').textContent = data.jenis_kelamin;
+            document.getElementById('md_email_owner').textContent = data.email_owner;
+            document.getElementById('md_no_hp_owner').textContent = data.no_hp_owner;
+            document.getElementById('md_ttl_owner').textContent = data.tempat_lahir + ', ' + data.tanggal_lahir;
+            document.getElementById('md_province').textContent = data.province;
+            document.getElementById('md_regency').textContent = data.regency;
+            document.getElementById('md_district_village').textContent = data.district + ' / ' + data.village;
+            document.getElementById('md_alamat_owner').textContent = data.alamat_owner;
+            document.getElementById('md_kode_pos').textContent = data.kode_pos;
+
+            // Data Usaha Rental Lengkap
+            document.getElementById('md_nama_usaha_box').textContent = data.nama_usaha;
+            document.getElementById('md_email_usaha').textContent = data.email_usaha;
+            document.getElementById('md_no_tel_usaha').textContent = data.no_tel;
+            document.getElementById('md_alamat_usaha').textContent = data.alamat_usaha;
+            document.getElementById('md_tanggal_bergabung').textContent = data.tanggal_bergabung;
+
+            // Lampiran Foto
             setPreviewImg('md_img_ktp', 'md_no_ktp', data.foto_ktp);
             setPreviewImg('md_img_profil', 'md_no_profil', data.foto_profil);
             setPreviewImg('md_img_logo', 'md_no_logo', data.logo);
