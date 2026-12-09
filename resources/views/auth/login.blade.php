@@ -34,6 +34,13 @@
     </script>
     <style>
         body { font-family: 'Poppins', sans-serif; }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.2s ease-out;
+        }
     </style>
 </head>
 <body class="bg-rimba-cream antialiased overflow-hidden">
@@ -117,6 +124,12 @@
 
                     <form id="loginForm" action="{{ route('login.masuk') }}" method="POST">
                         @csrf
+                        @if(session('success'))
+                            <div class="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+                                {{ session('success') }}
+                            </div>
+                        @endif
+
                         @if(session('error'))
                             <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-medium">
                                 {{ session('error') }}
@@ -196,6 +209,50 @@
             </div>
         </div>
     </div>
+
+    <!-- ==================== POP-UP AKUN DIBLOKIR ==================== -->
+    @if(session('blocked_popup'))
+        @php $popup = session('blocked_popup'); @endphp
+        <div id="popupAkunBlokir" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+            <div class="bg-white w-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl border border-rose-200 animate-pop-in">
+                <!-- Header -->
+                <div class="bg-rose-600 text-white px-6 py-5 text-center">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <h3 class="text-lg font-bold">{{ $popup['judul'] }}</h3>
+                </div>
+
+                <!-- Konten -->
+                <div class="p-6 text-[13px] text-slate-700 leading-relaxed space-y-4">
+                    <p class="text-center font-medium">
+                        {{ $popup['pesan'] }}
+                    </p>
+
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-rose-500 mb-1">
+                            Keterangan / Alasan:
+                        </p>
+                        <p class="font-semibold text-rose-900">
+                            {{ $popup['alasan'] }}
+                        </p>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500 text-center">
+                        Hubungi Super Admin apabila Anda memerlukan peninjauan ulang atau pembukaan blokir akun.
+                    </p>
+                </div>
+
+                <!-- Tombol -->
+                <div class="px-6 pb-6">
+                    <button type="button" onclick="document.getElementById('popupAkunBlokir').remove()"
+                            class="w-full py-3 rounded-xl bg-rimba-dark hover:bg-rimba-darker text-white text-xs font-semibold transition cursor-pointer">
+                        Saya Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>

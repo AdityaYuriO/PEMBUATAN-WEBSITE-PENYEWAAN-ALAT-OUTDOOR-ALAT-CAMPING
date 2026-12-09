@@ -35,7 +35,7 @@ class superAdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        $users         = $query->paginate(10)->withQueryString();
+        $users         = $query->paginate(5)->withQueryString();
         $totalPengguna = User::count();
         $penggunaAktif = User::where('status', 'Aktif')->count();
         $nonAktif      = User::where('status', 'Non-Aktif')->count();
@@ -48,6 +48,30 @@ class superAdminController extends Controller
             'nonAktif',
             'blokir'
         ));
+    }
+
+    public function ubahStatusPengguna(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:Aktif,Non-Aktif,Blokir',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->status = $request->status;
+        $user->save();
+
+        AuditLog::catat(
+            auth()->user()->name ?? 'Super Admin',
+            auth()->user()->email ?? 'admin@rimbarent.com',
+            "Mengubah status akun pengguna '{$user->name}' menjadi {$request->status}",
+            $request->status === 'Blokir' ? 'Peringatan' : 'Sukses'
+        );
+
+        $pesan = $request->status === 'Blokir'
+            ? "Akun pengguna '{$user->name}' berhasil diblokir."
+            : "Blokir akun pengguna '{$user->name}' berhasil dibuka.";
+
+        return back()->with('success', $pesan);
     }
 
     public function dataRental(Request $request)

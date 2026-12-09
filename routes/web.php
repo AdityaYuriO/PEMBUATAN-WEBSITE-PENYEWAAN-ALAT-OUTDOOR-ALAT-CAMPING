@@ -161,6 +161,9 @@ Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminContro
 Route::get('/halaman/superAdmin/data-rental', [superAdminController::class, 'dataRental'])->name('superadmin.data.rental');
 Route::post('/halaman/superAdmin/data-rental/{id}/status', [superAdminController::class, 'ubahStatusMitra'])->name('superadmin.mitra.status');
 Route::post('/halaman/superAdmin/data-rental', [superAdminController::class, 'storeRental'])->name('superadmin.data.rental.store');
+Route::post('/halaman/superAdmin/pengguna/{id}/status', [superAdminController::class, 'ubahStatusPengguna'])->name('superadmin.pengguna.status');
+Route::get('/ajukan-kembali', [App\Http\Controllers\Auth\loginController::class, 'formAjukanKembali'])->name('ajukan.kembali.form');
+Route::post('/ajukan-kembali', [App\Http\Controllers\Auth\loginController::class, 'prosesAjukanKembali'])->name('ajukan.kembali.proses');
 // Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 
