@@ -14,6 +14,7 @@ use App\Http\Controllers\PaymentController;
 use App\Models\Payment;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\MidtransTestController;
 
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
@@ -24,6 +25,7 @@ Route::get('/registrasi/owner', [registrasiController::class, 'indexOwner'])->na
 Route::post('/registrasi/owner', [registrasiController::class, 'registrasiOwner'])->name('registrasi.owner');
 
 
+Route::get('/tes-midtrans', [MidtransTestController::class, 'index']);
 
 // Tampilkan form lupa sandi
 Route::get('/lupa-sandi', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
