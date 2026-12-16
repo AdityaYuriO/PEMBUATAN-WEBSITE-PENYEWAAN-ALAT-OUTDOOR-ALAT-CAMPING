@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Transaksi;
 
 class Rental extends Model
 {
@@ -20,5 +21,9 @@ class Rental extends Model
 
     public function owner() {
         return $this->belongsTo(Owner::class);
+    }
+
+    public function Transaksi() {
+        return $this->hasMany(Transaksi::class);
     }
 }

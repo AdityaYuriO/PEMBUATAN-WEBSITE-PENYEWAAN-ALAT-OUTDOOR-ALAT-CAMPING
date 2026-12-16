@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Payment;
+use App\Models\produkDiskusi;
 
 #[Fillable(['name', 'email', 'no_tel', 'foto', 'role_id', 'status', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -47,9 +48,10 @@ class User extends Authenticatable
         return $this->hasOne(Owner::class);
     }
 
-    public function payment() {
-        return $this->hasMany(Payemnt::class);
+    public function produkdiskusi() {
+        return $this->hasMany(produkDiskusi::class);
     }
+
 
     /**
      * Method helper untuk proses pendaftaran akun Customer baru

@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('rental', function (Blueprint $table) {
+        Schema::create('paket_langganan', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('owner_id')->constrained();
-            $table->String('nama_usaha');
-            $table->Text('alamat_usaha');
-            $table->String('no_tel');
-            $table->String('email');
-            $table->String('logo');
-            $table->date('tanggal_bergabung');
+            $table->String('name');
+            $table->decimal('harga_bulanan');
+            $table->String('max_produk');
+            $table->decimal('komisi');
+            $table->String('slot_iklan');
+            $table->enum('lencana', ['aktif', 'tidak']);
+            $table->json('fitur');
             $table->timestamps();
         });
     }
@@ -29,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('rental');
+        Schema::dropIfExists('paket_langganan');
     }
 };

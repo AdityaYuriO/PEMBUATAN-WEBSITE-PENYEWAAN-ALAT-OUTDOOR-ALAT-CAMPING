@@ -9,23 +9,25 @@ class Owner extends Model
     protected $table = 'owners';
 
     protected $fillable = ([
-        'user_id',
-        'kode_owner',
-        'nama_lengkap',
-        'tempat_lahir',
-        'tanggal_lahir',
-        'jenis_kelamin',
-        'jenis_identitas',
-        'no_tel',
-        'email',
-        'foto_profil',
-        'foto_identitas',
+        'owner_id',
+        'kode_rental',
+        'nama_usaha',
         'alamat',
         'province',
         'regency',
         'district',
         'village',
-        'kode_pos',
+        'lintang',
+        'bujur',
+        'status',
+        'pembayaran_tertunda',
+        'saldo',
+        'nama_bank',
+        'nomor_rekening',
+        'pemilik_akun_bank',
+        'email',
+        'logo',
+        'tanggal_bergabung',
     ]);
 
     public function user() {
