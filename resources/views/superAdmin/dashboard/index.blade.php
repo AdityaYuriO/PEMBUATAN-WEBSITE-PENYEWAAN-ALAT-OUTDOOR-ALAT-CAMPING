@@ -243,7 +243,7 @@
                         </span>
                     </div>
                     <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5 tracking-tight">
-                        {{ number_format($totalMitra, 0, ',', '.') }}
+                        {{ $jumlahRental }}
                     </p>
                     <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
                         <span>↑</span>
@@ -263,7 +263,7 @@
                         </span>
                     </div>
                     <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5 tracking-tight">
-                        {{ number_format($totalPengguna, 0, ',', '.') }}
+                        {{ $jumlahUser }}
                     </p>
                     <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
                         <span>↑</span>
@@ -283,7 +283,7 @@
                         </span>
                     </div>
                     <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5 tracking-tight">
-                        {{ number_format($transaksiBulanIni, 0, ',', '.') }}
+                        {{ $jumlahTransaksi }}
                     </p>
                     <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
                         <span>↑</span>
