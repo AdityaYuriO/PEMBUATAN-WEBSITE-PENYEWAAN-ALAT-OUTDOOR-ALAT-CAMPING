@@ -13,7 +13,7 @@ use App\Models\detailItem;
 
 class Transaksi extends Model
 {
-    protected $table = 'transaksi';
+    protected $table = 'transaksis';
 
     protected $fillable = ([
         'customer_id',
