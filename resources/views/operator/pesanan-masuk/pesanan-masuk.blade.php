@@ -1,21 +1,16 @@
 @extends('layouts.operator')
 
-@section('title', 'Pesanan Masuk — RimbaRent')
-@section('page_title', 'Pesanan Masuk & Verifikasi Pembayaran')
-@section('page_subtitle', 'Kelola daftar pesanan baru dan verifikasi bukti transfer pembayaran dari pelanggan')
-@section('search_placeholder', 'Cari nama penyewa / kode...')
-@section('search_handler', 'filterPesanan()')
-
 @section('content')
-    <!-- Notifikasi Sukses / Error -->
+<div class="space-y-6">
+
     @if(session('success'))
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 shadow-2xs">
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
             {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
-        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 shadow-2xs">
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-extrabold">
             {{ session('error') }}
         </div>
     @endif
@@ -24,140 +19,107 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Antrean Pembayaran Masuk</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Daftar transaksi yang menunggu pengecekan mutasi dan konfirmasi operator.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Daftar transaksi yang menunggu pengecekan mutasi QRIS dan identitas penyewa.</p>
         </div>
     </div>
 
     <!-- Filter Tabs -->
     <div class="flex flex-wrap items-center gap-2.5" id="filterTabs">
-        <button
-            type="button"
-            onclick="setPesananFilter('all', this)"
-            class="tab-btn px-4 py-2 rounded-xl bg-rimba-greenBtn text-white text-xs font-bold shadow-2xs transition cursor-pointer"
-        >
-            Semua Pesanan
+        <button type="button" onclick="filterStatus('Semua', this)" class="tab-btn px-4 py-2 rounded-xl bg-[#1C422E] text-white text-xs font-extrabold transition cursor-pointer">
+            Semua ({{ $payments->count() }})
         </button>
-        <button
-            type="button"
-            onclick="setPesananFilter('pending', this)"
-            class="tab-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer"
-        >
-            Menunggu Konfirmasi
+        <button type="button" onclick="filterStatus('Pending', this)" class="tab-btn px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition cursor-pointer">
+            Menunggu Verifikasi ({{ $payments->where('status', 'Pending')->count() }})
         </button>
-        <button
-            type="button"
-            onclick="setPesananFilter('lunas', this)"
-            class="tab-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer"
-        >
-            Terkonfirmasi (Lunas)
+        <button type="button" onclick="filterStatus('Lunas', this)" class="tab-btn px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition cursor-pointer">
+            Lunas ({{ $payments->where('status', 'Lunas')->count() }})
+        </button>
+        <button type="button" onclick="filterStatus('Ditolak', this)" class="tab-btn px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition cursor-pointer">
+            Ditolak ({{ $payments->where('status', 'Ditolak')->count() }})
         </button>
     </div>
 
-    <!-- Card Tabel Pesanan Masuk -->
-    <section class="bg-white rounded-2xl border border-slate-200/70 p-6 shadow-2xs">
+    <!-- Tabel Pesanan -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse" id="pesananTable">
+            <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-slate-50/90 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                        <th class="py-3.5 px-4 rounded-l-xl">KODE &amp; PENYEWA</th>
-                        <th class="py-3.5 px-4">METODE &amp; TOTAL</th>
-                        <th class="py-3.5 px-4">BUKTI BAYAR</th>
-                        <th class="py-3.5 px-4">STATUS</th>
-                        <th class="py-3.5 px-4 text-center rounded-r-xl">AKSI OPERATOR</th>
+                    <tr class="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/40">
+                        <th class="py-4 px-6">KODE BOOKING</th>
+                        <th class="py-4 px-4">PENYEWA & WA</th>
+                        <th class="py-4 px-4">TANGGAL SEWA</th>
+                        <th class="py-4 px-4">TOTAL PEMBAYARAN</th>
+                        <th class="py-4 px-4">STATUS & KETERANGAN</th>
+                        <th class="py-4 px-6 text-center">AKSI</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
-                    @forelse ($payments as $payment)
-                        <tr class="pesanan-row hover:bg-slate-50/70 transition" data-status="{{ $payment->status }}">
-                            <td class="py-4 px-4">
-                                <p class="font-extrabold text-slate-900">{{ $payment->transaction_code }}</p>
-                                <p class="text-[11px] text-slate-500 font-bold mt-0.5">{{ $payment->customer_name }}</p>
+                <tbody class="divide-y divide-slate-100" id="tabelPesanan">
+                    @forelse($payments as $p)
+                        <tr class="row-pesanan hover:bg-slate-50/70 transition" data-status="{{ $p->status }}">
+                            <td class="py-4 px-6 font-extrabold text-[#1C422E]">
+                                {{ $p->kode_booking ?? $p->transaction_code }}
                             </td>
                             <td class="py-4 px-4">
-                                <p class="font-extrabold text-rimba-greenText">Rp {{ number_format($payment->amount, 0, ',', '.') }}</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">{{ $payment->payment_method }}</p>
+                                <p class="font-extrabold text-slate-900">{{ $p->nama_penyewa ?? $p->customer_name }}</p>
+                                <p class="text-[11px] text-slate-400">{{ $p->no_wa ?? '-' }}</p>
+                            </td>
+                            <td class="py-4 px-4 font-semibold text-slate-700">
+                                {{ $p->tanggal_mulai ?? '-' }} ({{ $p->durasi_hari ?? 1 }} Hari)
+                            </td>
+                            <td class="py-4 px-4 font-extrabold text-slate-900">
+                                Rp {{ number_format($p->total_harga ?? $p->amount ?? 0, 0, ',', '.') }}
                             </td>
                             <td class="py-4 px-4">
-                                <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">
-                                    {{ $payment->payment_proof ? 'Terlampir' : 'QRIS / Transfer' }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-4">
-                                @if ($payment->status === 'pending')
-                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/90 text-amber-800 text-[11px] font-extrabold">
-                                        Menunggu Konfirmasi
-                                    </span>
-                                @elseif ($payment->status === 'lunas')
-                                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-100/90 text-emerald-800 text-[11px] font-extrabold">
-                                        Terkonfirmasi (Lunas)
-                                    </span>
+                                @if($p->status === 'Pending')
+                                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-extrabold text-[11px]">Pending</span>
+                                @elseif($p->status === 'Lunas')
+                                    <span class="px-3 py-1 rounded-full bg-[#EAF2EE] text-emerald-700 font-extrabold text-[11px]">Lunas</span>
                                 @else
-                                    <span class="inline-block px-3 py-1 rounded-full bg-rose-100/90 text-rose-800 text-[11px] font-extrabold">
-                                        Ditolak
-                                    </span>
+                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-extrabold text-[11px]">{{ $p->status }}</span>
+                                    @if($p->alasan_tolak)
+                                        <p class="text-[11px] text-rose-600 mt-1.5 max-w-[230px] leading-snug bg-rose-50/80 px-2.5 py-1.5 rounded-lg border border-rose-100">
+                                            <span class="font-bold">Alasan:</span> {{ $p->alasan_tolak }}
+                                        </p>
+                                    @endif
                                 @endif
                             </td>
-                            <td class="py-4 px-4 text-center">
-                                @if ($payment->status === 'pending')
-                                    <a
-                                        href="{{ route('operator.pesanan.konfirmasi', $payment->id) }}"
-                                        class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-rimba-greenBtn hover:bg-rimba-sidebar text-white text-xs font-extrabold shadow-2xs transition"
-                                    >
-                                        Periksa &amp; Konfirmasi
-                                    </a>
-                                @else
-                                    <span class="text-slate-400 text-[11px] font-medium">Selesai Diproses</span>
-                                @endif
+                            <td class="py-4 px-6 text-center">
+                                <a href="{{ route('operator.pesanan.konfirmasi', $p->id) }}"
+                                   class="px-4 py-2 rounded-xl bg-[#1C422E] hover:bg-[#143122] text-white font-extrabold text-[11px] transition inline-block">
+                                    {{ $p->status === 'Pending' ? 'Periksa & Verifikasi' : 'Lihat Detail' }}
+                                </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
-                                Belum ada antrean pesanan masuk di database.
+                            <td colspan="6" class="py-16 text-center text-slate-400 font-medium">
+                                Belum ada pesanan atau transaksi pembayaran yang masuk.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
-        <div class="mt-6 pt-2">
-            <p class="text-[11px] text-slate-400">Menampilkan seluruh data pembayaran real-time dari sistem database RimbaRent</p>
-        </div>
     </section>
-@endsection
 
-@push('scripts')
+</div>
+
 <script>
-    let activeFilter = 'all';
-
-    function setPesananFilter(filter, btnElement) {
-        activeFilter = filter;
-
-        document.querySelectorAll('#filterTabs .tab-btn').forEach(btn => {
-            btn.className = 'tab-btn px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer';
+    function filterStatus(status, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('bg-[#1C422E]', 'text-white');
+            b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600');
         });
-        btnElement.className = 'tab-btn px-4 py-2 rounded-xl bg-rimba-greenBtn text-white text-xs font-bold shadow-2xs transition cursor-pointer';
+        btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+        btn.classList.add('bg-[#1C422E]', 'text-white');
 
-        filterPesanan();
-    }
-
-    function filterPesanan() {
-        const keyword = document.getElementById('searchOrderInput').value.toLowerCase();
-        const rows = document.querySelectorAll('#pesananTable .pesanan-row');
-
-        rows.forEach(row => {
-            const status = row.getAttribute('data-status');
-            const text = row.textContent.toLowerCase();
-
-            let matchFilter = false;
-            if (activeFilter === 'all') matchFilter = true;
-            else if (activeFilter === 'pending') matchFilter = (status === 'pending');
-            else if (activeFilter === 'lunas') matchFilter = (status === 'lunas');
-
-            const matchKeyword = text.includes(keyword);
-            row.style.display = (matchFilter && matchKeyword) ? '' : 'none';
+        document.querySelectorAll('.row-pesanan').forEach(row => {
+            if (status === 'Semua' || row.dataset.status === status) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
         });
     }
 </script>
-@endpush
+@endsection

@@ -42,6 +42,14 @@
             'disetujui', 'approved', 'lunas', 'confirmed', 'dikonfirmasi', 'selesai', 'sukses', 'verified'
         ]);
 
+        // Deteksi otomatis status ditolak dari PaymentController
+        $isRejected = in_array(strtolower($statusSewa), [
+            'ditolak', 'rejected', 'batal', 'dibatalkan', 'gagal'
+        ]);
+
+        // Ambil alasan penolakan dari operator
+        $alasanTolak = $payment->alasan_tolak ?? $payment->operator_notes ?? 'Bukti transfer atau data identitas belum sesuai. Silakan ajukan ulang atau hubungi admin basecamp.';
+
         // Ambil kode booking dari database atau buat format otomatis dari ID payment
         $kodeBooking = $payment->booking_code 
             ?? $payment->kode_booking 
@@ -49,8 +57,8 @@
 
         $nominalBayar = isset($payment->amount) ? 'Rp ' . number_format($payment->amount, 0, ',', '.') : 'Rp 250.000';
         $aplikasiBayar = $payment->payment_app ?? $payment->payment_method ?? 'QRIS Mitra';
-        $noReferensi = $payment->reference_no ?? '-';
-        $namaPenyewa = $payment->customer_name ?? Auth::user()->name ?? 'Penyewa';
+        $noReferensi = $payment->reference_no ?? $payment->no_referensi ?? '-';
+        $namaPenyewa = $payment->customer_name ?? $payment->nama_penyewa ?? Auth::user()->name ?? 'Penyewa';
     @endphp
 
     <!-- ================= NAVBAR STEPPER ================= -->
@@ -82,6 +90,9 @@
                     @if($isApproved)
                         <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-extrabold">✓</span>
                         <span>3. Disetujui Operator</span>
+                    @elseif($isRejected)
+                        <span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-[11px] font-extrabold">✕</span>
+                        <span>3. Ditolak Operator</span>
                     @else
                         <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-[11px] font-extrabold">3</span>
                         <span>3. Menunggu Konfirmasi Operator</span>
@@ -114,7 +125,13 @@
                 <span>Pesanan Saya</span>
                 <span>›</span>
                 <span class="font-bold text-slate-800">
-                    {{ $isApproved ? 'Bukti Konfirmasi Sewa #' . $kodeBooking : 'Status Verifikasi Pembayaran' }}
+                    @if($isApproved)
+                        Bukti Konfirmasi Sewa #{{ $kodeBooking }}
+                    @elseif($isRejected)
+                        Pesanan Ditolak Operator
+                    @else
+                        Status Verifikasi Pembayaran
+                    @endif
                 </span>
             </div>
         </div>
@@ -151,6 +168,36 @@
                                 <span>📋</span>
                                 <span id="btnSalinText">Salin Kode</span>
                             </button>
+                        </div>
+                    @elseif($isRejected)
+                        <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-red-500 p-6 text-white flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-xl font-extrabold shrink-0">
+                                ✕
+                            </div>
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-950/40 text-white text-[10px] font-extrabold tracking-wide uppercase">
+                                    ✕ DITOLAK OPERATOR
+                                </span>
+                                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">Pengajuan Sewa & Pembayaran Ditolak</h1>
+                                <p class="text-xs text-rose-100 mt-0.5">Mohon periksa catatan dari operator di bawah ini sebelum mengajukan penyewaan ulang.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-rose-50/60 space-y-3">
+                            <div class="p-4 rounded-2xl bg-white border border-rose-200 shadow-2xs space-y-1.5">
+                                <p class="text-[11px] font-extrabold text-rose-700 uppercase tracking-wider">Catatan / Alasan Penolakan dari Operator:</p>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                                    "{{ $alasanTolak }}"
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <p class="text-[11px] text-slate-500">Silakan ajukan ulang dengan bukti transfer yang sesuai atau hubungi operator via WhatsApp.</p>
+                                @if(isset($payment->id))
+                                    <a href="{{ route('pengunjung.pembayaran.edit', $payment->id) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold transition">
+                                        ✎ Edit Data &amp; Kirim Ulang Bukti
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     @else
                         <div class="bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 p-6 text-white flex items-center gap-4">
@@ -238,6 +285,10 @@
                         <div class="px-4 py-3 rounded-xl bg-rimba-soft/80 border border-emerald-200/70 text-xs text-emerald-900">
                             <strong class="font-extrabold">Pesan Operator:</strong> "Halo Kak {{ $namaPenyewa }}, pembayaran sudah kami terima dan seluruh unit sudah kami siapkan. Ditunggu di toko sesuai jadwal ya!"
                         </div>
+                    @elseif($isRejected)
+                        <div class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200/80 text-xs text-rose-900">
+                            <strong class="font-extrabold">Catatan Operator:</strong> "{{ $alasanTolak }}"
+                        </div>
                     @endif
                 </section>
 
@@ -263,6 +314,18 @@
                                 <span id="btnSalinSidebarText">Salin Kode Booking</span>
                             </button>
                         </div>
+                    @elseif($isRejected)
+                        <div class="my-4 p-5 rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/70 text-center space-y-2">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">
+                                PENGAJUAN DITOLAK
+                            </span>
+                            <p class="text-sm font-extrabold text-rose-900 mt-1">
+                                Kode Booking Tidak Diterbitkan
+                            </p>
+                            <p class="text-[11px] text-rose-700/90 leading-relaxed">
+                                {{ $alasanTolak }}
+                            </p>
+                        </div>
                     @else
                         <div class="my-4 p-5 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/70 text-center space-y-2">
                             <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold uppercase">
@@ -283,6 +346,8 @@
                         <span class="font-extrabold text-slate-900">Detail Pembayaran QRIS</span>
                         @if($isApproved)
                             <span class="px-2.5 py-0.5 rounded-full bg-rimba-soft text-emerald-700 text-[10px] font-extrabold">LUNAS (100%)</span>
+                        @elseif($isRejected)
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">DITOLAK</span>
                         @else
                             <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">DIVERIFIKASI</span>
                         @endif
@@ -300,6 +365,8 @@
                         <span>Status Bukti Unggahan</span>
                         @if($isApproved)
                             <span class="font-bold text-emerald-700">✓ Disetujui Operator</span>
+                        @elseif($isRejected)
+                            <span class="font-bold text-rose-600">✕ Ditolak Operator</span>
                         @else
                             <span class="font-bold text-amber-600">⏳ Menunggu Cek Operator</span>
                         @endif
@@ -320,10 +387,22 @@
                         <button type="button" onclick="window.print()" class="w-full py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
                             ↓ Unduh Bukti Booking (PDF)
                         </button>
+                    @elseif($isRejected)
+                        @if(isset($payment->id))
+                            <a href="{{ route('pengunjung.pembayaran.edit', $payment->id) }}" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center shadow-sm transition">
+                                ✎ Edit Data &amp; Kirim Ulang Bukti
+                            </a>
+                        @endif
                     @else
                         <button type="button" disabled class="w-full py-3 rounded-xl bg-slate-200 text-slate-400 text-xs font-extrabold cursor-not-allowed">
                             Bukti Booking Tersedia Setelah Disetujui
                         </button>
+                        @if(isset($payment->id))
+                            <a href="{{ route('pengunjung.pembayaran.edit', $payment->id) }}" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                                <span>✎</span>
+                                <span>Edit Data / Ganti Foto Bukti</span>
+                            </a>
+                        @endif
                     @endif
 
                     <a href="https://maps.google.com/?q=Jl.+Dago+Asri+No.+42+Bandung" target="_blank" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">

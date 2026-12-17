@@ -14,6 +14,7 @@ use App\Http\Controllers\PaymentController;
 use App\Models\Payment;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\MidtransTestController;
 
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
@@ -24,6 +25,7 @@ Route::get('/registrasi/owner', [registrasiController::class, 'indexOwner'])->na
 Route::post('/registrasi/owner', [registrasiController::class, 'registrasiOwner'])->name('registrasi.owner');
 
 
+Route::get('/tes-midtrans', [MidtransTestController::class, 'index']);
 
 // Tampilkan form lupa sandi
 Route::get('/lupa-sandi', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
@@ -55,8 +57,16 @@ Route::get('/', function () {
 
 // Katalog Alat & Paket Mitra
 Route::get('/mitra/{id}/katalog', function ($id) {
-    return view('pengunjung.katalog', ['mitraId' => $id]);
+    $katalogAlat = \App\Models\Alat::where('status_tayang', 'Tayang di Katalog')
+        ->latest()
+        ->get();
+
+    return view('pengunjung.katalog.katalog', [
+        'mitraId'     => $id,
+        'katalogAlat' => $katalogAlat,
+    ]);
 })->name('mitra.katalog');
+
 
 // Halaman Keranjang Sewa
 Route::get('/keranjang', function () {
@@ -64,7 +74,7 @@ Route::get('/keranjang', function () {
         return redirect()->route('login.masuk')
             ->with('info', 'Silakan daftar akun terlebih dahulu untuk membuka keranjang dan menyewa alat.');
     }
-    return view('pengunjung.keranjang');
+    return view('pengunjung.katalog.keranjang');
 })->name('halaman.keranjang');
 
 // Halaman Pembayaran / Checkout Sewa
@@ -125,11 +135,16 @@ Route::post('/halaman/operator/pesanan-masuk/proses/{id}', [PaymentController::c
 Route::post('/halaman/operator/pesanan-masuk/tolak/{id}', [PaymentController::class, 'tolak'])->name('operator.pesanan.tolak');
 Route::post('/pembayaran/simpan', [PaymentController::class, 'store'])->name('pembayaran.store');
 
+
 // Halaman Konfirmasi Pengunjung
-Route::get('/konfirmasi', function () {
-    $payment = Payment::latest()->first();
-    return view('pengunjung.konfirmasi', compact('payment'));
-})->name('halaman.konfirmasi');
+Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
+// Halaman Konfirmasi & Edit Revisi Pengunjung
+Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
+Route::get('/konfirmasi/edit/{id}', [PaymentController::class, 'editPengunjung'])->name('pengunjung.pembayaran.edit');
+Route::put('/konfirmasi/update/{id}', [PaymentController::class, 'updatePengunjung'])->name('pengunjung.pembayaran.update');
+
+
+
 
 // Super Admin & Manajemen Pengguna, Data Rental, serta Paket & Langganan
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
@@ -146,10 +161,7 @@ Route::get('/halaman/superAdmin/pengaturan-sistem', [superAdminController::class
 Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::class, 'tambahPaket'])->name('superadmin.paket.tambah');
 Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminController::class, 'editPaket'])->name('superadmin.paket.edit');
 
-
-
-
-// Owner
+// Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 
 // Super Admin
@@ -160,6 +172,34 @@ Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])-
 
 
 
+
+
+// Kelola Alat Owner (CRUD)
+Route::get('/halaman/owner/kelola-alat', [ownerController::class, 'alat'])->name('owner.alat');
+Route::get('/halaman/owner/kelola-alat/tambah', [ownerController::class, 'tambahAlat'])->name('owner.alat.tambah');
+Route::post('/halaman/owner/kelola-alat', [ownerController::class, 'simpanAlat'])->name('owner.alat.store');
+Route::get('/halaman/owner/kelola-alat/detail/{id}', [ownerController::class, 'detailAlat'])->name('owner.alat.detail');
+Route::get('/halaman/owner/kelola-alat/ubah/{id}', [ownerController::class, 'ubahAlat'])->name('owner.alat.ubah');
+Route::put('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'updateAlat'])->name('owner.alat.update');
+Route::delete('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'hapusAlat'])->name('owner.alat.destroy');
+
+// Transaksi Owner
+Route::get('/halaman/owner/transaksi', [ownerController::class, 'transaksi'])->name('owner.transaksi');
+Route::get('/halaman/owner/transaksi/detail/{kode?}', [ownerController::class, 'detailTransaksi'])->name('owner.transaksi.detail');
+
+// Data Operator Owner (CRUD Lengkap)
+Route::get('/halaman/owner/operator', [ownerController::class, 'operator'])->name('owner.operator');
+Route::get('/halaman/owner/operator/tambah', [ownerController::class, 'tambahOperator'])->name('owner.operator.tambah');
+Route::post('/halaman/owner/operator', [ownerController::class, 'simpanOperator'])->name('owner.operator.store');
+Route::get('/halaman/owner/operator/detail/{id}', [ownerController::class, 'detailOperator'])->name('owner.operator.detail');
+Route::get('/halaman/owner/operator/ubah/{id}', [ownerController::class, 'ubahOperator'])->name('owner.operator.ubah');
+Route::put('/halaman/owner/operator/{id}', [ownerController::class, 'updateOperator'])->name('owner.operator.update');
+Route::delete('/halaman/owner/operator/{id}', [ownerController::class, 'hapusOperator'])->name('owner.operator.destroy');
+
+// Laporan, Pengaturan & Profil Owner
+Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
+Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
+Route::get('/halaman/owner/profil', [ownerController::class, 'profil'])->name('owner.profil');
 
 // Route Wilayah
 Route::prefix('wilayah')->name('wilayah.')->group(function () {

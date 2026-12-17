@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Payment;
 
 #[Fillable(['name', 'email', 'no_tel', 'foto', 'role_id', 'status', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -44,6 +45,10 @@ class User extends Authenticatable
     public function owner()
     {
         return $this->hasOne(Owner::class);
+    }
+
+    public function payment() {
+        return $this->hasMany(Payemnt::class);
     }
 
     /**
