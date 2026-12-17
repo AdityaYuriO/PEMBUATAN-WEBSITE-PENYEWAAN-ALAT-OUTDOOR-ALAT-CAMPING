@@ -7,12 +7,12 @@ use App\Models\Transaksi;
 
 class Rental extends Model
 {
-    protected $table = 'rental';
+    protected $table = 'rentals';
 
     protected $fillable = ([
         'owner_id',
-        'kode_rental',
         'nama_usaha',
+        'kode_rental',
         'alamat',
         'province',
         'regency',

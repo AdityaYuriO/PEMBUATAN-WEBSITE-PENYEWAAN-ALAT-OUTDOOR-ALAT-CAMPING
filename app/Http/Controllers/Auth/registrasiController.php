@@ -85,10 +85,9 @@ class registrasiController extends Controller
             'no_tel' => $request->no_tel,
             'foto' => $foto_diri,
             'role_id' => '1',
-            'status' => 'aktif',
         ]);
 
-        // 4. Simpan ke tabel customers (posisi foto_identitas & foto_diri sudah dibenarkan)
+        // 4. Simpan ke tabel customers
         Customer::create([
             'user_id' => $user->id,
             'nama_lengkap' => $request->nama_lengkap,
@@ -114,7 +113,7 @@ class registrasiController extends Controller
             'foto_diri' => $foto_diri,
         ]);
 
-       // 5. Arahkan ke halaman login terlebih dahulu setelah berhasil daftar
+        // 5. Arahkan ke halaman login terlebih dahulu setelah berhasil daftar
         return redirect()->route('halaman.login')->with('success', 'Pendaftaran berhasil! Silakan masuk menggunakan akun yang baru dibuat.');
     }
 
@@ -122,15 +121,15 @@ class registrasiController extends Controller
         return view('auth.registrasiOwner');
     }
 
-    private function generateKodeOwner()
+    private function generateKodeRental()
     {
-        $ownerTerakhir = Owner::orderBy('id', 'desc')->first();
+        $rentalTerakhir = Rental::orderBy('id', 'desc')->first();
 
-        $nomor = $ownerTerakhir
-            ? (int) substr($ownerTerakhir->kode_owner, 4) + 1
+        $nomor = $rentalTerakhir
+            ? (int) substr($rentalTerakhir->kode_rental, 4) + 1
             : 1;
 
-        return 'OWN-' . str_pad($nomor, 5, '0', STR_PAD_LEFT);
+        return 'RNT-' . str_pad($nomor, 5, '0', STR_PAD_LEFT);
     }
 
     public function registrasiOwner(Request $request) {
@@ -138,56 +137,97 @@ class registrasiController extends Controller
             'nama_lengkap' => 'required',
             'tempat_lahir' => 'required',
             'password' => 'required|min:8',
-            'password2' => 'required|min:8',
+            'password2' => 'required|min:8|same:password',
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required',
             'no_tel' => 'required|numeric',
             'email' => 'required|email',
-            'foto_profil' => 'required|image|mimes:png,jpg|max:2048',
-            'foto_identitas' => 'required|image|mimes:png,jpg|max:2048',
+            'foto_profil' => 'required|image|mimes:png,jpg,jpeg|max:2048',
+            'foto_identitas' => 'required|image|mimes:png,jpg,jpeg|max:2048',
             'alamat' => 'required',
-            'province' => "required",
-            'regency' => "required",
+            'province' => 'required',
+            'regency' => 'required',
             'district' => 'required',
-            'village' => "required",
+            'village' => 'required',
             'kode_pos' => 'required',
             'nama_usaha' => 'required',
             'alamat_usaha' => 'required',
-            'no_tel_usaha' => 'required',
+            'no_tel_usaha' => 'required|numeric',
             'email_usaha' => 'required|email',
-            'logo' => 'required|image|mimes:png,jpg|max:2048',
+            'lintang' => 'required',
+            'bujur' => 'required',
+            'nama_bank' => 'required',
+            'nomor_rekening' => 'required|numeric',
+            'pemilik_nama_bank' => 'required',
+            'saldo' => 'nullable|numeric',
+            'pembayaran_tertunda' => 'nullable|numeric',
+            'logo' => 'required|image|mimes:png,jpg,jpeg|max:2048',
         ],
         [
-            'password.min' => "password minimal 8 digit ya",
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi!',
+            'tempat_lahir.required' => 'Tempat lahir wajib diisi!',
+            'password.required' => 'Password wajib diisi!',
+            'password.min' => 'Password minimal 8 digit ya!',
+            'password2.required' => 'Konfirmasi password wajib diisi!',
+            'password2.same' => 'Sandi tidak selaras!',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi!',
+            'tanggal_lahir.date' => 'Format tanggal lahir tidak valid!',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih!',
+            'no_tel.required' => 'Nomor telepon wajib diisi!',
+            'no_tel.numeric' => 'Nomor telepon harus berupa angka!',
+            'email.required' => 'Email wajib diisi!',
+            'email.email' => 'Format email tidak valid!',
 
-            'foto_profil.required' => "Foto Profil harus di Isi!",
-            'foto_profil.image' => "Foto Profil harus Berupa Foto",
-            'foto_profil.mimes' => "Foto Profil harus dalam bentuk PNG atau JPG",
-            'foto_profil.max' => "Foto Profil Maximal 2MB",
+            'foto_profil.required' => 'Foto Profil harus diisi!',
+            'foto_profil.image' => 'Foto Profil harus berupa foto!',
+            'foto_profil.mimes' => 'Foto Profil harus berbentuk PNG atau JPG!',
+            'foto_profil.max' => 'Foto Profil maksimal 2MB!',
 
-            'foto_identitas.required' => "Foto Identitas harus di Isi!!",
-            'foto_identitas.image' => "Foto Identitas harus berupa Foto",
-            'foto_identitas.mimes' => "Foto Identitas harus dalam bentuk PNG dan JPG",
-            'foto_identitas.max' => "Foto Identitas Maximal 2MB",
+            'foto_identitas.required' => 'Foto Identitas harus diisi!',
+            'foto_identitas.image' => 'Foto Identitas harus berupa foto!',
+            'foto_identitas.mimes' => 'Foto Identitas harus berbentuk PNG atau JPG!',
+            'foto_identitas.max' => 'Foto Identitas maksimal 2MB!',
+
+            'alamat.required' => 'Alamat wajib diisi!',
+            'province.required' => 'Provinsi wajib dipilih!',
+            'regency.required' => 'Kabupaten/Kota wajib dipilih!',
+            'district.required' => 'Kecamatan wajib dipilih!',
+            'village.required' => 'Kelurahan/Desa wajib dipilih!',
+            'kode_pos.required' => 'Kode pos wajib diisi!',
+
+            'nama_usaha.required' => 'Nama usaha wajib diisi!',
+            'alamat_usaha.required' => 'Alamat usaha wajib diisi!',
+            'no_tel_usaha.required' => 'Nomor telepon usaha wajib diisi!',
+            'no_tel_usaha.numeric' => 'Nomor telepon usaha harus berupa angka!',
+            'email_usaha.required' => 'Email usaha wajib diisi!',
+            'email_usaha.email' => 'Format email usaha tidak valid!',
+            'lintang.required' => 'Koordinat lintang wajib diisi!',
+            'bujur.required' => 'Koordinat bujur wajib diisi!',
+            'nama_bank.required' => 'Nama bank wajib diisi!',
+            'nomor_rekening.required' => 'Nomor rekening wajib diisi!',
+            'nomor_rekening.numeric' => 'Nomor rekening harus berupa angka!',
+            'pemilik_nama_bank.required' => 'Nama pemilik rekening wajib diisi!',
+
+            'logo.required' => 'Logo usaha wajib diisi!',
+            'logo.image' => 'Logo usaha harus berupa foto!',
+            'logo.mimes' => 'Logo usaha harus berbentuk PNG atau JPG!',
+            'logo.max' => 'Logo usaha maksimal 2MB!',
         ]);
 
-        $email = User::where('email', $request->email)->exists();
-        if ($email) {
-            return back()->with('error', 'Email User Sudah Terdaftar');
+        if (User::where('email', $request->email)->exists()) {
+            return back()->withInput()->with('error', 'Email User Sudah Terdaftar');
         }
 
-        $emailRental = Rental::where('email', $request->email_usaha)->exists();
-        if ($emailRental) {
-            return back()->with('error', 'Email Rental Sudah Terdaftar');
-        }
-
-        if ($request->password !== $request->password2) {
-            return back()->with('error', 'Sandi Tidak Selaras');
+        if (Rental::where('email', $request->email_usaha)->exists()) {
+            return back()->withInput()->with('error', 'Email Rental Sudah Terdaftar');
         }
 
         $foto_profil = $request->file('foto_profil')->store('foto_diri', 'public');
         $foto_identitas = $request->file('foto_identitas')->store('foto_identitas', 'public');
         $logo = $request->file('logo')->store('logo', 'public');
+
+        // Pastikan role id=3 (owner) tersedia agar tidak error foreign key
+        Role::firstOrCreate(['id' => 3], ['nama_role' => 'owner']);
 
         $user = User::create([
             'name' => $request->nama_lengkap,
@@ -196,7 +236,6 @@ class registrasiController extends Controller
             'no_tel' => $request->no_tel,
             'foto' => $foto_profil,
             'role_id' => '3',
-            'status' => 'aktif',
         ]);
 
         $owner = Owner::create([
@@ -220,7 +259,7 @@ class registrasiController extends Controller
 
         Rental::create([
             'owner_id' => $owner->id,
-            'kode_rental' => $request->kode_rental,
+            'kode_rental' => $this->generateKodeRental(),
             'nama_usaha' => $request->nama_usaha,
             'alamat' => $request->alamat_usaha,
             'province' => $request->province,
@@ -229,9 +268,8 @@ class registrasiController extends Controller
             'village' => $request->village,
             'lintang' => $request->lintang,
             'bujur' => $request->bujur,
-            'status' => $request->status,
-            'pembayaran_tertunda' => $request->pembayaran_tertunda,
-            'saldo' => $request->saldo,
+            'pembayaran_tertunda' => $request->pembayaran_tertunda ?? 0,
+            'saldo' => $request->saldo ?? 0,
             'nama_bank' => $request->nama_bank,
             'nomor_rekening' => $request->nomor_rekening,
             'pemilik_akun_bank' => $request->pemilik_nama_bank,
@@ -241,7 +279,6 @@ class registrasiController extends Controller
         ]);
 
         return redirect()->route('halaman.login')->with('success', 'data owner berhasil ditambah');
-
-
     }
 }
+
