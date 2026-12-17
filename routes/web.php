@@ -7,7 +7,6 @@ use App\Http\Controllers\Auth\registrasiController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\Auth\loginController;
 use App\Http\Controllers\customerController;
-use App\Http\Controllers\operatorController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
 use App\Http\Controllers\PaymentController;
@@ -55,18 +54,6 @@ Route::get('/', function () {
     return view('pengunjung.index');
 })->name('halaman.pengunjung');
 
-// Katalog Alat & Paket Mitra
-Route::get('/mitra/{id}/katalog', function ($id) {
-    $katalogAlat = \App\Models\Alat::where('status_tayang', 'Tayang di Katalog')
-        ->latest()
-        ->get();
-
-    return view('pengunjung.katalog.katalog', [
-        'mitraId'     => $id,
-        'katalogAlat' => $katalogAlat,
-    ]);
-})->name('mitra.katalog');
-
 
 // Halaman Keranjang Sewa
 Route::get('/keranjang', function () {
@@ -111,22 +98,6 @@ Route::get('/bantuan/pengguna', [profilController::class, 'bantuan'])->name('ban
 Route::post('/logout/cus', [profilController::class, 'logout'])->name('logout.cus');
 
 
-
-// Rute Operator Utama
-Route::get('/halaman/utama/operator', [operatorController::class, 'index'])->name('halaman.operator');
-Route::get('/halaman/operator/penyewaan-aktif', [operatorController::class, 'penyewaanAktif'])->name('operator.penyewaan.aktif');
-Route::get('/halaman/operator/penyewaan-aktif/detail/{kode?}', [operatorController::class, 'detailPenyewaan'])->name('operator.detail.penyewaan');
-Route::get('/halaman/operator/pengembalian', [operatorController::class, 'pengembalian'])->name('operator.pengembalian');
-Route::get('/halaman/operator/pengembalian/detail/{kode?}', [operatorController::class, 'detailPengembalian'])->name('operator.detail.pengembalian');
-Route::get('/halaman/operator/data-pelanggan', [operatorController::class, 'dataPelanggan'])->name('operator.data.pelanggan');
-Route::get('/halaman/operator/stok-ketersediaan', [operatorController::class, 'stokKetersediaan'])->name('operator.stok.ketersediaan');
-Route::get('/halaman/operator/stok-ketersediaan/tambah-unit', [operatorController::class, 'tambahUnitAlat'])->name('operator.tambah.unit');
-Route::get('/halaman/operator/servis-kondisi', [operatorController::class, 'servisKondisi'])->name('operator.servis.kondisi');
-Route::get('/halaman/operator/servis-kondisi/catat-baru', [operatorController::class, 'catatServisBaru'])->name('operator.catat.servis');
-Route::get('/halaman/operator/riwayat-transaksi', [operatorController::class, 'riwayatTransaksi'])->name('operator.riwayat.transaksi');
-Route::get('/halaman/operator/riwayat-transaksi/detail/{kode?}', [operatorController::class, 'detailTransaksi'])->name('operator.detail.transaksi');
-Route::get('/halaman/operator/jadwal-lengkap', [operatorController::class, 'jadwalLengkap'])->name('operator.jadwal.lengkap');
-Route::get('/halaman/operator/stok-ketersediaan/tambah-paket', [operatorController::class, 'tambahPaket'])->name('operator.tambah.paket');
 
 // Rute Verifikasi Pembayaran Pesanan Masuk
 Route::get('/halaman/operator/pesanan-masuk', [PaymentController::class, 'index'])->name('operator.pesanan.masuk');

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Rental;
 use App\Models\Transaksi;
+use App\Models\Payments;
+use App\Models\Customer;
 
 class superAdminController extends Controller
 {
@@ -18,32 +20,30 @@ class superAdminController extends Controller
         $jumlahRental = Rental::count();
         $jumlahTransaksi = Transaksi::count();
 
+        //Total Transaksiiiii
         $hargaTransaksi = Transaksi::where('status', 'selesai')->get();
         $totalTransaksiLayanan = $hargaTransaksi->sum('layanan');
         $totalTransaksikomisi = $hargaTransaksi->sum('total_komisi');
+        $totalTransaksi = $totalTransaksiLayanan + $totalTransaksikomisi;
+
+        $hargaPayment = Payments::where('transaction_status', 'settlement')->sum('gross_amount');
+
+        $keuntungan = $totalTransaksi + $hargaPayment;
 
 
-
-
-
-        return view('superAdmin.dashboard.index', compact('user', 'jumlahUser', 'jumlahRental', 'jumlahTransaksi'));
+        return view('superAdmin.dashboard.index', compact('user', 'jumlahUser', 'jumlahRental', 'jumlahTransaksi', 'keuntungan'));
     }
 
     public function pengguna()
     {
-        $users = User::orderByDesc('id')->paginate(10);
-        $totalPengguna = User::count();
-        $penggunaAktif = User::where('status', 'Aktif')->count();
-        $nonAktif      = User::where('status', 'Non-Aktif')->count();
-        $blokir        = User::where('status', 'Blokir')->count();
+        $user = Auth::user();
+        $totalPengguna = User::all()->count();
+        $penggunaAktif = User::where('status', 'aktif')->count();
+        $penggunaNonAktif = User::where('status', 'non-aktif')->count();
+        $penggunaBlokir = User::where('status', 'blokir')->count();
+        $pengguna = User::with('customer', 'owner')->get();
 
-        return view('superAdmin.pengguna.pengguna', compact(
-            'users',
-            'totalPengguna',
-            'penggunaAktif',
-            'nonAktif',
-            'blokir'
-        ));
+        return view('superAdmin.pengguna.pengguna', compact('user', 'totalPengguna', 'penggunaAktif', 'penggunaNonAktif', 'penggunaBlokir', 'pengguna'));
     }
 
     public function dataRental()

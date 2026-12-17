@@ -38,7 +38,7 @@
 
     <!-- ================= KONTEN KANAN ================= -->
     <div class="flex-1 flex flex-col min-w-0">
-        
+
         <!-- Top Header -->
         <header class="bg-white border-b border-slate-200/80 px-8 h-20 flex items-center justify-between gap-4 sticky top-0 z-30">
             <div>
@@ -69,7 +69,7 @@
 
         <!-- Main Workspace -->
         <main class="p-8 space-y-6 max-w-[1400px] w-full mx-auto">
-            
+
             <!-- Judul Halaman Saja (Tanpa Button Tambah Pengguna) -->
             <div>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Daftar Pengguna Platform</h2>
@@ -80,19 +80,19 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL PENGGUNA</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">8.542</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $totalPengguna }}</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PENGGUNA AKTIF</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">7.910</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $penggunaAktif }}</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">NON-AKTIF</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">34</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $penggunaNonAktif }}</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">BLOKIR</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">12</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2"> {{ $penggunaBlokir }}</p>
                 </div>
             </div>
 
@@ -117,115 +117,29 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-xs">
                             <!-- Baris 1 -->
+                            @foreach ( $pengguna as $pgn )
                             <tr class="hover:bg-slate-50/70 transition">
                                 <td class="py-4 flex items-center gap-3">
                                     <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">NP</div>
                                     <div>
-                                        <p class="font-extrabold text-slate-900">Nadya Putri</p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5">ID: USR-8542</p>
+                                        <p class="font-extrabold text-slate-900">{{ $pgn->name }}</p>
+                                        <p class="text-[10px] text-slate-400 mt-0.5">ID: {{ $pgn->id }}</p>
                                     </div>
                                 </td>
                                 <td class="py-4">
-                                    <p class="font-semibold text-slate-800">nadya.putri@email.com</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kota Bandung</p>
+                                    <p class="font-semibold text-slate-800">{{ $pgn->email }}</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5"> {{ $pgn->customer->province ?? '-' }} </p>
                                 </td>
-                                <td class="py-4 font-extrabold text-slate-900">Owner</td>
-                                <td class="py-4 text-slate-500 font-medium">18 Nov 2026</td>
+                                <td class="py-4 font-extrabold text-slate-900">{{ $pgn->role->nama_role }}</td>
+                                <td class="py-4 text-slate-500 font-medium">{{ $pgn->created_at->format('d-m-Y') }}</td>
                                 <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">Non-Aktif</span>
+                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">{{ $pgn->status }}</span>
                                 </td>
                                 <td class="py-4 text-right">
                                     <a href="#" class="font-extrabold text-rimba-primary hover:underline">Detail</a>
                                 </td>
                             </tr>
-                            <!-- Baris 2 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4 flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-rimba-primary text-white font-extrabold text-xs flex items-center justify-center shrink-0">RP</div>
-                                    <div>
-                                        <p class="font-extrabold text-slate-900">Raka Pratama</p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5">ID: USR-8539</p>
-                                    </div>
-                                </td>
-                                <td class="py-4">
-                                    <p class="font-semibold text-slate-800">raka.pratama@email.com</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kab. Bogor</p>
-                                </td>
-                                <td class="py-4 font-extrabold text-slate-900">Customer</td>
-                                <td class="py-4 text-slate-500 font-medium">17 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-rimba-soft text-emerald-700 text-[11px] font-bold">Aktif</span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Detail</a>
-                                </td>
-                            </tr>
-                            <!-- Baris 3 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4 flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">DA</div>
-                                    <div>
-                                        <p class="font-extrabold text-slate-900">Dimas Anggara</p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5">ID: USR-8535</p>
-                                    </div>
-                                </td>
-                                <td class="py-4">
-                                    <p class="font-semibold text-slate-800">dimas.anggara@email.com</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kota Yogyakarta</p>
-                                </td>
-                                <td class="py-4 font-extrabold text-slate-900">Operator</td>
-                                <td class="py-4 text-slate-500 font-medium">16 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">Non-Aktif</span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Detail</a>
-                                </td>
-                            </tr>
-                            <!-- Baris 4 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4 flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-rimba-coral text-white font-extrabold text-xs flex items-center justify-center shrink-0">CL</div>
-                                    <div>
-                                        <p class="font-extrabold text-slate-900">Citra Lestari</p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5">ID: USR-8530</p>
-                                    </div>
-                                </td>
-                                <td class="py-4">
-                                    <p class="font-semibold text-slate-800">citra.lestari@email.com</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kota Malang</p>
-                                </td>
-                                <td class="py-4 font-extrabold text-slate-900">Operator</td>
-                                <td class="py-4 text-slate-500 font-medium">14 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-rimba-soft text-emerald-700 text-[11px] font-bold">Aktif</span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Detail</a>
-                                </td>
-                            </tr>
-                            <!-- Baris 5 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4 flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center shrink-0">BS</div>
-                                    <div>
-                                        <p class="font-extrabold text-slate-900">Bagas Saputra</p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5">ID: USR-8518</p>
-                                    </div>
-                                </td>
-                                <td class="py-4">
-                                    <p class="font-semibold text-slate-800">bagas.saputra@email.com</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Jakarta Selatan</p>
-                                </td>
-                                <td class="py-4 font-extrabold text-slate-900">Owner</td>
-                                <td class="py-4 text-slate-500 font-medium">10 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">Blokir</span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Detail</a>
-                                </td>
-                            </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>

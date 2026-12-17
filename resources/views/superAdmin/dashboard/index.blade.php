@@ -303,7 +303,7 @@
                         </span>
                     </div>
                     <p class="text-xl sm:text-2xl font-extrabold text-white mt-2.5 tracking-tight">
-                        Rp {{ number_format($pendapatanPlatform, 0, ',', '.') }}
+                        Rp {{ $keuntungan ?? 0 }}
                     </p>
                     <p class="text-[11px] font-semibold text-emerald-200/90 mt-2 flex items-center gap-1">
                         <span>↑ {{ number_format($pertumbuhanRev, 1, ',', '.') }}%</span>
