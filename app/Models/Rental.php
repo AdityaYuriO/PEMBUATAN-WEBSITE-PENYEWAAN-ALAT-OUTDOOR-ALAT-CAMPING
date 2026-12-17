@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Transaksi;
 
 class Rental extends Model
 {
@@ -10,9 +11,21 @@ class Rental extends Model
 
     protected $fillable = ([
         'owner_id',
+        'kode_rental',
         'nama_usaha',
-        'alamat_usaha',
-        'no_tel',
+        'alamat',
+        'province',
+        'regency',
+        'district',
+        'village',
+        'lintang',
+        'bujur',
+        'status',
+        'pembayaran_tertunda',
+        'saldo',
+        'nama_bank',
+        'nomor_rekening',
+        'pemilik_akun_bank',
         'email',
         'logo',
         'tanggal_bergabung',
@@ -20,5 +33,9 @@ class Rental extends Model
 
     public function owner() {
         return $this->belongsTo(Owner::class);
+    }
+
+    public function Transaksi() {
+        return $this->hasMany(Transaksi::class);
     }
 }

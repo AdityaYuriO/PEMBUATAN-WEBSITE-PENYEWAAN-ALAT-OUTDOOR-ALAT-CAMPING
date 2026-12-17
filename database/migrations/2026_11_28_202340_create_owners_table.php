@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('owners', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained();
-            $table->String('kode_owner')->unique();
             $table->String('nama_lengkap');
             $table->String('tempat_lahir');
             $table->date('tanggal_lahir');
