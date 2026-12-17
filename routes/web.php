@@ -160,6 +160,21 @@ Route::get('/halaman/superAdmin/audit-log', [superAdminController::class, 'audit
 Route::get('/halaman/superAdmin/pengaturan-sistem', [superAdminController::class, 'pengaturanSistem'])->name('superadmin.pengaturan');
 Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::class, 'tambahPaket'])->name('superadmin.paket.tambah');
 Route::get('/halaman/superAdmin/paket-langganan/edit/{slug?}', [superAdminController::class, 'editPaket'])->name('superadmin.paket.edit');
+// SALAH (tidak lewat controller, makanya datanya tetap dummy)
+Route::get('/halaman/superAdmin/verifikasi-mitra', function () {
+    return view('superAdmin.verifikasi mitra.verifikasi-mitra');
+});
+
+// BENAR (lewat controller)
+Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class, 'verifikasiMitra'])
+    ->name('superAdmin.verifikasiMitra');
+    Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class, 'verifikasiMitra'])->name('superAdmin.verifikasiMitra');
+Route::get('/halaman/superAdmin/verifikasi-mitra/{id}', [superAdminController::class, 'detailMitra'])->name('superAdmin.detailMitra');
+Route::post('/halaman/superAdmin/verifikasi-mitra/{id}/acc', [superAdminController::class, 'accMitra'])->name('superAdmin.accMitra');
+Route::post('/halaman/superAdmin/verifikasi-mitra/{id}/blokir', [superAdminController::class, 'blokirMitra'])->name('superAdmin.blokirMitra');
+Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class, 'verifikasiMitra'])
+    ->name('superAdmin.verifikasiMitra');
+
 
 // Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');

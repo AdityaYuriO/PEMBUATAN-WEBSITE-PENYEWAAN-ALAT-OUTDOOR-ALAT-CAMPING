@@ -81,13 +81,20 @@
                 <p class="text-xs text-slate-500 mt-0.5">Kelola dan tinjau pengajuan pendaftaran mitra rental alat outdoor baru.</p>
             </div>
 
-            <!-- 4 Kartu Statistik -->
+            <!-- Pesan Sukses (ACC / Blokir) -->
+            @if (session('success'))
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-xs font-semibold">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <!-- 4 Kartu Statistik Dinamis -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 
                 <!-- Card 1 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MENUNGGU VERIFIKASI</p>
-                    <p class="text-3xl font-extrabold text-slate-900">17</p>
+                    <p class="text-3xl font-extrabold text-slate-900">{{ $jumlahPending }}</p>
                     <p class="text-[11px] font-bold text-amber-600">
                         Perlu ditinjau segera
                     </p>
@@ -96,33 +103,33 @@
                 <!-- Card 2 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MITRA AKTIF</p>
-                    <p class="text-3xl font-extrabold text-slate-900">96</p>
-                    <p class="text-[11px] font-bold text-slate-400">
-                        +6 mitra bulan ini
+                    <p class="text-3xl font-extrabold text-slate-900">{{ $jumlahAktif }}</p>
+                    <p class="text-[11px] font-bold text-emerald-600">
+                        Sudah di-ACC
                     </p>
                 </div>
 
                 <!-- Card 3 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">REVISI DOKUMEN</p>
-                    <p class="text-3xl font-extrabold text-slate-900">5</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL PENGAJUAN</p>
+                    <p class="text-3xl font-extrabold text-slate-900">{{ $rentals->count() }}</p>
                     <p class="text-[11px] font-bold text-slate-400">
-                        Menunggu respon mitra
+                        Semua mitra terdaftar
                     </p>
                 </div>
 
                 <!-- Card 4 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PENGAJUAN DITOLAK</p>
-                    <p class="text-3xl font-extrabold text-slate-900">9</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">DIBLOKIR / DITOLAK</p>
+                    <p class="text-3xl font-extrabold text-slate-900">{{ $jumlahDiblokir }}</p>
                     <p class="text-[11px] font-bold text-slate-400">
-                        Arsip bulan ini
+                        Status banned
                     </p>
                 </div>
 
             </div>
 
-            <!-- Tabel Verifikasi Mitra Terbaru -->
+            <!-- Tabel Verifikasi Mitra Terbaru (Dinamis) -->
             <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
                 
                 <div class="flex items-center justify-between gap-4">
@@ -130,10 +137,6 @@
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Verifikasi Mitra Terbaru</h3>
                         <p class="text-[11px] text-slate-400 mt-0.5">Mitra yang baru mengajukan pendaftaran ke platform</p>
                     </div>
-
-                    <a href="#" class="text-xs font-extrabold text-rimba-primary hover:underline">
-                        Lihat semua
-                    </a>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -147,82 +150,54 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-xs">
-                            
-                            <!-- Baris 1 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4">
-                                    <p class="font-extrabold text-slate-900">Outdoor Camp Bogor</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Owner: Dimas Saputra • Bogor</p>
-                                </td>
-                                <td class="py-4 text-slate-500 font-medium">18 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">
-                                        Menunggu
-                                    </span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Periksa</a>
-                                </td>
-                            </tr>
-
-                            <!-- Baris 2 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4">
-                                    <p class="font-extrabold text-slate-900">Sewa Tenda Nusantara</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Owner: Rian Hidayat • Jakarta</p>
-                                </td>
-                                <td class="py-4 text-slate-500 font-medium">17 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">
-                                        Menunggu
-                                    </span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Periksa</a>
-                                </td>
-                            </tr>
-
-                            <!-- Baris 3 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4">
-                                    <p class="font-extrabold text-slate-900">Alam Adventure Rental</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Owner: Siska Melina • Bandung</p>
-                                </td>
-                                <td class="py-4 text-slate-500 font-medium">16 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-rimba-soft text-emerald-700 text-[11px] font-bold">
-                                        Ditinjau
-                                    </span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Detail</a>
-                                </td>
-                            </tr>
-
-                            <!-- Baris 4 -->
-                            <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-4">
-                                    <p class="font-extrabold text-slate-900">Merapi Outdoor Station</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Owner: Bayu Pratama • Yogyakarta</p>
-                                </td>
-                                <td class="py-4 text-slate-500 font-medium">15 Nov 2026</td>
-                                <td class="py-4">
-                                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">
-                                        Menunggu
-                                    </span>
-                                </td>
-                                <td class="py-4 text-right">
-                                    <a href="#" class="font-extrabold text-rimba-primary hover:underline">Periksa</a>
-                                </td>
-                            </tr>
-
+                            @forelse ($rentals as $item)
+                                <tr class="hover:bg-slate-50/70 transition">
+                                    <td class="py-4">
+                                        <p class="font-extrabold text-slate-900">{{ $item->nama_usaha }}</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">
+                                            Kode: {{ $item->kode_rental ?? '-' }} • Owner: {{ $item->owner->nama_lengkap ?? '-' }} • {{ $item->regency ?? '-' }}
+                                        </p>
+                                    </td>
+                                    <td class="py-4 text-slate-500 font-medium">
+                                        {{ $item->tanggal_bergabung ? \Carbon\Carbon::parse($item->tanggal_bergabung)->format('d M Y') : ($item->created_at ? $item->created_at->format('d M Y') : '-') }}
+                                    </td>
+                                    <td class="py-4">
+                                        @if ($item->status === 'non-aktif')
+                                            <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-700 text-[11px] font-bold">
+                                                Pending
+                                            </span>
+                                        @elseif ($item->status === 'aktif')
+                                            <span class="inline-block px-3 py-1 rounded-full bg-rimba-soft text-emerald-700 text-[11px] font-bold">
+                                                Di ACC
+                                            </span>
+                                        @else
+                                            <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">
+                                                Diblokir
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="py-4 text-right">
+                                        <a href="{{ route('superAdmin.detailMitra', $item->id) }}" class="font-extrabold text-rimba-primary hover:underline">
+                                            {{ $item->status === 'non-aktif' ? 'Periksa' : 'Detail' }}
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="py-8 text-center text-slate-400 font-medium">
+                                        Belum ada pengajuan mitra rental di database.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
 
                 <!-- Footer Informasi Pengajuan -->
                 <div class="pt-2">
-                    <p class="text-xs text-slate-400 font-medium">Menampilkan 1-4 dari 17 total pengajuan mitra</p>
+                    <p class="text-xs text-slate-400 font-medium">
+                        Menampilkan {{ $rentals->count() }} total pengajuan mitra
+                    </p>
                 </div>
 
             </section>

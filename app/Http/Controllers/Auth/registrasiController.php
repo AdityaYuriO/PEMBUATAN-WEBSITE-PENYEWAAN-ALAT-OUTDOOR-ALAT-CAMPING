@@ -84,7 +84,7 @@ class registrasiController extends Controller
             'password' => Hash::make($request->sandi1),
             'no_tel' => $request->no_tel,
             'foto' => $foto_diri,
-            'role_id' => '1',
+            'role_id' => 1,
         ]);
 
         // 4. Simpan ke tabel customers
@@ -125,7 +125,7 @@ class registrasiController extends Controller
     {
         $rentalTerakhir = Rental::orderBy('id', 'desc')->first();
 
-        $nomor = $rentalTerakhir
+        $nomor = ($rentalTerakhir && $rentalTerakhir->kode_rental)
             ? (int) substr($rentalTerakhir->kode_rental, 4) + 1
             : 1;
 
@@ -235,8 +235,10 @@ class registrasiController extends Controller
             'password' => Hash::make($request->password),
             'no_tel' => $request->no_tel,
             'foto' => $foto_profil,
-            'role_id' => '3',
+            'role_id' => 3,
         ]);
+
+        $kodeRental = $this->generateKodeRental();
 
         $owner = Owner::create([
             'user_id' => $user->id,
@@ -259,7 +261,7 @@ class registrasiController extends Controller
 
         Rental::create([
             'owner_id' => $owner->id,
-            'kode_rental' => $this->generateKodeRental(),
+            'kode_rental' => $kodeRental,
             'nama_usaha' => $request->nama_usaha,
             'alamat' => $request->alamat_usaha,
             'province' => $request->province,
@@ -276,9 +278,9 @@ class registrasiController extends Controller
             'email' => $request->email_usaha,
             'logo' => $logo,
             'tanggal_bergabung' => now()->toDateString(),
+            'status' => 'non-aktif',
         ]);
 
         return redirect()->route('halaman.login')->with('success', 'data owner berhasil ditambah');
     }
 }
-
