@@ -214,7 +214,7 @@
                                     <i class="fa-solid fa-camera text-brand-forest"></i>
                                 </div>
                                 <p class="text-xs font-bold text-gray-700 mb-0.5">Foto Profil</p>
-                                <p class="text-[10px] text-gray-400 mb-3">JPG, PNG (3MB)</p>
+                                <p class="text-[10px] text-gray-400 mb-3">JPG, PNG (Maks. 2MB)</p>
                                 <button type="button" class="bg-brand-forest text-white text-[11px] px-4 py-1.5 rounded-md font-medium w-full">Pilih File</button>
                                 <input type="file" name="foto_profil" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this, 'label-foto-profil')">
                                 <span id="label-foto-profil" class="hidden absolute bottom-2 text-[10px] text-brand-forest font-bold bg-white px-2 py-0.5 rounded shadow-sm border border-[#CFE5D7]">Terpilih</span>
@@ -226,7 +226,7 @@
                                     <i class="fa-solid fa-id-card text-brand-forest"></i>
                                 </div>
                                 <p class="text-xs font-bold text-gray-700 mb-0.5">Foto KTP</p>
-                                <p class="text-[10px] text-gray-400 mb-3">JPG, PNG (3MB)</p>
+                                <p class="text-[10px] text-gray-400 mb-3">JPG, PNG (Maks. 2MB)</p>
                                 <button type="button" class="bg-brand-forest text-white text-[11px] px-4 py-1.5 rounded-md font-medium w-full">Unggah</button>
                                 <input type="file" name="foto_identitas" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this, 'label-foto-ktp')">
                                 <span id="label-foto-ktp" class="hidden absolute bottom-2 text-[10px] text-brand-forest font-bold bg-white px-2 py-0.5 rounded shadow-sm border border-[#CFE5D7]">Terpilih</span>
@@ -323,6 +323,41 @@
                                 <label class="block text-xs font-semibold text-gray-600 mb-1.5">Alamat Usaha / Perusahaan (lengkap) <span class="text-brand-primary">*</span></label>
                                 <textarea name="alamat_usaha" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none resize-none">{{ old('alamat_usaha') }}</textarea>
                             </div>
+
+                            <!-- Tambahan Sesuai Controller Terbaru: Kode Rental & Status -->
+
+
+                            <!-- Tambahan Sesuai Controller Terbaru: Lintang & Bujur -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1.5">Lintang (Latitude)</label>
+                                    <input type="text" name="lintang" value="{{ old('lintang') }}" placeholder="Contoh: -6.9175" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1.5">Bujur (Longitude)</label>
+                                    <input type="text" name="bujur" value="{{ old('bujur') }}" placeholder="Contoh: 107.6191" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Tambahan Sesuai Controller Terbaru: Informasi Rekening Bank -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1.5">Nama Bank</label>
+                                    <input type="text" name="nama_bank" value="{{ old('nama_bank') }}" placeholder="Contoh: BCA / Mandiri" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1.5">Nomor Rekening</label>
+                                    <input type="text" name="nomor_rekening" value="{{ old('nomor_rekening') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1.5">Pemilik Akun Bank</label>
+                                    <input type="text" name="pemilik_nama_bank" value="{{ old('pemilik_nama_bank') }}" placeholder="Nama sesuai rekening" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Default Saldo & Pembayaran Tertunda -->
+                            <input type="hidden" name="saldo" value="0">
+                            <input type="hidden" name="pembayaran_tertunda" value="0">
                         </div>
 
                         <!-- Kanan: Upload Logo -->
@@ -332,7 +367,7 @@
                                     <i class="fa-solid fa-image text-brand-primary text-lg"></i>
                                 </div>
                                 <p class="text-sm font-bold text-gray-700 mb-1">Logo Usaha</p>
-                                <p class="text-[11px] text-gray-400 mb-4">PNG, JPG (Maks. 3MB)</p>
+                                <p class="text-[11px] text-gray-400 mb-4">PNG, JPG (Maks. 2MB)</p>
                                 <button type="button" class="bg-brand-primary text-white text-xs px-6 py-2 rounded-md font-medium shadow-sm hover:bg-brand-primaryHover transition-colors w-full">Unggah Logo</button>
                                 <input type="file" name="logo" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="updateFileName(this, 'label-logo-usaha')">
                                 <span id="label-logo-usaha" class="hidden absolute bottom-4 text-xs text-brand-forest font-bold bg-white px-2 py-1 rounded shadow-sm border border-[#CFE5D7]">Logo terpilih</span>

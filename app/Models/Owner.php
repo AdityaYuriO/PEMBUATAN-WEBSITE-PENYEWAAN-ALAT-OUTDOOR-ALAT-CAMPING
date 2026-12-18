@@ -10,6 +10,7 @@ class Owner extends Model
 
     protected $fillable = ([
         'user_id',
+        'kode_owner',
         'nama_lengkap',
         'tempat_lahir',
         'tanggal_lahir',
@@ -25,6 +26,8 @@ class Owner extends Model
         'district',
         'village',
         'kode_pos',
+        'kode_rental',
+        'nama_usaha',
     ]);
 
     public function user() {

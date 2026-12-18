@@ -11,8 +11,8 @@ class Rental extends Model
 
     protected $fillable = ([
         'owner_id',
-        'kode_rental',
         'nama_usaha',
+        'kode_rental',
         'alamat',
         'province',
         'regency',
