@@ -185,11 +185,11 @@
                                 <span class="font-semibold text-slate-700">Komplain perlu mediasi</span>
                                 <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">{{ $pendingKomplain }}</span>
                             </a>
-                            <a href="{{ route('superadmin.verifikasi') }}"
+                            {{-- <a href="{{ route('superAdmin.verifikasi') }}"
                                class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition">
                                 <span class="font-semibold text-slate-700">Mitra menunggu verifikasi</span>
                                 <span class="px-2 py-0.5 rounded-full bg-rimba-soft text-rimba-primary text-[10px] font-bold">{{ $pendingVerifikasi }}</span>
-                            </a>
+                            </a> --}}
                         </div>
                     </div>
                 </div>
@@ -346,7 +346,7 @@
                     <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold shrink-0">{{ $pendingKomplain }}</span>
                 </a>
 
-                <a href="{{ route('superadmin.verifikasi') }}"
+                <a href="#"
                    class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-400 transition">
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="w-9 h-9 rounded-xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
@@ -506,7 +506,7 @@
                             <p class="text-[11px] text-slate-400 mt-0.5">Mitra yang baru mengajukan pendaftaran toko</p>
                         </div>
 
-                        <a href="{{ route('superadmin.verifikasi') }}" class="text-xs font-extrabold text-rimba-primary hover:underline shrink-0">
+                        <a href="#" class="text-xs font-extrabold text-rimba-primary hover:underline shrink-0">
                             Lihat semua
                         </a>
                     </div>
@@ -544,7 +544,7 @@
                                             @endif
                                         </td>
                                         <td class="py-3.5 text-right whitespace-nowrap">
-                                            <a href="{{ route('superadmin.verifikasi') }}" class="font-extrabold text-rimba-primary hover:underline">
+                                            <a href="#" class="font-extrabold text-rimba-primary hover:underline">
                                                 {{ $isDitinjau ? 'Detail' : 'Periksa' }}
                                             </a>
                                         </td>
