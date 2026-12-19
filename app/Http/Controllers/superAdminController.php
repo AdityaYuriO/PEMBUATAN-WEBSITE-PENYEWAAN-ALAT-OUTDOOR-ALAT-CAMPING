@@ -21,12 +21,12 @@ class superAdminController extends Controller
         $jumlahRental = Rental::count();
         $jumlahTransaksi = Transaksi::count();
 
-        return view('superAdmin.dashboard.index', compact(
-            'user',
-            'jumlahUser',
-            'jumlahRental',
-            'jumlahTransaksi'
-        ));
+        $hargaTransaksi = Transaksi::where('status', 'selesai')->get();
+        $totalTransaksiLayanan = $hargaTransaksi->sum('layanan');
+        $totalTransaksikomisi = $hargaTransaksi->sum('total_komisi');
+
+
+        return view('superAdmin.dashboard.index', compact('user', 'jumlahUser', 'jumlahRental', 'jumlahTransaksi'));
     }
 
     public function pengguna()

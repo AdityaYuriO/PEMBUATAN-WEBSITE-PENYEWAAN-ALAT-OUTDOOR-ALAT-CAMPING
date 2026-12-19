@@ -325,15 +325,7 @@
                             </div>
 
                             <!-- Tambahan Sesuai Controller Terbaru: Kode Rental & Status -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                                <label class="block text-xs font-semibold text-gray-600 mb-1.5">Kode Rental</label>
-                                                <input type="text" name="kode_rental" value="{{ old('kode_rental') }}" placeholder="Contoh: RNT-0001"
-                                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-1 focus:ring-brand-forest outline-none">
-                                            </div>
-                                <div>
-                                </div>
-                            </div>
+
 
                             <!-- Tambahan Sesuai Controller Terbaru: Lintang & Bujur -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
