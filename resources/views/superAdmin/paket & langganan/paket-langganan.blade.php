@@ -23,257 +23,429 @@
                             soft: '#EAF2EE',
                             cream: '#F5F3E7',
                             coral: '#DC765B',
-                            coralHover: '#C96348',
                         }
                     }
                 }
             }
         }
     </script>
+    <style>
+        .tabular { font-variant-numeric: tabular-nums; }
+    </style>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden selection:bg-rimba-coral selection:text-white">
 
-    <!-- ================= MEMANGGIL SIDEBAR MODULAR ================= -->
     @include('layouts.superadmin-sidebar')
 
-    <!-- ================= KONTEN KANAN ================= -->
     <div class="flex-1 flex flex-col min-w-0">
-        
-        <!-- Top Header -->
-        <header class="bg-white border-b border-slate-200/80 px-8 h-20 flex items-center justify-between gap-4 sticky top-0 z-30">
-            <div>
-                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none">Paket & Langganan</h1>
-                <p class="text-[11px] text-slate-400 font-medium mt-1">Kelola paket berlangganan mitra rental, kuota unit alat, dan riwayat tagihan aktif</p>
+
+        <!-- Top Bar -->
+        <header class="bg-white/95 backdrop-blur border-b border-stone-200/80 px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sticky top-0 z-30">
+            <div class="min-w-0">
+                <p class="text-xs font-semibold text-stone-900 truncate">Paket & Langganan</p>
+                <p class="text-[11px] text-stone-400 hidden sm:block">Kelola paket mitra dan masa aktif langganan</p>
             </div>
 
-            <div class="flex items-center gap-4">
-                <!-- Search Bar Atas -->
-                <div class="relative hidden md:block w-64">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M12.9 14.32a8 8 0 1 1 1.41-1.41l5.35 5.33-1.42 1.42-5.33-5.34zM8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>
-                    </span>
-                    <input type="text" placeholder="Cari menu atau data..." class="w-full h-10 pl-9 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-8 h-8 rounded-full bg-rimba-primary text-white font-bold text-[11px] flex items-center justify-center">
+                    {{ strtoupper(substr(Auth::user()->name ?? 'SA', 0, 2)) }}
                 </div>
-
-                <!-- Tombol Notifikasi -->
-                <button type="button" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-amber-500 shadow-2xs transition cursor-pointer relative">
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                        <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
-                    </svg>
-                </button>
-
-                <!-- Profil Super Admin -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-rimba-primary text-white font-extrabold text-xs flex items-center justify-center shadow-2xs">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'SA', 0, 2)) }}
-                    </div>
-                    <div class="text-left leading-tight">
-                        <p class="text-xs font-extrabold text-slate-900">{{ Auth::user()->name ?? 'Super Admin' }}</p>
-                        <p class="text-[10px] font-medium text-slate-400 mt-0.5">Administrator</p>
-                    </div>
+                <div class="hidden sm:block text-left leading-tight">
+                    <p class="text-xs font-semibold text-stone-900">{{ Auth::user()->name ?? 'Super Admin' }}</p>
+                    <p class="text-[11px] text-stone-400">Administrator</p>
                 </div>
             </div>
         </header>
 
-        <!-- Main Workspace -->
-        <main class="p-8 space-y-6 max-w-[1400px] w-full mx-auto">
-            
-            <!-- Judul Halaman & Tombol Aksi -->
-            <div class="flex flex-wrap items-center justify-between gap-4">
+        <main class="p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+            <!-- Alert Flash -->
+            @if (session('success'))
+                <div class="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                    <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium space-y-1">
+                    @foreach ($errors->all() as $err)
+                        <p>{{ $err }}</p>
+                    @endforeach
+                </div>
+            @endif
+
+            <!-- Page Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-200">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Katalog Paket & Status Langganan</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Atur skema tarif langganan bulanan/tahunan mitra rental serta pantau jatuh tempo penagihan.</p>
+                    <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">Paket & Langganan</h1>
+                    <p class="text-xs text-stone-500 mt-1">Atur harga bulanan, batas produk, komisi transaksi, slot iklan, dan langganan mitra aktif.</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <!-- Toggle Bulanan / Tahunan -->
-                    <div class="bg-white p-1 rounded-xl border border-slate-200 flex items-center text-xs font-bold text-slate-600 shadow-2xs">
-                        <button type="button" onclick="setBilling('bulanan', this)" class="billing-btn px-3.5 py-1.5 rounded-lg bg-rimba-primary text-white shadow-2xs transition cursor-pointer">Bulanan</button>
-                        <button type="button" onclick="setBilling('tahunan', this)" class="billing-btn px-3.5 py-1.5 rounded-lg hover:text-slate-900 transition cursor-pointer">Tahunan -20%</button>
-                    </div>
-
-                    <!-- Tombol Buat Paket Baru -->
-                    <a href="{{ route('superadmin.paket.tambah') }}" class="px-4 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
-                        <span>+</span>
-                        <span>Buat Paket Baru</span>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" id="btn-open-assign"
+                        class="h-9 px-4 rounded-lg bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold transition cursor-pointer">
+                        + Aktifkan Langganan Mitra
+                    </button>
+                    <a href="{{ route('superAdmin.tambahPaket') }}"
+                        class="inline-flex items-center h-9 px-4 rounded-lg bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-semibold shadow-sm transition">
+                        + Tambah Paket
                     </a>
                 </div>
             </div>
 
             <!-- 4 Kartu Statistik -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                
-                <!-- Card 1 -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MITRA BERLANGGANAN</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">114</p>
-                    <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
-                        <span>↑</span>
-                        <span>89,1% dari total mitra</span>
-                    </p>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl border border-stone-200/90 p-5 shadow-sm">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Total Paket</p>
+                    <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular">{{ $totalPaket }}</p>
+                    <p class="text-[11px] text-stone-500 mt-1">Tersedia di database</p>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PENDAPATAN BULANAN (MRR)</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">Rp 42,8 Jt</p>
-                    <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
-                        <span>↑</span>
-                        <span>14,5% dari bulan lalu</span>
-                    </p>
+                <div class="bg-white rounded-xl border border-stone-200/90 p-5 shadow-sm">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Mitra Berlangganan</p>
+                    <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular">{{ $totalSubscriberAktif }}</p>
+                    <p class="text-[11px] text-emerald-700 font-medium mt-1">Status aktif</p>
                 </div>
 
-                <!-- Card 3 -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PAKET TERPOPULER</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">Pro Rimba</p>
-                    <p class="text-[11px] font-bold text-slate-500 mt-2">
-                        62 mitra menggunakan paket ini
-                    </p>
+                <div class="bg-white rounded-xl border border-stone-200/90 p-5 shadow-sm">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Lencana Aktif</p>
+                    <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular">{{ $paketBerlencana }}</p>
+                    <p class="text-[11px] text-stone-500 mt-1">Paket unggulan</p>
                 </div>
 
-                <!-- Card 4 -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PERPANJANGAN JATUH TEMPO</p>
-                    <p class="text-3xl font-extrabold text-slate-900 mt-2">9</p>
-                    <p class="text-[11px] font-bold text-amber-600 mt-2">
-                        Dalam 7 hari ke depan
+                <div class="bg-white rounded-xl border border-stone-200/90 p-5 shadow-sm">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Tagihan Aktif / Bln</p>
+                    <p class="text-2xl font-bold text-stone-900 mt-1.5 tabular">
+                        Rp {{ number_format($totalTagihanAktif, 0, ',', '.') }}
                     </p>
+                    <p class="text-[11px] text-stone-500 mt-1">Dari langganan aktif</p>
                 </div>
-
             </div>
 
-            <!-- 3 Kartu Katalog Paket -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
-                
-                <!-- Paket 1: Starter Camp -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-6">
-                    <div>
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-extrabold text-slate-900">Starter Camp</h3>
-                            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">38 Mitra Aktif</span>
-                        </div>
-
-                        <div class="mt-4 flex items-baseline gap-1">
-                            <span class="harga-paket text-3xl font-extrabold text-slate-900 tracking-tight" data-bulanan="Rp 199.000" data-tahunan="Rp 1.910.000">Rp 199.000</span>
-                            <span class="periode-paket text-xs font-semibold text-slate-400">/bln</span>
-                        </div>
-
-                        <ul class="mt-6 space-y-3 text-xs font-medium text-slate-600">
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Maks. 50 Unit Alat
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> 1 Cabang Lokasi
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Komisi Transaksi 5%
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Laporan Penjualan Dasar
-                            </li>
-                        </ul>
-                    </div>
-
-                    <a href="{{ route('superadmin.paket.edit', 'starter-camp') }}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center transition">
-                        Edit Paket
-                    </a>
+            <!-- Grid Kartu Paket -->
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-stone-900">Daftar Paket</h2>
+                    <span class="text-xs text-stone-400 tabular">{{ $pakets->count() }} paket</span>
                 </div>
 
-                <!-- Paket 2: Pro Rimba (Paling Populer - Highlight Border) -->
-                <div class="bg-white rounded-3xl border-2 border-rimba-primary p-6 shadow-xl flex flex-col justify-between relative space-y-6">
-                    <!-- Badge Paling Populer -->
-                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-rimba-primary text-white text-[10px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                        PALING POPULER
-                    </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                    @forelse ($pakets as $paket)
+                        @php
+                            $komisiText = rtrim(rtrim(number_format((float) $paket->komisi, 2, ',', '.'), '0'), ',');
+                            $fiturList = is_array($paket->fitur) ? $paket->fitur : [];
+                            $isUnggulan = $paket->lencana === 'aktif';
+                        @endphp
 
+                        <article class="flex flex-col bg-white rounded-xl border {{ $isUnggulan ? 'border-rimba-primary ring-1 ring-rimba-primary/20' : 'border-stone-200/90' }} shadow-sm overflow-hidden">
+                            <div class="p-5 flex-1 flex flex-col">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="text-base font-bold text-stone-900">{{ $paket->name }}</h3>
+                                    @if ($isUnggulan)
+                                        <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rimba-soft text-rimba-primary border border-emerald-200 text-[10px] font-bold">
+                                            Lencana Aktif
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div class="mt-3 flex items-baseline gap-1">
+                                    <span class="text-2xl font-extrabold text-stone-900 tabular">
+                                        Rp {{ number_format((float) $paket->harga_bulanan, 0, ',', '.') }}
+                                    </span>
+                                    <span class="text-xs text-stone-400 font-medium">/bulan</span>
+                                </div>
+
+                                <div class="mt-4 grid grid-cols-3 gap-2 py-3 px-3 rounded-lg bg-stone-50 border border-stone-200/70 text-center">
+                                    <div>
+                                        <p class="text-[10px] font-semibold uppercase text-stone-400">Produk</p>
+                                        <p class="text-xs font-bold text-stone-900 mt-0.5 tabular">{{ $paket->max_produk }}</p>
+                                    </div>
+                                    <div class="border-x border-stone-200/70">
+                                        <p class="text-[10px] font-semibold uppercase text-stone-400">Komisi</p>
+                                        <p class="text-xs font-bold text-stone-900 mt-0.5 tabular">{{ $komisiText }}%</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] font-semibold uppercase text-stone-400">Iklan</p>
+                                        <p class="text-xs font-bold text-stone-900 mt-0.5 tabular">{{ $paket->slot_iklan }}</p>
+                                    </div>
+                                </div>
+
+                                <ul class="mt-4 space-y-2 text-xs text-stone-600 flex-1">
+                                    @foreach ($fiturList as $fitur)
+                                        <li class="flex items-start gap-2">
+                                            <svg class="w-4 h-4 shrink-0 text-rimba-primary mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>{{ $fitur }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+
+                                <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-medium text-stone-400 tabular">
+                                        {{ $paket->subscriber_aktif_count }} mitra aktif
+                                    </span>
+
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('superAdmin.editPaket', $paket->id) }}"
+                                            class="h-8 px-3 rounded-lg bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 inline-flex items-center transition">
+                                            Edit
+                                        </a>
+                                        <button type="button"
+                                            class="js-open-delete h-8 px-3 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 transition cursor-pointer"
+                                            data-url="{{ route('superAdmin.destroyPaket', $paket->id) }}"
+                                            data-name="{{ $paket->name }}">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="md:col-span-3 bg-white rounded-xl border border-dashed border-stone-300 p-10 text-center">
+                            <p class="text-sm font-bold text-stone-700">Belum ada paket langganan</p>
+                            <p class="text-xs text-stone-500 mt-1">Tambahkan paket pertama atau jalankan <code>PaketLanggananSeeder</code>.</p>
+                            <a href="{{ route('superAdmin.tambahPaket') }}" class="mt-4 inline-flex items-center h-9 px-4 rounded-lg bg-rimba-primary text-white text-xs font-semibold">
+                                + Tambah Paket
+                            </a>
+                        </div>
+                    @endforelse
+                </div>
+            </section>
+
+            <!-- Tabel Langganan Mitra (owner_langganan) -->
+            <section class="bg-white rounded-xl border border-stone-200/90 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-4">
                     <div>
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-extrabold text-slate-900">Pro Rimba</h3>
-                            <span class="px-2.5 py-1 rounded-full bg-rimba-soft text-emerald-700 text-[10px] font-bold">62 Mitra Aktif</span>
-                        </div>
-
-                        <div class="mt-4 flex items-baseline gap-1">
-                            <span class="harga-paket text-3xl font-extrabold text-slate-900 tracking-tight" data-bulanan="Rp 449.000" data-tahunan="Rp 4.310.000">Rp 449.000</span>
-                            <span class="periode-paket text-xs font-semibold text-slate-400">/bln</span>
-                        </div>
-
-                        <ul class="mt-6 space-y-3 text-xs font-medium text-slate-600">
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Maks. 250 Unit Alat
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> 3 Cabang Lokasi
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Komisi Transaksi 2,5%
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Prioritas Pencarian
-                            </li>
-                        </ul>
+                        <h2 class="text-sm font-bold text-stone-900">Langganan Mitra</h2>
+                        <p class="text-[11px] text-stone-400 mt-0.5">Riwayat dan masa aktif paket yang dipakai setiap usaha rental</p>
                     </div>
-
-                    <a href="{{ route('superadmin.paket.edit', 'pro-rimba') }}" class="w-full py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold text-center shadow-2xs transition">
-                        Edit Paket
-                    </a>
+                    <span class="text-xs font-medium text-stone-400 tabular">{{ $ownerLangganans->count() }} data</span>
                 </div>
 
-                <!-- Paket 3: Enterprise Basecamp -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-6">
-                    <div>
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-extrabold text-slate-900">Enterprise Basecamp</h3>
-                            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">14 Mitra Aktif</span>
-                        </div>
-
-                        <div class="mt-4 flex items-baseline gap-1">
-                            <span class="harga-paket text-3xl font-extrabold text-slate-900 tracking-tight" data-bulanan="Rp 899.000" data-tahunan="Rp 8.630.000">Rp 899.000</span>
-                            <span class="periode-paket text-xs font-semibold text-slate-400">/bln</span>
-                        </div>
-
-                        <ul class="mt-6 space-y-3 text-xs font-medium text-slate-600">
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Unit Alat Tanpa Batas
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Multi-Cabang & API
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Komisi Transaksi 1%
-                            </li>
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span> Dedicated Account Manager
-                            </li>
-                        </ul>
-                    </div>
-
-                    <a href="{{ route('superadmin.paket.edit', 'enterprise-basecamp') }}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center transition">
-                        Edit Paket
-                    </a>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-stone-100 bg-stone-50/70 text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                                <th class="px-5 py-3">Mitra & Owner</th>
+                                <th class="px-5 py-3">Paket</th>
+                                <th class="px-5 py-3">Periode</th>
+                                <th class="px-5 py-3">Status</th>
+                                <th class="px-5 py-3 text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100 text-xs">
+                            @forelse ($ownerLangganans as $row)
+                                <tr class="hover:bg-stone-50/70 transition">
+                                    <td class="px-5 py-3.5">
+                                        <p class="font-bold text-stone-900">{{ $row->rental->nama_usaha ?? '-' }}</p>
+                                        <p class="text-[11px] text-stone-400 mt-0.5">
+                                            {{ $row->rental->kode_rental ?? '-' }} • {{ $row->owner->nama_lengkap ?? '-' }}
+                                        </p>
+                                    </td>
+                                    <td class="px-5 py-3.5">
+                                        <p class="font-semibold text-stone-800">{{ $row->paketLangganan->name ?? '-' }}</p>
+                                        @if ($row->paketLangganan)
+                                            <p class="text-[11px] text-stone-400 tabular">
+                                                Rp {{ number_format((float) $row->paketLangganan->harga_bulanan, 0, ',', '.') }}/bln
+                                            </p>
+                                        @endif
+                                    </td>
+                                    <td class="px-5 py-3.5 text-stone-600 tabular whitespace-nowrap">
+                                        {{ $row->mulai ? \Carbon\Carbon::parse($row->mulai)->format('d M Y') : '-' }}
+                                        —
+                                        {{ $row->berakhir ? \Carbon\Carbon::parse($row->berakhir)->format('d M Y') : '-' }}
+                                    </td>
+                                    <td class="px-5 py-3.5">
+                                        @if ($row->status === 'aktif')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                Aktif
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200 text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
+                                                Non-Aktif
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-5 py-3.5 text-right">
+                                        <form action="{{ route('superAdmin.toggleOwnerLangganan', $row->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="h-8 px-3 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-semibold text-stone-700 transition cursor-pointer">
+                                                {{ $row->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-5 py-10 text-center text-stone-400 font-medium">
+                                        Belum ada data langganan mitra di tabel <code>owner_langganan</code>.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-
-            </div>
+            </section>
 
         </main>
     </div>
 
+    <!-- Modal Konfirmasi Hapus Paket -->
+    <div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/50 backdrop-blur-[2px] p-4">
+        <div class="bg-white rounded-xl border border-stone-200 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div class="space-y-1.5">
+                <h3 class="text-base font-bold text-stone-900">Hapus paket ini?</h3>
+                <p id="delete-desc" class="text-xs text-stone-500 leading-relaxed"></p>
+            </div>
+
+            <form id="delete-form" method="POST" action="" class="flex items-center justify-end gap-2.5 pt-2">
+                @csrf
+                @method('DELETE')
+                <button type="button" id="btn-cancel-delete" class="h-9 px-4 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Aktifkan Langganan Mitra -->
+    <div id="modal-assign" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/50 backdrop-blur-[2px] p-4">
+        <div class="bg-white rounded-xl border border-stone-200 shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-stone-900">Aktifkan Langganan Mitra</h3>
+                <button type="button" id="btn-close-assign" class="text-stone-400 hover:text-stone-700 cursor-pointer" aria-label="Tutup">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            @if ($rentalsAktif->isEmpty() || $pakets->isEmpty())
+                <div class="p-6 space-y-4">
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Pastikan sudah ada minimal 1 <strong>mitra berstatus aktif</strong> (di-ACC dari Verifikasi Mitra) dan 1 <strong>paket langganan</strong> terlebih dahulu.
+                    </p>
+                    <div class="flex justify-end">
+                        <button type="button" id="btn-close-assign-alt" class="h-9 px-4 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
+                            Mengerti
+                        </button>
+                    </div>
+                </div>
+            @else
+                <form action="{{ route('superAdmin.storeOwnerLangganan') }}" method="POST" class="p-6 space-y-4 text-xs">
+                    @csrf
+
+                    <div class="space-y-1.5">
+                        <label for="rental_id" class="block font-semibold text-stone-700">Mitra Rental (Aktif)</label>
+                        <select id="rental_id" name="rental_id" required class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            @foreach ($rentalsAktif as $r)
+                                <option value="{{ $r->id }}">
+                                    {{ $r->nama_usaha }} — {{ $r->owner->nama_lengkap ?? '-' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="paket_langganan_id" class="block font-semibold text-stone-700">Pilih Paket</label>
+                        <select id="paket_langganan_id" name="paket_langganan_id" required class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            @foreach ($pakets as $p)
+                                <option value="{{ $p->id }}">
+                                    {{ $p->name }} — Rp {{ number_format((float) $p->harga_bulanan, 0, ',', '.') }}/bln
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1.5">
+                            <label for="mulai" class="block font-semibold text-stone-700">Tanggal Mulai</label>
+                            <input type="date" id="mulai" name="mulai" value="{{ now()->toDateString() }}" required
+                                class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="durasi_bulan" class="block font-semibold text-stone-700">Durasi (Bulan)</label>
+                            <input type="number" id="durasi_bulan" name="durasi_bulan" value="1" min="1" max="24" required
+                                class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white tabular focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-2">
+                        <button type="button" id="btn-cancel-assign" class="h-9 px-4 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 font-semibold text-stone-700 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-rimba-primary hover:bg-rimba-dark font-semibold text-white cursor-pointer">
+                            Aktifkan
+                        </button>
+                    </div>
+                </form>
+            @endif
+        </div>
+    </div>
+
     <script>
-        function setBilling(tipe, btn) {
-            document.querySelectorAll('.billing-btn').forEach(el => {
-                el.classList.remove('bg-rimba-primary', 'text-white', 'shadow-2xs');
-            });
-            btn.classList.add('bg-rimba-primary', 'text-white', 'shadow-2xs');
+        const modalDelete = document.getElementById('modal-delete');
+        const deleteForm = document.getElementById('delete-form');
+        const deleteDesc = document.getElementById('delete-desc');
 
-            document.querySelectorAll('.harga-paket').forEach(el => {
-                el.textContent = tipe === 'bulanan' ? el.dataset.bulanan : el.dataset.tahunan;
-            });
+        const closeDelete = () => {
+            modalDelete.classList.add('hidden');
+            modalDelete.classList.remove('flex');
+        };
 
-            document.querySelectorAll('.periode-paket').forEach(el => {
-                el.textContent = tipe === 'bulanan' ? '/bln' : '/thn';
+        document.querySelectorAll('.js-open-delete').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                deleteForm.action = btn.dataset.url;
+                deleteDesc.textContent = `Paket "${btn.dataset.name}" akan dihapus permanen dari database.`;
+                modalDelete.classList.remove('hidden');
+                modalDelete.classList.add('flex');
             });
-        }
+        });
+
+        document.getElementById('btn-cancel-delete')?.addEventListener('click', closeDelete);
+        modalDelete.addEventListener('click', (e) => { if (e.target === modalDelete) closeDelete(); });
+
+        const modalAssign = document.getElementById('modal-assign');
+        const closeAssign = () => {
+            modalAssign.classList.add('hidden');
+            modalAssign.classList.remove('flex');
+        };
+
+        document.getElementById('btn-open-assign')?.addEventListener('click', () => {
+            modalAssign.classList.remove('hidden');
+            modalAssign.classList.add('flex');
+        });
+        ['btn-close-assign', 'btn-close-assign-alt', 'btn-cancel-assign'].forEach((id) => {
+            document.getElementById(id)?.addEventListener('click', closeAssign);
+        });
+        modalAssign.addEventListener('click', (e) => { if (e.target === modalAssign) closeAssign(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDelete();
+                closeAssign();
+            }
+        });
     </script>
-
 </body>
 </html>

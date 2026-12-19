@@ -211,6 +211,27 @@ Route::get('/halaman/owner/operator/ubah/{id}', [ownerController::class, 'ubahOp
 Route::put('/halaman/owner/operator/{id}', [ownerController::class, 'updateOperator'])->name('owner.operator.update');
 Route::delete('/halaman/owner/operator/{id}', [ownerController::class, 'hapusOperator'])->name('owner.operator.destroy');
 
+// Paket & Langganan
+Route::get('/halaman/superAdmin/paket-langganan', [superAdminController::class, 'paketLangganan'])
+    ->name('superAdmin.paketLangganan');
+Route::get('/halaman/superAdmin/paket-langganan/tambah', [superAdminController::class, 'tambahPaket'])
+    ->name('superAdmin.tambahPaket');
+Route::post('/halaman/superAdmin/paket-langganan', [superAdminController::class, 'storePaket'])
+    ->name('superAdmin.storePaket');
+Route::get('/halaman/superAdmin/paket-langganan/{id}/edit', [superAdminController::class, 'editPaket'])
+    ->name('superAdmin.editPaket');
+Route::put('/halaman/superAdmin/paket-langganan/{id}', [superAdminController::class, 'updatePaket'])
+    ->name('superAdmin.updatePaket');
+Route::delete('/halaman/superAdmin/paket-langganan/{id}', [superAdminController::class, 'destroyPaket'])
+    ->name('superAdmin.destroyPaket');
+
+// Langganan Mitra (owner_langganan)
+Route::post('/halaman/superAdmin/owner-langganan', [superAdminController::class, 'storeOwnerLangganan'])
+    ->name('superAdmin.storeOwnerLangganan');
+Route::patch('/halaman/superAdmin/owner-langganan/{id}/toggle', [superAdminController::class, 'toggleOwnerLangganan'])
+    ->name('superAdmin.toggleOwnerLangganan');
+
+    
 // Laporan, Pengaturan & Profil Owner
 Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
 Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');

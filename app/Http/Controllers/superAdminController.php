@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Rental;
+use App\Models\Transaksi;
+use App\Models\PaketLangganan;
+use App\Models\ownerLangganan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Rental;
-use App\Models\Transaksi;
 
 class superAdminController extends Controller
 {
@@ -48,9 +51,191 @@ class superAdminController extends Controller
         return view('superAdmin.data rental.data-rental');
     }
 
+    // ================= PAKET & LANGGANAN =================
+
     public function paketLangganan()
     {
-        return view('superAdmin.paket & langganan.paket-langganan');
+        $pakets = PaketLangganan::withCount([
+            'ownerLangganan as subscriber_aktif_count' => fn ($q) => $q->where('status', 'aktif'),
+        ])->orderBy('harga_bulanan')->get();
+
+        $ownerLangganans = ownerLangganan::with(['rental', 'owner', 'paketLangganan'])
+            ->latest()
+            ->get();
+
+        $rentalsAktif = Rental::with('owner')
+            ->where('status', 'aktif')
+            ->orderBy('nama_usaha')
+            ->get();
+
+        $totalPaket = $pakets->count();
+        $paketBerlencana = $pakets->where('lencana', 'aktif')->count();
+        $totalSubscriberAktif = $ownerLangganans->where('status', 'aktif')->count();
+        $totalTagihanAktif = $ownerLangganans
+            ->where('status', 'aktif')
+            ->sum(fn ($item) => (float) ($item->paketLangganan->harga_bulanan ?? 0));
+
+        return view('superAdmin.paket & langganan.paket-langganan', compact(
+            'pakets',
+            'ownerLangganans',
+            'rentalsAktif',
+            'totalPaket',
+            'paketBerlencana',
+            'totalSubscriberAktif',
+            'totalTagihanAktif'
+        ));
+    }
+
+    public function tambahPaket()
+    {
+        return view('superAdmin.paket & langganan.tambah-paket');
+    }
+
+    public function storePaket(Request $request)
+    {
+        $request->validate([
+            'name'          => 'required|string|max:255',
+            'harga_bulanan' => 'required|numeric|min:0|max:999999.99',
+            'max_produk'    => 'required|string|max:50',
+            'komisi'        => 'required|numeric|min:0|max:100',
+            'slot_iklan'    => 'required|string|max:50',
+            'lencana'       => 'required|in:aktif,tidak',
+            'fitur'         => 'required|string',
+        ], [
+            'harga_bulanan.max' => 'Kolom harga_bulanan migration default (8,2) maksimal 999.999,99. Perbesar decimal(12,2) jika perlu lebih tinggi.',
+        ]);
+
+        $fiturArray = collect(preg_split('/\r\n|\r|\n/', (string) $request->fitur))
+            ->map(fn ($line) => trim($line))
+            ->filter()
+            ->values()
+            ->all();
+
+        if (empty($fiturArray)) {
+            return back()->withInput()->withErrors(['fitur' => 'Minimal isi 1 fitur paket.']);
+        }
+
+        PaketLangganan::create([
+            'name'          => $request->name,
+            'harga_bulanan' => $request->harga_bulanan,
+            'max_produk'    => $request->max_produk,
+            'komisi'        => $request->komisi,
+            'slot_iklan'    => $request->slot_iklan,
+            'lencana'       => $request->lencana,
+            'fitur'         => $fiturArray,
+        ]);
+
+        return redirect()->route('superAdmin.paketLangganan')
+            ->with('success', 'Paket langganan baru berhasil ditambahkan!');
+    }
+
+    public function editPaket($id)
+    {
+        $paket = PaketLangganan::findOrFail($id);
+
+        return view('superAdmin.paket & langganan.edit-paket', compact('paket'));
+    }
+
+    public function updatePaket(Request $request, $id)
+    {
+        $paket = PaketLangganan::findOrFail($id);
+
+        $request->validate([
+            'name'          => 'required|string|max:255',
+            'harga_bulanan' => 'required|numeric|min:0|max:999999.99',
+            'max_produk'    => 'required|string|max:50',
+            'komisi'        => 'required|numeric|min:0|max:100',
+            'slot_iklan'    => 'required|string|max:50',
+            'lencana'       => 'required|in:aktif,tidak',
+            'fitur'         => 'required|string',
+        ], [
+            'harga_bulanan.max' => 'Kolom harga_bulanan migration default (8,2) maksimal 999.999,99. Perbesar decimal(12,2) jika perlu lebih tinggi.',
+        ]);
+
+        $fiturArray = collect(preg_split('/\r\n|\r|\n/', (string) $request->fitur))
+            ->map(fn ($line) => trim($line))
+            ->filter()
+            ->values()
+            ->all();
+
+        if (empty($fiturArray)) {
+            return back()->withInput()->withErrors(['fitur' => 'Minimal isi 1 fitur paket.']);
+        }
+
+        $paket->update([
+            'name'          => $request->name,
+            'harga_bulanan' => $request->harga_bulanan,
+            'max_produk'    => $request->max_produk,
+            'komisi'        => $request->komisi,
+            'slot_iklan'    => $request->slot_iklan,
+            'lencana'       => $request->lencana,
+            'fitur'         => $fiturArray,
+        ]);
+
+        return redirect()->route('superAdmin.paketLangganan')
+            ->with('success', 'Paket langganan berhasil diperbarui!');
+    }
+
+    public function destroyPaket($id)
+    {
+        $paket = PaketLangganan::findOrFail($id);
+
+        if ($paket->ownerLangganan()->exists()) {
+            return back()->with('error', 'Paket tidak bisa dihapus karena masih digunakan pada riwayat langganan mitra.');
+        }
+
+        $paket->delete();
+
+        return redirect()->route('superAdmin.paketLangganan')
+            ->with('success', 'Paket langganan berhasil dihapus!');
+    }
+
+    public function storeOwnerLangganan(Request $request)
+    {
+        $request->validate([
+            'rental_id'          => 'required|exists:rentals,id',
+            'paket_langganan_id' => 'required|exists:paket_langganan,id',
+            'mulai'              => 'required|date',
+            'durasi_bulan'       => 'required|integer|min:1|max:24',
+        ]);
+
+        $rental = Rental::findOrFail($request->rental_id);
+        $mulai = Carbon::parse($request->mulai);
+        $berakhir = $mulai->copy()->addMonths((int) $request->durasi_bulan);
+
+        // Nonaktifkan paket aktif sebelumnya milik rental ini agar tidak bentrok
+        ownerLangganan::where('rental_id', $rental->id)
+            ->where('status', 'aktif')
+            ->update(['status' => 'non-aktif']);
+
+        ownerLangganan::create([
+            'rental_id'          => $rental->id,
+            'owner_id'           => $rental->owner_id,
+            'paket_langganan_id' => $request->paket_langganan_id,
+            'mulai'              => $mulai,
+            'berakhir'           => $berakhir,
+            'status'             => 'aktif',
+        ]);
+
+        return redirect()->route('superAdmin.paketLangganan')
+            ->with('success', 'Langganan mitra ' . $rental->nama_usaha . ' berhasil diaktifkan!');
+    }
+
+    public function toggleOwnerLangganan($id)
+    {
+        $langganan = ownerLangganan::findOrFail($id);
+        $statusBaru = $langganan->status === 'aktif' ? 'non-aktif' : 'aktif';
+
+        if ($statusBaru === 'aktif') {
+            ownerLangganan::where('rental_id', $langganan->rental_id)
+                ->where('id', '!=', $langganan->id)
+                ->where('status', 'aktif')
+                ->update(['status' => 'non-aktif']);
+        }
+
+        $langganan->update(['status' => $statusBaru]);
+
+        return back()->with('success', 'Status langganan berhasil diubah menjadi ' . $statusBaru . '.');
     }
 
     // ================= VERIFIKASI MITRA =================
@@ -83,8 +268,29 @@ class superAdminController extends Controller
         $rental = Rental::findOrFail($id);
         $rental->update(['status' => 'aktif']);
 
+        $sudahAda = ownerLangganan::where('rental_id', $rental->id)
+            ->where('status', 'aktif')
+            ->exists();
+
+        $paketDefault = PaketLangganan::orderBy('harga_bulanan')->first();
+
+        if (!$sudahAda && $paketDefault) {
+            ownerLangganan::create([
+                'rental_id'          => $rental->id,
+                'owner_id'           => $rental->owner_id,
+                'paket_langganan_id' => $paketDefault->id,
+                'mulai'              => now(),
+                'berakhir'           => now()->addMonth(),
+                'status'             => 'aktif',
+            ]);
+        }
+
+        $pesan = (!$sudahAda && $paketDefault)
+            ? 'Mitra rental berhasil di-ACC (Aktif) dan paket ' . $paketDefault->name . ' langsung diaktifkan!'
+            : 'Mitra rental berhasil di-ACC (Aktif)!';
+
         return redirect()->route('superAdmin.verifikasiMitra')
-            ->with('success', 'Mitra rental berhasil di-ACC (Aktif)!');
+            ->with('success', $pesan);
     }
 
     public function blokirMitra($id)
@@ -166,54 +372,4 @@ class superAdminController extends Controller
 
         return back()->with('success', 'Data pengguna berhasil dihapus!');
     }
-
-    public function tambahPaket()
-    {
-        return view('superAdmin.paket & langganan.tambah-paket');
-    }
-
-    public function editPaket($slug = 'pro-rimba')
-    {
-        // Data simulasi berdasarkan paket yang diklik agar form otomatis terisi
-        $daftarPaket = [
-            'starter-camp' => (object)[
-                'nama' => 'Starter Camp',
-                'harga_bulanan' => '199000',
-                'harga_tahunan' => '1910000',
-                'maks_unit' => '50',
-                'maks_cabang' => '1',
-                'komisi' => '5',
-                'populer' => false,
-                'status' => 'aktif',
-                'fitur' => "Maks. 50 Unit Alat\n1 Cabang Lokasi\nKomisi Transaksi 5%\nLaporan Penjualan Dasar"
-            ],
-            'pro-rimba' => (object)[
-                'nama' => 'Pro Rimba',
-                'harga_bulanan' => '449000',
-                'harga_tahunan' => '4310000',
-                'maks_unit' => '250',
-                'maks_cabang' => '3',
-                'komisi' => '2.5',
-                'populer' => true,
-                'status' => 'aktif',
-                'fitur' => "Maks. 250 Unit Alat\n3 Cabang Lokasi\nKomisi Transaksi 2,5%\nPrioritas Pencarian"
-            ],
-            'enterprise-basecamp' => (object)[
-                'nama' => 'Enterprise Basecamp',
-                'harga_bulanan' => '899000',
-                'harga_tahunan' => '8630000',
-                'maks_unit' => 'Unlimited',
-                'maks_cabang' => 'Unlimited',
-                'komisi' => '1',
-                'populer' => false,
-                'status' => 'aktif',
-                'fitur' => "Unit Alat Tanpa Batas\nMulti-Cabang & API\nKomisi Transaksi 1%\nDedicated Account Manager"
-            ],
-        ];
-
-        $paket = $daftarPaket[$slug] ?? $daftarPaket['pro-rimba'];
-
-        return view('superAdmin.paket & langganan.edit-paket', compact('paket', 'slug'));
-    }
 }
-    
