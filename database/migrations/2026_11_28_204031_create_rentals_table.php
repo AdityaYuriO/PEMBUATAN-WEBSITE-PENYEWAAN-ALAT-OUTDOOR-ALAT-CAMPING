@@ -23,7 +23,7 @@ return new class extends Migration
             $table->String('village');
             $table->String('lintang');
             $table->String('bujur');
-            $table->Enum('status', ['aktif', 'non-aktif', 'banned']);
+            $table->Enum('status', ['aktif', 'non-aktif', 'banned', 'pending']);
             $table->integer('pembayaran_tertunda');
             $table->integer('saldo');
             $table->String('nama_bank');

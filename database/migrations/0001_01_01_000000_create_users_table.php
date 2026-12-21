@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('no_tel');
             $table->string('foto')->nullable();
             $table->foreignId('role_id')->constrained();
-            $table->enum('status', ['aktif', 'non-aktif', 'blokir']);
+            $table->enum('status', ['aktif', 'non-aktif', 'banned']);
             $table->rememberToken();
             $table->timestamps();
         });

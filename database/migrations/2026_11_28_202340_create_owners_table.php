@@ -29,6 +29,7 @@ return new class extends Migration
             $table->String('district');
             $table->String('village');
             $table->String('kode_pos');
+            $table->text('catatan')->nullable();
             $table->timestamps();
         });
     }

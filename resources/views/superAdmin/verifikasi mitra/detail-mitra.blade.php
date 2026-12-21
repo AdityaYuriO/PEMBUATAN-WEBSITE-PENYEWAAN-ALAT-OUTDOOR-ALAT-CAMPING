@@ -14,7 +14,7 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    fontFamily: { sansa: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
                             dark: '#143122',

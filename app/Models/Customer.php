@@ -31,6 +31,7 @@ class Customer extends Model
         'foto_identitas',
         'nomor_identitas',
         'foto_diri',
+        'catatan'
     ]);
 
 

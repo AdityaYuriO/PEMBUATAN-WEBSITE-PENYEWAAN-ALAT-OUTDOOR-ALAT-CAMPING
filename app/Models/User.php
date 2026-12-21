@@ -12,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Payment;
 use App\Models\produkDiskusi;
+use App\Models\Komplain;
 
 #[Fillable(['name', 'email', 'no_tel', 'foto', 'role_id', 'status', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -51,6 +52,10 @@ class User extends Authenticatable
     public function produkdiskusi() {
         return $this->hasMany(produkDiskusi::class);
     }
+
+    public function komplain() {
+        return $this->hasMany(komplain::class);
+        }
 
 
     /**

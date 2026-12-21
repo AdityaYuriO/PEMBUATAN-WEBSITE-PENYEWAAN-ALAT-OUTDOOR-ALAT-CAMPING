@@ -5,21 +5,21 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Models\fotoKomplain;
 
 class Komplain extends Model
 {
-    protected $table = 'komplain';
+    protected $table = 'komplains';
 
     protected $fillable = ([
-        'transaksi_id',
         'user_id',
-        'alasan',
-        'foto',
+        'nama_lengkap',
+        'email',
+        'judul',
+        'deskripsi',
         'status',
-        'pengembalian_dana',
-        'sisa_dana_owner',
-        'catatan',
-        'selesai',
+        'tanggapan',
+        'tanggal_selesai',
     ]);
 
     public function transaksi() {
@@ -28,5 +28,9 @@ class Komplain extends Model
 
     public function user() {
         return $this->belongsTo(User::class);
+    }
+
+    public function fotoKomplain() {
+        return $this->hasMany(fotoKomplain::class);
     }
 }

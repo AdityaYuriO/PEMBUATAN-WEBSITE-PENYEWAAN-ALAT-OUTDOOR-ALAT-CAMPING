@@ -35,6 +35,7 @@ return new class extends Migration
             $table->String('foto_identitas');
             $table->String('nomor_identitas');
             $table->String('foto_diri');
+            $table->text('catatan')->nullable();
             $table->timestamps();
         });
     }

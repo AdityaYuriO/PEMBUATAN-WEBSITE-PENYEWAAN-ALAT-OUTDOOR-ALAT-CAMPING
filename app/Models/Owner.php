@@ -28,6 +28,7 @@ class Owner extends Model
         'kode_pos',
         'kode_rental',
         'nama_usaha',
+        'catatan'
     ]);
 
     public function user() {

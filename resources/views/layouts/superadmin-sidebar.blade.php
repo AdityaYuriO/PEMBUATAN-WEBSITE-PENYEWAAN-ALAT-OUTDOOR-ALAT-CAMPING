@@ -176,8 +176,8 @@
             <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Operasional & Mitra</p>
             <div class="space-y-1">
                 <!-- Pusat Komplain -->
-                @php $isKomplain = request()->routeIs('superadmin.komplain*'); @endphp
-                <a href="{{ Route::has('superadmin.komplain') ? route('superadmin.komplain') : '#' }}"
+                @php $isKomplain = request()->routeIs('data.komplain'); @endphp
+                <a href="{{ Route::has('data.komplain') ? route('data.komplain') : '#' }}"
                    class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition {{ $isKomplain ? $activeClass : $inactiveClass }}">
                     @if($isKomplain) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                     <span class="flex items-center gap-3 min-w-0">
@@ -186,9 +186,6 @@
                         </svg>
                         <span class="truncate">Pusat Komplain</span>
                     </span>
-                    @if ($pendingKomplain > 0)
-                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900 shrink-0">{{ $pendingKomplain > 99 ? '99+' : $pendingKomplain }}</span>
-                    @endif
                 </a>
 
                 <!-- Verifikasi Mitra -->
@@ -238,8 +235,8 @@
             <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Katalog & Monetisasi</p>
             <div class="space-y-1">
                 <!-- Kategori Alat -->
-                @php $isKategori = request()->routeIs('superadmin.kategori*'); @endphp
-                <a href="{{ Route::has('superadmin.kategori') ? route('superadmin.kategori') : '#' }}"
+                @php $isKategori = request()->routeIs('index.kategori'); @endphp
+                <a href="{{ Route::has('index.kategori') ? route('index.kategori') : '#' }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isKategori ? $activeClass : $inactiveClass }}">
                     @if($isKategori) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                     <svg class="w-[18px] h-[18px] shrink-0 {{ $isKategori ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -250,7 +247,7 @@
                 </a>
 
                 <!-- Moderasi Produk & Diskusi -->
-                @php $isModerasi = request()->routeIs('superadmin.moderasi*'); @endphp
+                {{-- @php $isModerasi = request()->routeIs('superadmin.moderasi*'); @endphp
                 <a href="{{ Route::has('superadmin.moderasi') ? route('superadmin.moderasi') : '#' }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isModerasi ? $activeClass : $inactiveClass }}">
                     @if($isModerasi) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
@@ -258,7 +255,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                     </svg>
                     <span class="truncate">Moderasi Katalog</span>
-                </a>
+                </a> --}}
 
                 <!-- Paket & Langganan -->
                 @php $isPaket = request()->routeIs('superadmin.paket*'); @endphp
@@ -289,8 +286,8 @@
                 </a>
 
                 <!-- Pengaturan Sistem -->
-                @php $isPengaturan = request()->routeIs('superadmin.pengaturan*'); @endphp
-                <a href="{{ route('superadmin.pengaturan') }}"
+                @php $isPengaturan = request()->routeIs('pengaturan.sistem'); @endphp
+                <a href="{{ route('pengaturan.sistem') }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPengaturan ? $activeClass : $inactiveClass }}">
                     @if($isPengaturan) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                     <svg class="w-[18px] h-[18px] shrink-0 {{ $isPengaturan ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

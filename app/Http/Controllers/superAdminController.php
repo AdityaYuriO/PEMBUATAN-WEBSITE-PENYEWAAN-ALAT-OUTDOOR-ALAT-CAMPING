@@ -10,6 +10,17 @@ use App\Models\Rental;
 use App\Models\Transaksi;
 use App\Models\Payments;
 use App\Models\Customer;
+use App\Models\Owner;
+use App\Models\Komplain;
+use App\Models\fotoKomplain;
+use Carbon\Carbon;
+use App\Models\Kategori;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use App\Models\PengaturanSistem;
 
 class superAdminController extends Controller
 {
@@ -34,22 +45,609 @@ class superAdminController extends Controller
         return view('superAdmin.dashboard.index', compact('user', 'jumlahUser', 'jumlahRental', 'jumlahTransaksi', 'keuntungan'));
     }
 
+    //Pengguna
     public function pengguna()
     {
         $user = Auth::user();
         $totalPengguna = User::all()->count();
         $penggunaAktif = User::where('status', 'aktif')->count();
         $penggunaNonAktif = User::where('status', 'non-aktif')->count();
-        $penggunaBlokir = User::where('status', 'blokir')->count();
+        $penggunaBlokir = User::where('status', 'banned')->count();
         $pengguna = User::with('customer', 'owner')->get();
 
         return view('superAdmin.pengguna.pengguna', compact('user', 'totalPengguna', 'penggunaAktif', 'penggunaNonAktif', 'penggunaBlokir', 'pengguna'));
     }
 
+    public function detailCustomer(String $id) {
+        $pengguna = Customer::FindOrFail($id);
+        return view('superAdmin.pengguna.detail-customer', compact('pengguna'));
+    }
+
+    public function detailOwner(String $id) {
+        $pengguna = Owner::with('rental')->FindOrFail($id);
+        $user = User::with('role')->FindOrFail($pengguna->user_id);
+        return view('superAdmin.pengguna.detail-owner', compact('pengguna', 'user'));
+    }
+
+    public function aktifPengguna(String $id) {
+        $customer = Customer::FindOrFail($id);
+        $user = User::FindOrFail($customer->user_id);
+        $customer->update([
+            'catatan' => null,
+        ]);
+
+        $user->update([
+            'status' => "aktif",
+        ]);
+        return back()->with('success', 'status berhasil di ubah menjadi aktif');
+    }
+
+    public function nonAktifPengguna(Request $request, String $id){
+        $request->validate([
+            'catatan' => 'required',
+        ]);
+
+        $customer = Customer::FindOrFail($id);
+        $user = User::FindOrFail($customer->user_id);
+        $customer->update([
+            'catatan' => $request->catatan,
+        ]);
+        $user->update([
+            'status' => 'non-aktif'
+        ]);
+
+        return back()->with('success',  'status berhasil di ubah menjadi nonaktif');
+    }
+
+    public function bannedPengguna(Request $request, String $id) {
+        $request->validate([
+            'catatan' => 'required'
+        ]);
+
+        $customer = Customer::FindOrFail($id);
+        $user = User::FindOrFail($customer->user_id);
+        $customer->update([
+            'catatan' => $request->catatan,
+        ]);
+
+        $user->update([
+            'status' => 'banned',
+        ]);
+
+        return back()->with('success', 'status berhasil di ubah menjadi banned');
+    }
+
+
+    ///data rentall
     public function dataRental()
     {
-        return view('superAdmin.data rental.data-rental');
+        $rental = Rental::with('owner')->get();
+        $rentalAktif = Rental::where('status', 'aktif')->count();
+        $rentalNonaktif = Rental::where('status', 'non-aktif')->count();
+        $rentalBan = Rental::where('status', 'banned')->count();
+        return view('superAdmin.data-rental.data-rental', compact('rental', 'rentalAktif', 'rentalNonaktif', 'rentalBan'));
     }
+
+    public function detailRental(String $id) {
+        $rental = Rental::with('owner')->FindOrFail($id);
+        $tahunSekarang = date('Y');
+        $tanggalLahir = \Carbon\Carbon::parse($rental->owner->tanggal_lahir)->year;
+        return view('superAdmin.data-rental.detail', compact('rental','tahunSekarang','tanggalLahir'));
+    }
+
+    public function nonAktif( Request $request, String $id ) {
+
+        $request->validate([
+            'catatan' => 'required',
+        ]);
+
+        $rental = Rental::FindOrFail($id);
+        $owner = Owner::FindOrFail($rental->owner_id);
+        $user = User::FindOrFail($owner->user_id);
+        $user->update([
+            'status' => 'non-aktif'
+        ]);
+        $rental->update([
+            'status' => 'non-aktif',
+        ]);
+
+        $owner->update([
+            'catatan' => $request->catatan,
+        ]);
+        return back()->with('success', 'data berhasil di ubah menjadi nonaktif');
+    }
+
+    public function aktif( String $id ) {
+        $rental = Rental::FindOrFail($id);
+        $owner = Owner::FindOrFail($rental->owner_id);
+        $user = User::FindOrFail($owner->user_id);
+        $user->update([
+            'status' => 'aktif'
+        ]);
+
+        $rental->update([
+            'status' => 'aktif',
+        ]);
+
+        $owner->update([
+            'catatan' => null,
+        ]);
+
+        return back()->with('success', 'status rental di ubah menjadi aktif');
+    }
+
+    public function banned(Request $request,  String $id) {
+        $request->validate([
+            'catatan' => 'required',
+        ]);
+
+        $rental = Rental::FindOrFail($id);
+        $owner = Owner::FindOrFail($rental->owner_id);
+        $user = User::FindOrFail($owner->user_id);
+        $user->update([
+            'status' => 'banned'
+        ]);
+        $owner->update([
+            'catatan' => $request->catatan,
+        ]);
+
+        $rental->update([
+            'status' => 'banned',
+        ]);
+
+        return back()->with('success', 'Status berhasil diubah menjadi banned');
+    }
+
+    public function cetakRental( String $id ) {
+        $rental = Rental::with('owner')->FindOrFail($id);
+        return view('superAdmin.data-rental.cetak', compact('rental'));
+    }
+
+    //komplain
+
+        public function datakomplain(Request $request)
+        {
+            // Data ringkasan KPI & badge sidebar (tetap sesuai nama variabel kamu)
+            $komplainBaru       = Komplain::where('status', 'baru')->get();
+            $komplainProses     = Komplain::where('status', 'proses')->get();
+            $komplainSelesai    = Komplain::where('status', 'selesai')->get();
+            $komplainTidakValid = Komplain::where('status', 'tidak-valid')->get();
+
+            $totalKomplain   = $komplainBaru->count()
+                            + $komplainProses->count()
+                            + $komplainSelesai->count()
+                            + $komplainTidakValid->count();
+            $pendingKomplain = $komplainBaru->count() + $komplainProses->count();
+
+            // Query utama dengan filter + pagination
+            $query = Komplain::with('fotoKomplain');
+
+            // Filter status (baru | proses | selesai | tidak-valid)
+            if ($request->filled('status') && in_array($request->status, ['baru', 'proses', 'selesai', 'tidak-valid'])) {
+                $query->where('status', $request->status);
+            }
+
+            // Filter pencarian
+            if ($request->filled('q')) {
+                $keyword = trim($request->q);
+                $query->where(function ($q) use ($keyword) {
+                    $cleanId = ltrim($keyword, '#');
+                    if (is_numeric($cleanId)) {
+                        $q->orWhere('id', (int) $cleanId);
+                    }
+                    $q->orWhere('nama_lengkap', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%")
+                    ->orWhere('judul', 'like', "%{$keyword}%")
+                    ->orWhere('deskripsi', 'like', "%{$keyword}%")
+                    ->orWhere('tanggapan', 'like', "%{$keyword}%");
+                });
+            }
+
+            // Filter lampiran foto
+            if ($request->foto === 'ada') {
+                $query->where(function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereNotNull('foto')->where('foto', '!=', '');
+                    })->orWhereHas('fotoKomplain');
+                });
+            } elseif ($request->foto === 'kosong') {
+                $query->where(function ($q) {
+                    $q->whereNull('foto')->orWhere('foto', '');
+                })->whereDoesntHave('fotoKomplain');
+            }
+
+            // Urutan terbaru / terlama
+            if ($request->sort === 'terlama') {
+                $query->oldest();
+            } else {
+                $query->latest();
+            }
+
+            // Pagination 10 data per halaman + mempertahankan query filter di URL
+            $komplain = $query->paginate(10)->withQueryString();
+
+            return view('superAdmin.komplain.komplain', compact(
+                'komplain',
+                'komplainBaru',
+                'komplainProses',
+                'komplainSelesai',
+                'komplainTidakValid',
+                'totalKomplain',
+                'pendingKomplain'
+            ));
+        }
+
+        public function updateKomplain(Request $request, $id)
+        {
+            $validated = $request->validate([
+                'status'          => 'required|in:baru,proses,selesai,tidak-valid',
+                'tanggapan'       => 'nullable|string|max:3000',
+                'tanggal_selesai' => 'nullable|date',
+            ]);
+
+            $item = Komplain::findOrFail($id);
+            $item->status    = $validated['status'];
+            $item->tanggapan = $validated['tanggapan'] ?? '';
+
+            if (in_array($validated['status'], ['selesai', 'tidak-valid'])) {
+                $item->tanggal_selesai = !empty($validated['tanggal_selesai'])
+                    ? Carbon::parse($validated['tanggal_selesai'])
+                    : now();
+            } else {
+                $item->tanggal_selesai = null;
+            }
+
+            $item->save();
+
+            return back()->with('success', "Komplain #{$item->id} berhasil diperbarui ke status \"{$item->status}\".");
+        }
+
+// ==================== KELOLA KATEGORI ====================
+
+    public function dataKategori(Request $request)
+    {
+        $totalKategori    = Kategori::count();
+        $kategoriAktif    = Kategori::where('is_active', true)->count();
+        $kategoriNonaktif = Kategori::where('is_active', false)->count();
+
+        $hasProduk = $this->hasProdukTable();
+
+        $query = Kategori::query();
+
+        if ($hasProduk) {
+            $query->withCount('produk');
+        }
+
+        // Filter status: aktif | nonaktif
+        if ($request->status === 'aktif') {
+            $query->where('is_active', true);
+        } elseif ($request->status === 'nonaktif') {
+            $query->where('is_active', false);
+        }
+
+        // Pencarian nama, slug, atau deskripsi
+        if ($request->filled('q')) {
+            $keyword = trim($request->q);
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_kategori', 'like', "%{$keyword}%")
+                  ->orWhere('slug', 'like', "%{$keyword}%")
+                  ->orWhere('deskripsi', 'like', "%{$keyword}%");
+            });
+        }
+
+        // Pengurutan (default: urutan drag & drop)
+        switch ($request->sort) {
+            case 'nama_asc':
+                $query->orderBy('nama_kategori', 'asc');
+                break;
+            case 'nama_desc':
+                $query->orderBy('nama_kategori', 'desc');
+                break;
+            case 'terbaru':
+                $query->latest();
+                break;
+            case 'terbanyak':
+                if ($hasProduk) {
+                    $query->orderBy('produk_count', 'desc');
+                } else {
+                    $query->orderBy('urutan', 'asc');
+                }
+                break;
+            default:
+                $query->orderBy('urutan', 'asc')->orderBy('id', 'asc');
+                break;
+        }
+
+        $kategori = $query->get();
+
+        // Fallback jika tabel produks belum ada
+        if (!$hasProduk) {
+            $kategori->each(fn ($item) => $item->produk_count = 0);
+        }
+
+        $totalProduk = $hasProduk ? DB::table('produks')->count() : 0;
+
+        // Untuk dropdown pindah produk di modal hapus
+        $semuaKategori = Kategori::orderBy('urutan')->get(['id', 'nama_kategori']);
+
+        return view('superAdmin.kategori.kategori', compact(
+            'kategori',
+            'semuaKategori',
+            'totalKategori',
+            'kategoriAktif',
+            'kategoriNonaktif',
+            'totalProduk'
+        ));
+    }
+
+    public function storeKategori(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_kategori' => 'required|string|max:100',
+            'slug'          => 'nullable|string|max:120',
+            'deskripsi'     => 'nullable|string|max:1000',
+            'ikon'          => 'nullable|string|max:50',
+            'warna'         => 'nullable|string|max:30',
+            'gambar'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'is_active'     => 'nullable|boolean',
+        ]);
+
+        $slug = $this->generateUniqueSlugKategori($validated['slug'] ?: $validated['nama_kategori']);
+
+        $gambarPath = null;
+        if ($request->hasFile('gambar')) {
+            $gambarPath = $request->file('gambar')->store('kategori', 'public');
+        }
+
+        $urutanBerikutnya = ((int) Kategori::max('urutan')) + 1;
+
+        $kategori = Kategori::create([
+            'nama_kategori' => $validated['nama_kategori'],
+            'slug'          => $slug,
+            'deskripsi'     => $validated['deskripsi'] ?? null,
+            'ikon'          => $validated['ikon'] ?? 'tent',
+            'warna'         => $validated['warna'] ?? 'emerald',
+            'gambar'        => $gambarPath,
+            'urutan'        => $urutanBerikutnya,
+            'is_active'     => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "Kategori \"{$kategori->nama_kategori}\" berhasil ditambahkan.",
+                'data'    => $kategori,
+            ], 201);
+        }
+
+        return back()->with('success', "Kategori \"{$kategori->nama_kategori}\" berhasil ditambahkan.");
+    }
+
+    public function updateKategori(Request $request, $id)
+    {
+        $kategori = Kategori::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_kategori' => 'required|string|max:100',
+            'slug'          => [
+                'nullable',
+                'string',
+                'max:120',
+                Rule::unique('kategoris', 'slug')->ignore($kategori->id),
+            ],
+            'deskripsi'     => 'nullable|string|max:1000',
+            'ikon'          => 'nullable|string|max:50',
+            'warna'         => 'nullable|string|max:30',
+            'gambar'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'is_active'     => 'nullable|boolean',
+        ]);
+
+        $slug = $this->generateUniqueSlugKategori(
+            $validated['slug'] ?: $validated['nama_kategori'],
+            $kategori->id
+        );
+
+        if ($request->hasFile('gambar')) {
+            if ($kategori->gambar && Storage::disk('public')->exists($kategori->gambar)) {
+                Storage::disk('public')->delete($kategori->gambar);
+            }
+            $kategori->gambar = $request->file('gambar')->store('kategori', 'public');
+        }
+
+        $kategori->update([
+            'nama_kategori' => $validated['nama_kategori'],
+            'slug'          => $slug,
+            'deskripsi'     => $validated['deskripsi'] ?? null,
+            'ikon'          => $validated['ikon'] ?? $kategori->ikon,
+            'warna'         => $validated['warna'] ?? $kategori->warna,
+            'is_active'     => $request->has('is_active') ? $request->boolean('is_active') : $kategori->is_active,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "Kategori \"{$kategori->nama_kategori}\" berhasil diperbarui.",
+                'data'    => $kategori->fresh(),
+            ]);
+        }
+
+        return back()->with('success', "Kategori \"{$kategori->nama_kategori}\" berhasil diperbarui.");
+    }
+
+    public function toggleStatusKategori(Request $request, $id)
+    {
+        $kategori = Kategori::findOrFail($id);
+        $kategori->is_active = !$kategori->is_active;
+        $kategori->save();
+
+        $statusLabel = $kategori->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message'   => "Kategori \"{$kategori->nama_kategori}\" berhasil {$statusLabel}.",
+                'is_active' => $kategori->is_active,
+            ]);
+        }
+
+        return back()->with('success', "Kategori \"{$kategori->nama_kategori}\" berhasil {$statusLabel}.");
+    }
+
+    public function reorderKategori(Request $request)
+    {
+        $validated = $request->validate([
+            'order'   => 'required|array|min:1',
+            'order.*' => 'integer|exists:kategoris,id',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['order'] as $index => $kategoriId) {
+                Kategori::where('id', $kategoriId)->update(['urutan' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan kategori berhasil disimpan.',
+        ]);
+    }
+
+    public function bulkActionKategori(Request $request)
+    {
+        $validated = $request->validate([
+            'action' => 'required|in:aktif,nonaktif,hapus',
+            'ids'    => 'required|array|min:1',
+            'ids.*'  => 'integer|exists:kategoris,id',
+        ]);
+
+        $ids       = $validated['ids'];
+        $hasProduk = $this->hasProdukTable();
+
+        if ($validated['action'] === 'aktif') {
+            $count = Kategori::whereIn('id', $ids)->update(['is_active' => true]);
+            $msg   = "{$count} kategori berhasil diaktifkan.";
+        } elseif ($validated['action'] === 'nonaktif') {
+            $count = Kategori::whereIn('id', $ids)->update(['is_active' => false]);
+            $msg   = "{$count} kategori berhasil dinonaktifkan.";
+        } else {
+            $deleted = 0;
+            $skipped = 0;
+
+            foreach (Kategori::whereIn('id', $ids)->get() as $item) {
+                $produkCount = $hasProduk
+                    ? DB::table('produks')->where('kategori_id', $item->id)->count()
+                    : 0;
+
+                if ($produkCount > 0) {
+                    $skipped++;
+                    continue;
+                }
+
+                $item->delete();
+                $deleted++;
+            }
+
+            $msg = "{$deleted} kategori berhasil dihapus."
+                 . ($skipped > 0 ? " {$skipped} kategori dilewati karena masih memiliki produk." : '');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $msg]);
+        }
+
+        return back()->with('success', $msg);
+    }
+
+    public function destroyKategori(Request $request, $id)
+    {
+        $kategori  = Kategori::findOrFail($id);
+        $hasProduk = $this->hasProdukTable();
+
+        $produkCount = $hasProduk
+            ? DB::table('produks')->where('kategori_id', $kategori->id)->count()
+            : 0;
+
+        if ($produkCount > 0) {
+            $validated = $request->validate([
+                'target_kategori_id' => [
+                    'required',
+                    'integer',
+                    'exists:kategoris,id',
+                    Rule::notIn([$kategori->id]),
+                ],
+            ], [
+                'target_kategori_id.required' => 'Kategori ini masih memiliki produk. Pilih kategori tujuan untuk memindahkan produk terlebih dahulu.',
+                'target_kategori_id.not_in'   => 'Kategori tujuan tidak boleh sama dengan kategori yang akan dihapus.',
+            ]);
+
+            DB::transaction(function () use ($kategori, $validated) {
+                DB::table('produks')
+                    ->where('kategori_id', $kategori->id)
+                    ->update(['kategori_id' => $validated['target_kategori_id']]);
+
+                $kategori->delete();
+            });
+
+            $msg = "Produk dipindahkan dan kategori \"{$kategori->nama_kategori}\" berhasil dihapus.";
+        } else {
+            $kategori->delete();
+            $msg = "Kategori \"{$kategori->nama_kategori}\" berhasil dihapus.";
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message'     => $msg,
+                'deleted_id'  => $kategori->id,
+                'can_restore' => $produkCount === 0,
+            ]);
+        }
+
+        return back()->with([
+            'success'           => $msg,
+            'last_deleted_id'   => $produkCount === 0 ? $kategori->id : null,
+            'last_deleted_name' => $kategori->nama_kategori,
+        ]);
+    }
+
+    public function restoreKategori(Request $request, $id)
+    {
+        $kategori = Kategori::withTrashed()->findOrFail($id);
+        $kategori->restore();
+
+        $msg = "Kategori \"{$kategori->nama_kategori}\" berhasil dikembalikan.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $msg,
+                'data'    => $kategori,
+            ]);
+        }
+
+        return back()->with('success', $msg);
+    }
+
+    private function hasProdukTable(): bool
+    {
+        return Schema::hasTable('produks') && Schema::hasColumn('produks', 'kategori_id');
+    }
+
+    private function generateUniqueSlugKategori(string $source, ?int $ignoreId = null): string
+    {
+        $base    = Str::slug($source) ?: 'kategori';
+        $slug    = $base;
+        $counter = 2;
+
+        while (
+            Kategori::withTrashed()
+                ->where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+
+    // paket langganan
 
     public function paketLangganan()
     {
@@ -111,10 +709,6 @@ class superAdminController extends Controller
         return view('superAdmin.audit log.audit-log');
     }
 
-    public function pengaturanSistem()
-    {
-        return view('superAdmin.pengaturan sistem.pengaturan-sistem');
-    }
 
     public function storePengguna(Request $request)
     {
@@ -218,4 +812,283 @@ class superAdminController extends Controller
 
         return view('superAdmin.paket & langganan.edit-paket', compact('paket', 'slug'));
     }
+
+// ==================== PENGATURAN SISTEM ====================
+
+    public function pengaturanSistem(Request $request)
+    {
+        $rows = PengaturanSistem::with('updatedBy:id,name')
+            ->orderBy('id')
+            ->get();
+
+        // Ubah menjadi array key => value (otomatis ter-cast sesuai kolom `type`)
+        $settings = $rows->mapWithKeys(fn (PengaturanSistem $item) => [
+            $item->key => $item->typed_value,
+        ])->toArray();
+
+        // Informasi update terakhir untuk header halaman
+        $lastRow       = $rows->sortByDesc('updated_at')->first();
+        $lastUpdated   = $lastRow?->updated_at;
+        $lastUpdatedBy = $lastRow?->updatedBy?->name;
+
+        // Status kredensial Midtrans dari config (tetap aman di .env, tidak disimpan di DB)
+        $serverKey = config('services.midtrans.server_key');
+        $clientKey = config('services.midtrans.client_key');
+
+        $midtransInfo = [
+            'configured'        => filled($serverKey) && filled($clientKey),
+            'server_key_masked' => $this->maskSecret($serverKey),
+            'client_key_masked' => $this->maskSecret($clientKey),
+        ];
+
+        $validTabs = ['umum', 'transaksi', 'pembayaran', 'operasional'];
+        $activeTab = in_array($request->query('tab'), $validTabs, true)
+            ? $request->query('tab')
+            : 'umum';
+
+        return view('superAdmin.pengaturan.index', compact(
+            'settings',
+            'lastUpdated',
+            'lastUpdatedBy',
+            'midtransInfo',
+            'activeTab'
+        ));
+    }
+
+    public function updatePengaturanSistem(Request $request)
+    {
+        $group = $request->validate([
+            'group' => ['required', Rule::in(['umum', 'transaksi', 'pembayaran', 'operasional'])],
+        ])['group'];
+
+        $rules = match ($group) {
+            'umum' => [
+                'nama_platform'   => 'required|string|max:100',
+                'tagline'         => 'nullable|string|max:200',
+                'logo'            => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+                'favicon'         => 'nullable|file|mimes:png,ico,webp|max:1024',
+                'hapus_logo'      => 'nullable|boolean',
+                'hapus_favicon'   => 'nullable|boolean',
+                'email_support'   => 'nullable|email|max:150',
+                'no_whatsapp'     => 'nullable|string|max:25',
+                'alamat'          => 'nullable|string|max:500',
+                'jam_operasional' => 'nullable|string|max:100',
+                'link_instagram'  => 'nullable|url|max:255',
+                'link_tiktok'     => 'nullable|url|max:255',
+            ],
+            'transaksi' => [
+                'tipe_biaya_layanan'     => ['required', Rule::in(['nominal', 'persen'])],
+                'biaya_layanan'          => [
+                    'required',
+                    'numeric',
+                    'min:0',
+                    Rule::when($request->input('tipe_biaya_layanan') === 'persen', ['max:100']),
+                ],
+                'komisi_default'         => 'required|numeric|min:0|max:100',
+                'batas_bayar_jam'        => 'required|integer|min:1|max:168',
+                'min_withdraw'           => 'required|integer|min:0',
+                'biaya_admin_withdraw'   => 'required|integer|min:0',
+                'batas_komplain_jam'     => 'required|integer|min:1|max:168',
+                'denda_terlambat_persen' => 'required|numeric|min:0|max:100',
+            ],
+            'pembayaran' => [
+                'payment_mode'              => ['required', Rule::in(['sandbox', 'production'])],
+                'metode_pembayaran_aktif'   => 'required|array|min:1',
+                'metode_pembayaran_aktif.*' => [
+                    'string',
+                    Rule::in(['qris', 'bca_va', 'bri_va', 'mandiri_va', 'bni_va', 'gopay', 'ovo', 'dana']),
+                ],
+            ],
+            'operasional' => [
+                'wajib_verifikasi_mitra' => 'nullable|boolean',
+                'maintenance_mode'       => 'nullable|boolean',
+                'maintenance_pesan'      => 'nullable|string|max:500',
+                'notif_email'            => 'nullable|boolean',
+                'notif_whatsapp'         => 'nullable|boolean',
+                'max_upload_mb'          => 'required|integer|min:1|max:20',
+            ],
+        };
+
+        $messages = [
+            'nama_platform.required'           => 'Nama platform wajib diisi.',
+            'logo.image'                       => 'Logo harus berupa file gambar (PNG, JPG, JPEG, atau WebP).',
+            'logo.max'                         => 'Ukuran logo maksimal 2 MB.',
+            'favicon.mimes'                    => 'Favicon harus berformat PNG, ICO, atau WebP.',
+            'favicon.max'                      => 'Ukuran favicon maksimal 1 MB.',
+            'email_support.email'              => 'Format email support tidak valid.',
+            'link_instagram.url'               => 'Link Instagram harus diawali http:// atau https://.',
+            'link_tiktok.url'                  => 'Link TikTok harus diawali http:// atau https://.',
+            'biaya_layanan.max'                => 'Jika tipe biaya layanan persen, nilainya tidak boleh lebih dari 100%.',
+            'komisi_default.max'               => 'Komisi default tidak boleh lebih dari 100%.',
+            'denda_terlambat_persen.max'       => 'Denda keterlambatan tidak boleh lebih dari 100%.',
+            'metode_pembayaran_aktif.required' => 'Pilih minimal 1 metode pembayaran yang aktif.',
+            'metode_pembayaran_aktif.min'      => 'Pilih minimal 1 metode pembayaran yang aktif.',
+            'max_upload_mb.max'                => 'Batas maksimal upload file adalah 20 MB.',
+        ];
+
+        $validated = $request->validate($rules, $messages);
+
+        $items = PengaturanSistem::where('group', $group)->get();
+
+        // Pengaman jika seeder belum dijalankan
+        if ($items->isEmpty()) {
+            $msg = "Data pengaturan untuk tab \"{$group}\" belum tersedia. Jalankan seeder terlebih dahulu.";
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $msg], 422);
+            }
+
+            return back()->with('error', $msg);
+        }
+
+        $changedCount = 0;
+
+        DB::transaction(function () use ($items, $request, $validated, &$changedCount) {
+            foreach ($items as $item) {
+                $key      = $item->key;
+                $newValue = $item->value;
+
+                switch ($item->type) {
+                    case 'image':
+                        if ($request->hasFile($key)) {
+                            if ($item->value && Storage::disk('public')->exists($item->value)) {
+                                Storage::disk('public')->delete($item->value);
+                            }
+                            $newValue = $request->file($key)->store('pengaturan', 'public');
+                        } elseif ($request->boolean("hapus_{$key}")) {
+                            if ($item->value && Storage::disk('public')->exists($item->value)) {
+                                Storage::disk('public')->delete($item->value);
+                            }
+                            $newValue = null;
+                        }
+                        break;
+
+                    case 'boolean':
+                        $newValue = $request->boolean($key) ? '1' : '0';
+                        break;
+
+                    case 'json':
+                        $selected = array_values(array_unique($validated[$key] ?? []));
+                        $newValue = json_encode($selected);
+                        break;
+
+                    case 'integer':
+                        $newValue = (string) (int) ($validated[$key] ?? 0);
+                        break;
+
+                    case 'decimal':
+                        $newValue = (string) (float) ($validated[$key] ?? 0);
+                        break;
+
+                    default: // string | text
+                        $newValue = $validated[$key] ?? null;
+
+                        // Rapikan nomor WA ke format 628xxx supaya aman untuk link wa.me
+                        if ($key === 'no_whatsapp' && filled($newValue)) {
+                            $digits   = preg_replace('/\D+/', '', (string) $newValue);
+                            $newValue = str_starts_with($digits, '0')
+                                ? '62' . substr($digits, 1)
+                                : $digits;
+                        }
+                        break;
+                }
+
+                if ((string) $newValue !== (string) $item->value || ($newValue === null) !== ($item->value === null)) {
+                    $item->update([
+                        'value'      => $newValue,
+                        'updated_by' => Auth::id(),
+                    ]);
+                    $changedCount++;
+                }
+            }
+        });
+
+        PengaturanSistem::clearCache();
+
+        $labelTab = match ($group) {
+            'umum'        => 'Umum & Identitas',
+            'transaksi'   => 'Transaksi & Biaya',
+            'pembayaran'  => 'Pembayaran',
+            'operasional' => 'Operasional & Maintenance',
+        };
+
+        $msg = $changedCount > 0
+            ? "Pengaturan tab {$labelTab} berhasil disimpan ({$changedCount} perubahan)."
+            : "Tidak ada perubahan pada tab {$labelTab}.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $msg,
+                'changed' => $changedCount,
+                'group'   => $group,
+            ]);
+        }
+
+        return redirect()
+            ->route('pengaturan.sistem', ['tab' => $group])
+            ->with('success', $msg);
+    }
+
+    public function cekKoneksiPembayaran(Request $request)
+    {
+        $validated = $request->validate([
+            'payment_mode' => ['nullable', Rule::in(['sandbox', 'production'])],
+        ]);
+
+        $mode      = $validated['payment_mode'] ?? PengaturanSistem::getValue('payment_mode', 'sandbox');
+        $serverKey = (string) config('services.midtrans.server_key', '');
+        $clientKey = (string) config('services.midtrans.client_key', '');
+
+        if (blank($serverKey) || blank($clientKey)) {
+            return response()->json([
+                'ok'      => false,
+                'mode'    => $mode,
+                'message' => 'Kredensial Midtrans belum lengkap di file .env / config/services.php.',
+            ], 422);
+        }
+
+        $isSandboxKey = str_starts_with($serverKey, 'SB-Mid-');
+
+        if ($mode === 'production' && $isSandboxKey) {
+            return response()->json([
+                'ok'      => false,
+                'mode'    => $mode,
+                'message' => 'Mode diatur ke Production, tetapi Server Key masih memakai kunci Sandbox (SB-Mid-...).',
+            ], 422);
+        }
+
+        if ($mode === 'sandbox' && !$isSandboxKey) {
+            return response()->json([
+                'ok'      => false,
+                'mode'    => $mode,
+                'message' => 'Mode diatur ke Sandbox, tetapi Server Key bukan format kunci Sandbox (SB-Mid-...).',
+            ], 422);
+        }
+
+        return response()->json([
+            'ok'                => true,
+            'mode'              => $mode,
+            'server_key_masked' => $this->maskSecret($serverKey),
+            'client_key_masked' => $this->maskSecret($clientKey),
+            'message'           => 'Konfigurasi Midtrans untuk mode ' . ucfirst($mode) . ' terdeteksi valid di .env.',
+        ]);
+    }
+
+    private function maskSecret(?string $value): ?string
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        $length = strlen($value);
+
+        if ($length <= 8) {
+            return str_repeat('*', $length);
+        }
+
+        return substr($value, 0, 6)
+            . str_repeat('*', max(4, $length - 10))
+            . substr($value, -4);
+    }
+
 }

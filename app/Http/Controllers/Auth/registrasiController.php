@@ -278,7 +278,7 @@ class registrasiController extends Controller
             'email' => $request->email_usaha,
             'logo' => $logo,
             'tanggal_bergabung' => now()->toDateString(),
-            'status' => 'non-aktif',
+            'status' => 'pending',
         ]);
 
         return redirect()->route('halaman.login')->with('success', 'data owner berhasil ditambah');

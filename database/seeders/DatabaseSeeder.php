@@ -19,6 +19,11 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             WilayahSeeder::class,
             SuperSeeder::class,
+            OwnerSeeder::class,
+            CustomerSeeder::class,
+            KomplainSeeder::class,
+            KategoriSeeder::class,
+            PengaturanSistemSeeder::class,
         ]);
 
     }

@@ -38,7 +38,7 @@
 
     <!-- ================= KONTEN KANAN ================= -->
     <div class="flex-1 flex flex-col min-w-0">
-        
+
         <!-- Top Header -->
         <header class="bg-white border-b border-slate-200/80 px-8 h-20 flex items-center justify-between gap-4 sticky top-0 z-30">
             <div class="flex items-center gap-4 flex-1">
@@ -74,7 +74,7 @@
 
         <!-- Main Workspace -->
         <main class="p-8 space-y-6 max-w-[1400px] w-full mx-auto">
-            
+
             <!-- Judul & Keterangan -->
             <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Verifikasi Mitra Rental</h1>
@@ -90,7 +90,7 @@
 
             <!-- 4 Kartu Statistik Dinamis -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                
+
                 <!-- Card 1 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MENUNGGU VERIFIKASI</p>
@@ -131,7 +131,7 @@
 
             <!-- Tabel Verifikasi Mitra Terbaru (Dinamis) -->
             <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                
+
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Verifikasi Mitra Terbaru</h3>

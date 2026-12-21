@@ -3,18 +3,33 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Produk;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class kategori extends Model
+class Kategori extends Model
 {
-    protected $table = 'kategori';
+    use SoftDeletes;
 
-    protected $fillable = ([
+    protected $table = 'kategoris';
+
+    protected $fillable = [
         'nama_kategori',
+        'slug',
         'deskripsi',
-    ]);
+        'ikon',
+        'warna',
+        'gambar',
+        'urutan',
+        'is_active',
+    ];
 
-    public function produk() {
-        return $this->hasMany(Produk::class);
+    protected $casts = [
+        'urutan'    => 'integer',
+        'is_active' => 'boolean',
+    ];
+
+    // Aktifkan / sesuaikan dengan nama Model alat kamu nanti (misal: Alat::class atau Produk::class)
+    public function produk()
+    {
+        return $this->hasMany(Produk::class, 'kategori_id');
     }
 }

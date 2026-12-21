@@ -23,9 +23,6 @@ Route::post('/registrasi', [registrasiController::class, 'registrasi'])->name('r
 Route::get('/registrasi/owner', [registrasiController::class, 'indexOwner'])->name('halaman.registrasi.owner');
 Route::post('/registrasi/owner', [registrasiController::class, 'registrasiOwner'])->name('registrasi.owner');
 
-
-Route::get('/tes-midtrans', [MidtransTestController::class, 'index']);
-
 // Tampilkan form lupa sandi
 Route::get('/lupa-sandi', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
 
@@ -43,11 +40,6 @@ Route::post('/reset-sandi', [ForgotPasswordController::class, 'reset'])->name('p
 
 // Pengunjung
 Route::get('/', [customerController::class, 'index'])->name('halaman.pengunjung');
-
-// Halaman Utama Pengunjung (Landing & Katalog Mitra RimbaRent)
-// Route::get('/', function () {
-//     return view('pengunjung.index');
-// })->name('halaman.pengunjung');
 
 // Halaman Utama Pengunjung
 Route::get('/', function () {
@@ -119,11 +111,44 @@ Route::put('/konfirmasi/update/{id}', [PaymentController::class, 'updatePengunju
 
 // Super Admin & Manajemen Pengguna, Data Rental, serta Paket & Langganan
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
+
+///pengguna
 Route::get('/halaman/superAdmin/pengguna', [superAdminController::class, 'pengguna'])->name('superadmin.pengguna');
-Route::post('/halaman/superAdmin/pengguna/simpan', [superAdminController::class, 'storePengguna'])->name('superadmin.pengguna.store');
-Route::put('/halaman/superAdmin/pengguna/update/{id}', [superAdminController::class, 'updatePengguna'])->name('superadmin.pengguna.update');
-Route::delete('/halaman/superAdmin/pengguna/hapus/{id}', [superAdminController::class, 'destroyPengguna'])->name('superadmin.pengguna.destroy');
+Route::get('/pengguna/detail/customer/{id}', [superAdminController::class, 'detailCustomer'])->name('super.detail.customer');
+Route::get('/pengguna/detail/owner/{id}', [superAdminController::class, 'detailOwner'])->name('super.detail.owner');
+Route::put('/status/pengguna/aktif/{id}', [superAdminController::class, 'aktifPengguna'])->name('pengguna.aktif');
+Route::put('/status/pengguna/nonaktif/{id}', [superAdminController::class, 'nonAktifPengguna'])->name('pengguna.nonaktif');
+Route::put('/status/pengguna/banned/{id}', [superAdminController::class, 'bannedPengguna'])->name('pengguna.banned');
+
+//data rental
 Route::get('/halaman/superAdmin/data-rental', [superAdminController::class, 'dataRental'])->name('superadmin.data.rental');
+Route::get('/halaman/detail/rental/{id}', [superAdminController::class, 'detailRental'])->name('detail.data.rental');
+Route::put('/ubah/status/rental/{id}', [superAdminController::class, 'nonAktif'])->name('status.nonaktif');
+Route::put('/ubah/status/rental/banned/{id}', [superAdminController::class, 'banned'])->name('status.banned');
+Route::put('/ubah/status/rental/aktif/{id}', [superAdminController::class, 'aktif'])->name('status.aktif');
+Route::get('/cetak/data/rental/{id}', [superAdminController::class, 'cetakRental'])->name('cetak.rental');
+
+//data komplain
+Route::get('/data/komplain', [superAdminController::class, 'datakomplain'])
+    ->name('data.komplain'); // atau tetap 'data.komplain', view otomatis menyesuaikan
+Route::patch('/data/komplain/{id}', [superAdminController::class, 'updateKomplain'])
+    ->name('superadmin.komplain.update');
+
+//kategoriii
+Route::get('/halaman/kategori', [superAdminController::class, 'dataKategori'])->name('index.kategori');
+Route::post('/simpan/kategori', [superAdminController::class, 'storeKategori'])->name('store.kategori');
+Route::patch('/reorder', [superAdminController::class, 'reorderKategori'])->name('reorder.kategori');
+Route::post('/bulk-action', [superAdminController::class, 'bulkActionKategori'])->name('bulk.kategori');
+Route::put('/{id}', [superAdminController::class, 'updateKategori'])->name('update.kategori');
+Route::patch('/{id}/toggle-status', [superAdminController::class, 'toggleStatusKategori'])->name('toggle.kategori');
+Route::delete('/{id}', [superAdminController::class, 'destroyKategori'])->name('destroy.kategori');
+Route::post('/{id}/restore', [superAdminController::class, 'restoreKategori'])->name('restore.kategori');
+
+//pengaturan sistem
+Route::get('/pengaturan/sistem', [superAdminController::class, 'pengaturanSistem'])->name('pengaturan.sistem');
+Route::put('/pengaturan/sistem/update', [superAdminController::class, 'updatePengaturanSistem'])->name('update.pengaturan.sistem');
+Route::post('/cek-koneksi', [superAdminController::class, 'cekKoneksiPembayaran'])->name('cek.koneksi.pembayaran');
+
 Route::get('/halaman/superAdmin/paket-langganan', [superAdminController::class, 'paketLangganan'])->name('superadmin.paket');
 Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class, 'verifikasiMitra'])->name('superadmin.verifikasi');
 Route::get('/halaman/superAdmin/laporan', [superAdminController::class, 'laporan'])->name('superadmin.laporan');
