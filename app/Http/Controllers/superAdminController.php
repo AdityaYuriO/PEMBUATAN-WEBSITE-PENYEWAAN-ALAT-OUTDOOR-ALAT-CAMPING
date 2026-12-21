@@ -15,19 +15,30 @@ use Illuminate\Support\Facades\Auth;
 class superAdminController extends Controller
 {
     public function index()
-    {
-        $user = Auth::user();
-        $jumlahUser = User::count();
-        $jumlahRental = Rental::count();
-        $jumlahTransaksi = Transaksi::count();
+{
+    $user = Auth::user();
+    $jumlahUser = User::count();
+    $jumlahRental = Rental::count();
+    $jumlahTransaksi = Transaksi::count();
 
-        $hargaTransaksi = Transaksi::where('status', 'selesai')->get();
-        $totalTransaksiLayanan = $hargaTransaksi->sum('layanan');
-        $totalTransaksikomisi = $hargaTransaksi->sum('total_komisi');
+    $hargaTransaksi = Transaksi::where('status', 'selesai')->get();
+    $totalTransaksiLayanan = $hargaTransaksi->sum('layanan');
+    $totalTransaksikomisi = $hargaTransaksi->sum('total_komisi');
 
+    // Tambahan untuk kartu Verifikasi Mitra
+    $jumlahPending = Rental::where('status', 'non-aktif')->count();
 
-        return view('superAdmin.dashboard.index', compact('user', 'jumlahUser', 'jumlahRental', 'jumlahTransaksi'));
-    }
+    return view('superAdmin.dashboard.index', compact(
+        'user',
+        'jumlahUser',
+        'jumlahRental',
+        'jumlahTransaksi',
+        'totalTransaksiLayanan',
+        'totalTransaksikomisi',
+        'jumlahPending'
+    ));
+}
+
 
     public function pengguna()
     {
