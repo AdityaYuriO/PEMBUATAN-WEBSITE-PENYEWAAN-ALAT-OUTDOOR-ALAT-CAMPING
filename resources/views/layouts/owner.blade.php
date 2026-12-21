@@ -67,6 +67,7 @@
                 </a>
 
                 <a href="{{ route('owner.operator') }}"
+
                    class="flex items-center justify-between px-4 py-3 rounded-xl transition {{ request()->routeIs('owner.operator*') ? 'bg-white/15 text-white shadow-2xs' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white' }}">
                     <span>Operator</span>
                 </a>

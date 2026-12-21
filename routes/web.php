@@ -16,6 +16,8 @@ use App\Http\Controllers\profilController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\MidtransTestController;
 
+
+
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
 Route::post('/login', [loginController::class, 'login'])->name('login.masuk');
@@ -231,7 +233,19 @@ Route::post('/halaman/superAdmin/owner-langganan', [superAdminController::class,
 Route::patch('/halaman/superAdmin/owner-langganan/{id}/toggle', [superAdminController::class, 'toggleOwnerLangganan'])
     ->name('superAdmin.toggleOwnerLangganan');
 
-    
+// Data Operator Owner (CRUD Lengkap)
+Route::get('/halaman/owner/operator', [ownerController::class, 'operator'])->name('owner.operator');
+Route::get('/halaman/owner/operator/tambah', [ownerController::class, 'tambahOperator'])->name('owner.operator.tambah');
+Route::post('/halaman/owner/operator', [ownerController::class, 'simpanOperator'])->name('owner.operator.store');
+Route::get('/halaman/owner/operator/detail/{id}', [ownerController::class, 'detailOperator'])->name('owner.operator.detail');
+Route::get('/halaman/owner/operator/ubah/{id}', [ownerController::class, 'ubahOperator'])->name('owner.operator.ubah');
+Route::put('/halaman/owner/operator/{id}', [ownerController::class, 'updateOperator'])->name('owner.operator.update');
+Route::delete('/halaman/owner/operator/{id}', [ownerController::class, 'hapusOperator'])->name('owner.operator.destroy');
+Route::get('/halaman/owner/operator/cari-kode-pos', [ownerController::class, 'cariKodePos'])
+    ->name('owner.operator.kodepos');
+
+
+
 // Laporan, Pengaturan & Profil Owner
 Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
 Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
