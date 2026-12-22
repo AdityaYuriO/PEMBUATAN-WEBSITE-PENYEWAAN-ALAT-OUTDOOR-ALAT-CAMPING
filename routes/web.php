@@ -8,6 +8,7 @@ use App\Http\Controllers\customerController;
 use App\Http\Controllers\operatorController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\superAdminController;
+use App\Http\Controllers\KomplainController;
 
 // Halaman Utama Pengunjung (Landing & Katalog Mitra RimbaRent)
 Route::get('/', function () {
