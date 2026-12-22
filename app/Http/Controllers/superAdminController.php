@@ -24,8 +24,105 @@ use App\Models\PengaturanSistem;
 
 class superAdminController extends Controller
 {
+    public function riwayatPesan()
+    {
+        $riwayatKomplain = Komplain::with('fotoKomplain')
+            ->where('user_id', Auth::id()) // hapus baris ini jika halaman dipakai Super Admin untuk melihat semua user
+            ->whereIn('status', ['proses', 'selesai', 'tidak-valid'])
+            ->latest('updated_at')
+            ->get();
+
+        return view('pengunjung.profil.riwayat-pesan', compact('riwayatKomplain'));
+
+    }
+
+
+    public function storeKomplain(Request $request)
+    {
+
+        $validated = $request->validate([
+            'kategori_utama' => 'required|string|max:100',
+            'topik_kendala'  => 'required|string|max:100',
+            'nomor_terkait'  => 'required|string|max:50',
+            'kronologi'      => 'required|string|max:2000',
+            'foto'           => 'nullable|array|max:10',
+            'foto.*'         => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+        ], [
+            'foto.max'     => 'Maksimal 10 foto dalam satu tiket bantuan.',
+            'foto.*.image' => 'Semua lampiran harus berupa gambar.',
+            'foto.*.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'foto.*.max'   => 'Ukuran tiap foto maksimal 5 MB.',
+        ]);
+
+        $user = Auth::user();
+        $namaLengkap = $user?->customer?->nama_lengkap
+            ?? $user?->owner?->nama_lengkap
+            ?? $user?->name
+            ?? 'Pengguna';
+        $email = $user?->email ?? '';
+
+        $judul = $validated['kategori_utama'] . ' — ' . $validated['topik_kendala'];
+        $deskripsi = "Nomor Terkait (Rekening/HP): " . $validated['nomor_terkait']
+            . "\n\n" . $validated['kronologi'];
+
+        $storedPaths = [];
+
+        try {
+            DB::transaction(function () use ($request, $user, $namaLengkap, $email, $judul, $deskripsi, &$storedPaths) {
+                $files = $request->hasFile('foto') ? $request->file('foto') : [];
+
+                foreach ($files as $file) {
+                    $path = $file->store('komplain', 'public');
+                    if (!$path) {
+                        throw new \RuntimeException('Gagal menyimpan file lampiran.');
+                    }
+
+                    $storedPaths[] = [
+                        'nama_file' => $file->getClientOriginalName(),
+                        'path_file' => $path,
+                    ];
+                }
+
+                // Isi foto utama pakai gambar pertama (ubah ke null kalau di view Super Admin nanti foto ke-1 tampil dobel)
+                $fotoUtama = !empty($storedPaths) ? $storedPaths[0]['path_file'] : null;
+
+                $komplain = Komplain::create([
+                    'user_id'      => $user?->id,
+                    'nama_lengkap' => $namaLengkap,
+                    'email'        => $email,
+                    'judul'        => $judul,
+                    'deskripsi'    => $deskripsi,
+                    'foto'         => $fotoUtama,
+                    'status'       => 'baru',
+                    'tanggapan'    => '',
+                ]);
+
+                foreach ($storedPaths as $item) {
+                    fotoKomplain::create([
+                        'komplain_id' => $komplain->id,
+                        'nama_file'   => $item['nama_file'],
+                        'path_file'   => $item['path_file'],
+                    ]);
+                }
+            });
+
+            return back()->with('success', 'Tiket bantuan berhasil dikirim dan masuk ke Pusat Komplain Super Admin.');
+        } catch (\Throwable $e) {
+            report($e);
+
+            if (!empty($storedPaths)) {
+                Storage::disk('public')->delete(array_column($storedPaths, 'path_file'));
+            }
+
+            return back()
+                ->withInput()
+                ->with('error', 'Error: ' . $e->getMessage());
+        }
+    }
+
     public function index()
     {
+
         $user = Auth::user();
         $jumlahUser = User::count();
         $jumlahRental = Rental::count();

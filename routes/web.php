@@ -127,9 +127,33 @@ Route::get('/cetak/data/rental/{id}', [superAdminController::class, 'cetakRental
 
 //data komplain
 Route::get('/data/komplain', [superAdminController::class, 'datakomplain'])
-    ->name('data.komplain'); // atau tetap 'data.komplain', view otomatis menyesuaikan
+    ->name('data.komplain');
 Route::patch('/data/komplain/{id}', [superAdminController::class, 'updateKomplain'])
     ->name('superadmin.komplain.update');
+
+// Kirim & lihat riwayat komplain dari halaman Bantuan (user yang sudah login)
+Route::middleware('auth')->group(function () {
+    Route::post('/komplain', [superAdminController::class, 'storeKomplain'])->name('komplain.store');
+    Route::get('/riwayat-pesan', [superAdminController::class, 'riwayatPesan'])->name('komplain.riwayat');
+});
+
+
+// Pusat Komplain Super Admin (taruh di dalam group middleware superAdmin milikmu)
+Route::get('/halaman/superAdmin/komplain', [superAdminController::class, 'pusatKomplain'])
+    ->name('superAdmin.komplain');
+Route::get('/halaman/superAdmin/komplain/{id}', [superAdminController::class, 'detailKomplain'])
+    ->name('superAdmin.detailKomplain');
+Route::patch('/halaman/superAdmin/komplain/{id}/status', [superAdminController::class, 'updateStatusKomplain'])
+    ->name('superAdmin.updateStatusKomplain');
+Route::middleware('auth')->group(function () {
+    Route::post('/komplain', [superAdminController::class, 'storeKomplain'])->name('komplain.store');
+});
+Route::middleware('auth')->group(function () {
+    Route::post('/komplain', [superAdminController::class, 'storeKomplain'])->name('komplain.store');
+    Route::get('/riwayat-pesan', [superAdminController::class, 'riwayatPesan'])->name('komplain.riwayat');
+});
+
+
 
 //kategoriii
 Route::get('/halaman/kategori', [superAdminController::class, 'dataKategori'])->name('index.kategori');

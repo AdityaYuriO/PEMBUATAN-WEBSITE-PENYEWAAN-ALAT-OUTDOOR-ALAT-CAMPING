@@ -127,6 +127,10 @@
                     <a href="{{ route('bantuan.cus') }}" class="block px-3 py-2.5 rounded-xl transition text-sm {{ request()->routeIs('bantuan*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
                         Pusat Bantuan Penyewa
                     </a>
+
+                    <a href="{{ route('komplain.riwayat') }}" class="block px-3 py-2.5 rounded-xl transition text-sm {{ request()->routeIs('komplain.riwayat') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
+                        Riwayat Pesan Bantuan
+                    </a>
                 </div>
             </div>
         </div>
