@@ -24,6 +24,12 @@ class OwnerLanggananController extends Controller
     {
         [$ownerId, $rental] = $this->resolveOwnerAndRental();
 
+        // Otomatis ubah paket aktif yang tanggal berakhirnya sudah lewat menjadi 'expired'
+        OwnerLangganan::where('rental_id', $rental->id)
+            ->where('status', 'aktif')
+            ->whereNotNull('berakhir')
+            ->where('berakhir', '<', now())
+            ->update(['status' => 'expired']);
         $pakets = PaketLangganan::orderBy('harga_bulanan')->get();
 
         $langgananAktif = OwnerLangganan::with('paket')

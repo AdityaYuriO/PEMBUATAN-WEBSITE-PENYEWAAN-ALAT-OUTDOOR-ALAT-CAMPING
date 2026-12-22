@@ -16,6 +16,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\MidtransTestController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OwnerLanggananController;
+use App\Http\Controllers\OwnerAlatController;
 
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
@@ -171,6 +172,7 @@ Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class,
 
 // Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
+Route::get('/halaman/langganan/owner', [ownerController::class, 'langganan'])->name('langganan.owner');
 
 // Super Admin
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
@@ -183,13 +185,13 @@ Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])-
 
 
 // Kelola Alat Owner (CRUD)
-Route::get('/halaman/owner/kelola-alat', [ownerController::class, 'alat'])->name('owner.alat');
-Route::get('/halaman/owner/kelola-alat/tambah', [ownerController::class, 'tambahAlat'])->name('owner.alat.tambah');
-Route::post('/halaman/owner/kelola-alat', [ownerController::class, 'simpanAlat'])->name('owner.alat.store');
-Route::get('/halaman/owner/kelola-alat/detail/{id}', [ownerController::class, 'detailAlat'])->name('owner.alat.detail');
-Route::get('/halaman/owner/kelola-alat/ubah/{id}', [ownerController::class, 'ubahAlat'])->name('owner.alat.ubah');
-Route::put('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'updateAlat'])->name('owner.alat.update');
-Route::delete('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'hapusAlat'])->name('owner.alat.destroy');
+// Route::get('/halaman/owner/kelola-alat', [ownerController::class, 'alat'])->name('owner.alat');
+// Route::get('/halaman/owner/kelola-alat/tambah', [ownerController::class, 'tambahAlat'])->name('owner.alat.tambah');
+// Route::post('/halaman/owner/kelola-alat', [ownerController::class, 'simpanAlat'])->name('owner.alat.store');
+// Route::get('/halaman/owner/kelola-alat/detail/{id}', [ownerController::class, 'detailAlat'])->name('owner.alat.detail');
+// Route::get('/halaman/owner/kelola-alat/ubah/{id}', [ownerController::class, 'ubahAlat'])->name('owner.alat.ubah');
+// Route::put('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'updateAlat'])->name('owner.alat.update');
+// Route::delete('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'hapusAlat'])->name('owner.alat.destroy');
 
 // Transaksi Owner
 Route::get('/halaman/owner/transaksi', [ownerController::class, 'transaksi'])->name('owner.transaksi');
@@ -224,7 +226,7 @@ Route::post('/halaman/superAdmin/owner-langganan', [superAdminController::class,
 Route::patch('/halaman/superAdmin/owner-langganan/{id}/toggle', [superAdminController::class, 'toggleOwnerLangganan'])
     ->name('superAdmin.toggleOwnerLangganan');
 
-    
+
 // Laporan, Pengaturan & Profil Owner
 Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
 Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
@@ -248,4 +250,12 @@ Route::middleware(['auth'])->prefix('owner/langganan')->name('owner.langganan.')
     Route::get('/', [OwnerLanggananController::class, 'index'])->name('index');
     Route::post('/checkout/{paket}', [OwnerLanggananController::class, 'checkout'])->name('checkout');
     Route::post('/sync/{payment}', [OwnerLanggananController::class, 'syncStatus'])->name('sync');
+});
+
+Route::middleware(['auth'])->prefix('owner/alat')->group(function () {
+    Route::get('/', [OwnerAlatController::class, 'index'])->name('owner.alat');
+    Route::post('/', [OwnerAlatController::class, 'store'])->name('owner.alat.store');
+    Route::put('/{produk}', [OwnerAlatController::class, 'update'])->name('owner.alat.update');
+    Route::patch('/{produk}/status', [OwnerAlatController::class, 'toggleStatus'])->name('owner.alat.toggle-status');
+    Route::delete('/{produk}', [OwnerAlatController::class, 'destroy'])->name('owner.alat.destroy');
 });

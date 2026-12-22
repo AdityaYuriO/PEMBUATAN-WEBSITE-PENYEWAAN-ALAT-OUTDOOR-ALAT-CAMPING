@@ -7,6 +7,8 @@ use App\Models\Operator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use App\Models\PaketLangganan;
+use App\Models\OwnerLangganan;
 
 class ownerController extends Controller
 {
@@ -293,5 +295,10 @@ class ownerController extends Controller
     public function profil()
     {
         return view('owner.profil.index');
+    }
+
+    public function langganan() {
+        $paket = PaketLangganan::all();
+        return view('owner.langganan.index', compact('paket'));
     }
 }

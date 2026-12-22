@@ -126,7 +126,7 @@
                     </p>
                     <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
                         <span>↑</span>
-                        <span>{{ number_format($pertumbuhanUser, 1, ',', '.') }}% dari bulan lalu</span>
+                        {{-- <span>{{ number_format($<span>{{ number_format($pertumbuhanTrx, 1, ',', '.') }}% dari bulan lalu</span>, 1, ',', '.') }}% dari bulan lalu</span> --}}
                     </p>
                 </a>
 
@@ -146,7 +146,7 @@
                     </p>
                     <p class="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
                         <span>↑</span>
-                        <span>{{ number_format($pertumbuhanTrx, 1, ',', '.') }}% dari bulan lalu</span>
+                        {{-- <span>{{ number_format($pertumbuhanTrx, 1, ',', '.') }}% dari bulan lalu</span> --}}
                     </p>
                 </a>
 
@@ -165,7 +165,7 @@
                         Rp {{ $keuntungan ?? 0 }}
                     </p>
                     <p class="text-[11px] font-semibold text-emerald-200/90 mt-2 flex items-center gap-1">
-                        <span>↑ {{ number_format($pertumbuhanRev, 1, ',', '.') }}%</span>
+                        {{-- <span>↑ {{ number_format($pertumbuhanRev, 1, ',', '.') }}%</span> --}}
                         <span class="opacity-75">• Komisi & langganan</span>
                     </p>
                 </a>
@@ -186,7 +186,7 @@
                             <p class="text-[11px] text-slate-400 truncate">Menunggu transfer manual</p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-rimba-coral text-white text-xs font-extrabold shrink-0">{{ $pendingPenarikan }}</span>
+                    {{-- <span class="px-2.5 py-1 rounded-full bg-rimba-coral text-white text-xs font-extrabold shrink-0">{{ $pendingPenarikan }}</span> --}}
                 </a>
 
                 <a href="{{ Route::has('superadmin.komplain') ? route('superadmin.komplain') : '#' }}"
@@ -202,7 +202,7 @@
                             <p class="text-[11px] text-slate-400 truncate">Tiket sengketa aktif</p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold shrink-0">{{ $pendingKomplain }}</span>
+                    {{-- <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold shrink-0">{{ $pendingKomplain }}</span> --}}
                 </a>
 
                 <a href="#"
