@@ -258,8 +258,9 @@
                 </a> --}}
 
                 <!-- Paket & Langganan -->
-                @php $isPaket = request()->routeIs('superadmin.paket*'); @endphp
-                <a href="{{ route('superadmin.paket') }}"
+               <!-- Paket & Langganan -->
+            @php $isPaket = request()->routeIs('superAdmin.paketLangganan', 'superAdmin.tambahPaket', 'superAdmin.editPaket'); @endphp
+            <a href="{{ route('superAdmin.paketLangganan') }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPaket ? $activeClass : $inactiveClass }}">
                     @if($isPaket) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                     <svg class="w-[18px] h-[18px] shrink-0 {{ $isPaket ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

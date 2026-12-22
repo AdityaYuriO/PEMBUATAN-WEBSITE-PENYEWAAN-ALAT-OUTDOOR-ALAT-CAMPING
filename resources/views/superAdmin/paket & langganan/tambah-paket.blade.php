@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buat Paket Baru — RimbaRent</title>
+    <title>Tambah Paket Langganan — RimbaRent</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,6 @@
                             soft: '#EAF2EE',
                             cream: '#F5F3E7',
                             coral: '#DC765B',
-                            coralHover: '#C96348',
                         }
                     }
                 }
@@ -31,200 +30,96 @@
         }
     </script>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden">
 
-    <!-- ================= MEMANGGIL SIDEBAR MODULAR ================= -->
     @include('layouts.superadmin-sidebar')
 
-    <!-- ================= KONTEN KANAN ================= -->
     <div class="flex-1 flex flex-col min-w-0">
-        
-        <!-- Top Header -->
-        <header class="bg-white border-b border-slate-200/80 px-8 h-20 flex items-center justify-between gap-4 sticky top-0 z-30">
-            <div>
-                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none">Buat Paket Langganan Baru</h1>
-                <p class="text-[11px] text-slate-400 font-medium mt-1">Tambahkan skema tarif langganan baru, kuota unit alat, dan persentase komisi mitra</p>
-            </div>
 
-            <div class="flex items-center gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-rimba-primary text-white font-extrabold text-xs flex items-center justify-center shadow-2xs">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'SA', 0, 2)) }}
-                    </div>
-                    <div class="text-left leading-tight">
-                        <p class="text-xs font-extrabold text-slate-900">{{ Auth::user()->name ?? 'Super Admin' }}</p>
-                        <p class="text-[10px] font-medium text-slate-400 mt-0.5">Administrator</p>
-                    </div>
-                </div>
-            </div>
+        <header class="bg-white/95 backdrop-blur border-b border-stone-200/80 px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sticky top-0 z-30">
+            <nav class="flex items-center gap-2 text-xs">
+                <a href="{{ route('superAdmin.paketLangganan') }}" class="text-stone-500 hover:text-rimba-primary font-medium">Paket & Langganan</a>
+                <svg class="w-3.5 h-3.5 text-stone-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+                <span class="text-stone-900 font-semibold">Tambah Paket</span>
+            </nav>
         </header>
 
-        <!-- Main Workspace -->
-        <main class="p-8 space-y-6 max-w-[1400px] w-full mx-auto">
-            
-            <!-- Tombol Kembali & Breadcrumb -->
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
-                <a href="{{ route('superadmin.paket') }}" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-700 shadow-2xs transition flex items-center gap-1.5">
-                    <span>←</span>
-                    <span>Kembali ke Katalog Paket</span>
-                </a>
-                <span class="text-slate-300">/</span>
-                <span class="text-slate-400">Paket & Langganan</span>
-                <span class="text-slate-300">/</span>
-                <span class="text-slate-900">Buat Paket Baru</span>
+        <main class="p-6 lg:p-8 max-w-3xl w-full mx-auto space-y-6">
+            <div>
+                <h1 class="text-xl font-bold text-stone-900 tracking-tight">Tambah Paket Langganan</h1>
+                <p class="text-xs text-stone-500 mt-1">Isi detail paket sesuai kolom tabel <code>paket_langganan</code>.</p>
             </div>
 
-            <!-- Form Tambah Paket (2 Kolom) -->
-            <form action="{{ route('superadmin.paket') }}" method="GET" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- KOLOM KIRI (8 Kolom): Detail Tarif & Kuota -->
-                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                    
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Informasi Utama & Skema Tarif</h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Tentukan nama paket, biaya berlangganan bulanan, serta batasan operasional toko</p>
+            <form action="{{ route('superAdmin.storePaket') }}" method="POST" class="bg-white rounded-xl border border-stone-200/90 shadow-sm p-6 space-y-5 text-xs">
+                @csrf
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5 sm:col-span-2">
+                        <label for="name" class="block font-semibold text-stone-700">Nama Paket</label>
+                        <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Contoh: Pro Rimba" required
+                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        @error('name') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="space-y-4 text-xs">
-                        <div>
-                            <label class="block font-extrabold text-slate-700 mb-1.5">Nama Paket Langganan *</label>
-                            <input type="text" id="inputNama" oninput="updatePreview()" placeholder="Contoh: Expedition Pro" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block font-extrabold text-slate-700 mb-1.5">Tarif Bulanan (Rp) *</label>
-                                <input type="number" id="inputHarga" oninput="updatePreview()" placeholder="349000" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
-                            </div>
-                            <div>
-                                <label class="block font-extrabold text-slate-700 mb-1.5">Tarif Tahunan Diskon 20% (Rp)</label>
-                                <input type="number" id="inputHargaTahunan" placeholder="Otomatis terhitung" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block font-extrabold text-slate-700 mb-1.5">Maksimal Unit Alat *</label>
-                                <input type="text" placeholder="Contoh: 150 atau Unlimited" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
-                            </div>
-                            <div>
-                                <label class="block font-extrabold text-slate-700 mb-1.5">Maksimal Cabang Lokasi *</label>
-                                <input type="text" placeholder="Contoh: 2" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
-                            </div>
-                            <div>
-                                <label class="block font-extrabold text-slate-700 mb-1.5">Komisi Transaksi (%) *</label>
-                                <input type="text" placeholder="Contoh: 3,5" required class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block font-extrabold text-slate-700 mb-1.5">Daftar Poin Fitur (1 baris per poin) *</label>
-                            <textarea id="inputFitur" oninput="updatePreview()" rows="4" placeholder="Maks. 150 Unit Alat&#10;2 Cabang Lokasi&#10;Komisi Transaksi 3,5%&#10;Laporan Keuangan Lengkap" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary transition"></textarea>
-                            <p class="text-[10px] text-slate-400 mt-1">Tekan Enter untuk menambahkan baris poin centang baru pada kartu paket.</p>
-                        </div>
-
-                        <div class="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100">
-                            <label class="flex items-center gap-2.5 cursor-pointer">
-                                <input type="checkbox" id="checkPopuler" onchange="updatePreview()" class="w-4 h-4 rounded accent-rimba-primary">
-                                <span class="font-extrabold text-slate-700">Tandai sebagai "PALING POPULER" (Highlight Border Hijau)</span>
-                            </label>
-
-                            <select class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-700 cursor-pointer">
-                                <option value="aktif">Status: Aktif (Tampil)</option>
-                                <option value="draft">Status: Draft (Sembunyikan)</option>
-                            </select>
-                        </div>
+                    <div class="space-y-1.5">
+                        <label for="harga_bulanan" class="block font-semibold text-stone-700">Harga Bulanan (Rp)</label>
+                        <input type="number" step="0.01" min="0" id="harga_bulanan" name="harga_bulanan" value="{{ old('harga_bulanan') }}" placeholder="449000" required
+                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        @error('harga_bulanan') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
+                    <div class="space-y-1.5">
+                        <label for="komisi" class="block font-semibold text-stone-700">Komisi Transaksi (%)</label>
+                        <input type="number" step="0.01" min="0" max="100" id="komisi" name="komisi" value="{{ old('komisi') }}" placeholder="2.5" required
+                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        @error('komisi') <p class="text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="max_produk" class="block font-semibold text-stone-700">Maksimal Produk</label>
+                        <input type="text" id="max_produk" name="max_produk" value="{{ old('max_produk') }}" placeholder="Contoh: 250 atau Unlimited" required
+                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        @error('max_produk') <p class="text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="slot_iklan" class="block font-semibold text-stone-700">Slot Iklan</label>
+                        <input type="text" id="slot_iklan" name="slot_iklan" value="{{ old('slot_iklan') }}" placeholder="Contoh: 5 atau Unlimited" required
+                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        @error('slot_iklan') <p class="text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="space-y-1.5 sm:col-span-2">
+                        <label for="lencana" class="block font-semibold text-stone-700">Lencana Unggulan</label>
+                        <select id="lencana" name="lencana" required
+                            class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            <option value="tidak" {{ old('lencana') === 'tidak' ? 'selected' : '' }}>Tidak</option>
+                            <option value="aktif" {{ old('lencana') === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                        </select>
+                        @error('lencana') <p class="text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="space-y-1.5 sm:col-span-2">
+                        <label for="fitur" class="block font-semibold text-stone-700">Daftar Fitur (1 fitur per baris)</label>
+                        <textarea id="fitur" name="fitur" rows="5" required placeholder="Maks. 250 Unit Alat&#10;3 Cabang Lokasi&#10;Komisi Transaksi 2,5%&#10;Prioritas Pencarian"
+                            class="w-full p-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">{{ old('fitur') }}</textarea>
+                        @error('fitur') <p class="text-rose-600">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
-                <!-- KOLOM KANAN (4 Kolom): Live Preview Kartu Paket & Tombol Simpan -->
-                <div class="lg:col-span-4 space-y-5">
-                    
-                    <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider px-1">PRATINJAU KARTU PAKET</p>
-
-                    <!-- Card Preview -->
-                    <div id="previewCard" class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-2xs relative transition-all">
-                        <div id="badgePopuler" class="hidden absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-rimba-primary text-white text-[10px] font-extrabold tracking-wider uppercase shadow-2xs">
-                            PALING POPULER
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2">
-                            <h4 id="previewNama" class="text-base font-extrabold text-slate-900">Nama Paket Baru</h4>
-                            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">0 Mitra Aktif</span>
-                        </div>
-
-                        <div class="mt-4 flex items-baseline gap-1">
-                            <span id="previewHarga" class="text-3xl font-extrabold text-slate-900 tracking-tight">Rp 0</span>
-                            <span class="text-xs font-semibold text-slate-400">/bln</span>
-                        </div>
-
-                        <ul id="previewFitur" class="mt-6 space-y-3 text-xs font-medium text-slate-600">
-                            <li class="flex items-center gap-2.5">
-                                <span class="text-emerald-600 font-bold">✓</span>
-                                <span>Fitur paket akan tampil di sini</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Tombol Simpan -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-2.5">
-                        <button type="submit" onclick="alert('Paket langganan baru berhasil ditambahkan ke katalog!')" class="w-full py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
-                            ✓ Simpan & Terbitkan Paket
-                        </button>
-                        <a href="{{ route('superadmin.paket') }}" class="block w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold text-center transition">
-                            Batal
-                        </a>
-                    </div>
-
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-100">
+                    <a href="{{ route('superAdmin.paketLangganan') }}" class="h-9 px-4 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 inline-flex items-center font-semibold text-stone-700">
+                        Batal
+                    </a>
+                    <button type="submit" class="h-9 px-5 rounded-lg bg-rimba-primary hover:bg-rimba-dark font-semibold text-white cursor-pointer">
+                        Simpan Paket
+                    </button>
                 </div>
-
             </form>
-
         </main>
     </div>
-
-    <script>
-        function updatePreview() {
-            const nama = document.getElementById('inputNama').value.trim();
-            const harga = document.getElementById('inputHarga').value;
-            const fiturText = document.getElementById('inputFitur').value.trim();
-            const isPopuler = document.getElementById('checkPopuler').checked;
-
-            document.getElementById('previewNama').textContent = nama || 'Nama Paket Baru';
-
-            if (harga) {
-                const formatted = new Intl.NumberFormat('id-ID').format(harga);
-                document.getElementById('previewHarga').textContent = 'Rp ' + formatted;
-                document.getElementById('inputHargaTahunan').value = Math.round(harga * 12 * 0.8);
-            } else {
-                document.getElementById('previewHarga').textContent = 'Rp 0';
-            }
-
-            const ul = document.getElementById('previewFitur');
-            if (fiturText) {
-                const lines = fiturText.split('\n').filter(line => line.trim() !== '');
-                ul.innerHTML = lines.map(line => `
-                    <li class="flex items-center gap-2.5">
-                        <span class="text-emerald-600 font-bold">✓</span>
-                        <span>${line}</span>
-                    </li>
-                `).join('');
-            } else {
-                ul.innerHTML = `<li class="flex items-center gap-2.5"><span class="text-emerald-600 font-bold">✓</span><span>Fitur paket akan tampil di sini</span></li>`;
-            }
-
-            const card = document.getElementById('previewCard');
-            const badge = document.getElementById('badgePopuler');
-            if (isPopuler) {
-                card.classList.add('border-2', 'border-rimba-primary');
-                badge.classList.remove('hidden');
-            } else {
-                card.classList.remove('border-2', 'border-rimba-primary');
-                badge.classList.add('hidden');
-            }
-        }
-    </script>
 
 </body>
 </html>

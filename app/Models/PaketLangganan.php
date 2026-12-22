@@ -21,12 +21,12 @@ class PaketLangganan extends Model
 
     protected $casts = [
         'harga_bulanan' => 'decimal:2',
-        'komisi'        => 'decimal:2',
-        'fitur'         => 'array',
+        'komisi' => 'decimal:2',
+        'fitur' => 'array',
     ];
 
-    public function ownerLangganan(): HasMany
+    public function ownerLangganan()
     {
-        return $this->hasMany(ownerLangganan::class, 'paket_langganan_id');
+        return $this->hasMany(OwnerLangganan::class, 'paket_langganan_id');
     }
 }
