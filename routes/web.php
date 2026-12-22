@@ -41,11 +41,6 @@ Route::post('/reset-sandi', [ForgotPasswordController::class, 'reset'])->name('p
 // Pengunjung
 Route::get('/', [customerController::class, 'index'])->name('halaman.pengunjung');
 
-// Halaman Utama Pengunjung
-Route::get('/', function () {
-    return view('pengunjung.index');
-})->name('halaman.pengunjung');
-
 
 // Halaman Keranjang Sewa
 Route::get('/keranjang', function () {
