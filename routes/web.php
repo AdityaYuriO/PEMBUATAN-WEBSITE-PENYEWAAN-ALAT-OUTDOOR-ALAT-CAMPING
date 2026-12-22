@@ -14,6 +14,8 @@ use App\Models\Payment;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\MidtransTestController;
+use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\OwnerLanggananController;
 
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
@@ -213,4 +215,16 @@ Route::prefix('wilayah')->name('wilayah.')->group(function () {
     Route::get('/regencies/{provinceId}', [WilayahController::class, 'regencies'])->name('regencies');
     Route::get('/districts/{regencyId}', [WilayahController::class, 'districts'])->name('districts');
     Route::get('/villages/{districtId}', [WilayahController::class, 'villages'])->name('villages');
+});
+
+
+// Webhook Midtrans (harus di LUAR middleware auth!)
+Route::post('/midtrans/webhook', [MidtransWebhookController::class, 'handle'])
+    ->name('midtrans.webhook');
+
+// Route Langganan Owner (masukkan ke dalam grup middleware auth / role owner kamu)
+Route::middleware(['auth'])->prefix('owner/langganan')->name('owner.langganan.')->group(function () {
+    Route::get('/', [OwnerLanggananController::class, 'index'])->name('index');
+    Route::post('/checkout/{paket}', [OwnerLanggananController::class, 'checkout'])->name('checkout');
+    Route::post('/sync/{payment}', [OwnerLanggananController::class, 'syncStatus'])->name('sync');
 });
