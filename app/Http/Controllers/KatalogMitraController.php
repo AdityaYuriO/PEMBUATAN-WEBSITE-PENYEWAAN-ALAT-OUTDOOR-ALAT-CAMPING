@@ -46,10 +46,81 @@ class KatalogMitraController extends Controller
                 'kategoris.urutan as kategori_urutan',
             ]);
 
+        // Ambil statistik rating & daftar ulasan untuk mitra ini
+        $ratingPerProduk = collect();
+        $ulasanRaw       = collect();
+
+        if (Schema::hasTable('ulasan')) {
+            $ratingPerProduk = DB::table('ulasan')
+                ->where('rental_id', $mitra->id)
+                ->selectRaw('produk_id, AVG(rating) as avg_rating, COUNT(*) as total_ulasan')
+                ->groupBy('produk_id')
+                ->get()
+                ->keyBy('produk_id');
+
+            $ulasanSelect = [
+                'ulasan.id',
+                'ulasan.produk_id',
+                'ulasan.rating',
+                'ulasan.komen',
+                'ulasan.balasan_owner',
+                'ulasan.created_at',
+                'customers.nama_lengkap',
+                'users.name as user_name',
+                'produks.nama_produk',
+                Schema::hasColumn('users', 'foto')
+                    ? 'users.foto as user_foto'
+                    : DB::raw('NULL as user_foto'),
+            ];
+
+            $ulasanRaw = DB::table('ulasan')
+                ->leftJoin('customers', 'customers.id', '=', 'ulasan.customer_id')
+                ->leftJoin('users', 'users.id', '=', 'customers.user_id')
+                ->leftJoin('produks', 'produks.id', '=', 'ulasan.produk_id')
+                ->where('ulasan.rental_id', $mitra->id)
+                ->orderByDesc('ulasan.created_at')
+                ->orderByDesc('ulasan.id')
+                ->get($ulasanSelect);
+        }
+
+        $totalUlasanToko = $ulasanRaw->count();
+        $ratingAvgToko   = $totalUlasanToko > 0
+            ? round((float) $ulasanRaw->avg('rating'), 1)
+            : 0.0;
+
+        $ulasanBreakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($ulasanRaw as $r) {
+            $bintang = max(1, min(5, (int) round((float) $r->rating)));
+            $ulasanBreakdown[$bintang]++;
+        }
+
+        $ulasanToko = $ulasanRaw->map(function ($r) {
+            $nama    = (string) ($r->nama_lengkap ?: ($r->user_name ?: 'Penyewa'));
+            $komen   = trim((string) ($r->komen ?? ''));
+            $balasan = trim((string) ($r->balasan_owner ?? ''));
+
+            return [
+                'id'            => (int) $r->id,
+                'produk_id'     => (int) $r->produk_id,
+                'nama_produk'   => $r->nama_produk ?: 'Alat Outdoor',
+                'nama_customer' => $nama,
+                'inisial'       => $this->makeInitials($nama),
+                'foto_url'      => $this->resolveAssetUrl($r->user_foto ?? null),
+                'rating'        => max(1, min(5, (int) round((float) $r->rating))),
+                'komen'         => $komen !== '' ? $komen : null,
+                'balasan_owner' => $balasan !== '' ? $balasan : null,
+                'tanggal_fmt'   => $r->created_at
+                    ? Carbon::parse($r->created_at)->locale('id')->translatedFormat('d M Y')
+                    : '-',
+            ];
+        })->values();
+
         // Ambil qty keranjang user saat ini per produk agar batas stok akurat
         $cartQtyByProduk = $this->getUserCartQtyMap();
 
-        $produkData = $produksRaw->map(function ($p) use ($mitra, $cartQtyByProduk) {
+        $produkData = $produksRaw->map(function ($p) use ($mitra, $cartQtyByProduk, $ratingPerProduk) {
+            $statRating = $ratingPerProduk->get($p->id);
+
             return [
                 'id'            => (int) $p->id,
                 'kategori_id'   => (int) $p->kategori_id,
@@ -62,6 +133,8 @@ class KatalogMitraController extends Controller
                 'is_paket'      => $p->paket === 'ya',
                 'foto_url'      => $this->resolveAssetUrl($p->foto),
                 'in_cart_qty'   => (int) ($cartQtyByProduk[$p->id] ?? 0),
+                'rating_avg'    => $statRating ? round((float) $statRating->avg_rating, 1) : 0.0,
+                'rating_count'  => $statRating ? (int) $statRating->total_ulasan : 0,
                 'created_ts'    => $p->created_at ? strtotime($p->created_at) : 0,
                 'detail_url'    => route('mitra.produk.detail', [
                     'rentalId' => $mitra->id,
@@ -86,14 +159,18 @@ class KatalogMitraController extends Controller
             ->sortBy('urutan')
             ->values();
 
-        $mitraInfo = $this->formatRentalInfo($mitra, $produkData);
-        $cartCount = array_sum($cartQtyByProduk);
+        $mitraInfo                 = $this->formatRentalInfo($mitra, $produkData);
+        $mitraInfo['rating_avg']   = $ratingAvgToko;
+        $mitraInfo['total_ulasan'] = $totalUlasanToko;
+        $cartCount                 = array_sum($cartQtyByProduk);
 
         return view('pengunjung.katalog-mitra', array_merge($site, [
-            'mitra'        => $mitraInfo,
-            'produkData'   => $produkData,
-            'kategoriToko' => $kategoriToko,
-            'cartCount'    => $cartCount,
+            'mitra'           => $mitraInfo,
+            'produkData'      => $produkData,
+            'kategoriToko'    => $kategoriToko,
+            'cartCount'       => $cartCount,
+            'ulasanToko'      => $ulasanToko,
+            'ulasanBreakdown' => $ulasanBreakdown,
         ]));
     }
 
@@ -551,6 +628,8 @@ class KatalogMitraController extends Controller
             'total_produk'            => $totalProduk,
             'total_paket'             => $totalPaket,
             'harga_mulai'             => $hargaMulai !== null ? (int) $hargaMulai : null,
+            'rating_avg'              => 0.0,
+            'total_ulasan'            => 0,
             'katalog_url'             => route('mitra.katalog', $r->id),
         ];
     }

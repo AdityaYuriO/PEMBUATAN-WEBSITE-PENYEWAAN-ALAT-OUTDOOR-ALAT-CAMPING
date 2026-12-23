@@ -18,7 +18,39 @@
         $pendingDenda     = $pendingDenda ?? 0;
         $pendingKomplain  = $pendingKomplain ?? 0;
         $totalAlat        = $totalAlat ?? 0;
-        $totalNotif       = $pendingTransaksi + $pendingDenda + $pendingKomplain;
+
+        // Hitung otomatis ulasan belum dibalas jika belum dikirim dari controller
+        if (!isset($pendingUlasan)) {
+            $pendingUlasan = 0;
+            if (
+                $ownerUser
+                && \Illuminate\Support\Facades\Schema::hasTable('owners')
+                && \Illuminate\Support\Facades\Schema::hasTable('rentals')
+                && \Illuminate\Support\Facades\Schema::hasTable('ulasan')
+            ) {
+                $sidebarOwnerId = \Illuminate\Support\Facades\DB::table('owners')
+                    ->where('user_id', $ownerUser->id)
+                    ->value('id');
+
+                if ($sidebarOwnerId) {
+                    $sidebarRentalIds = \Illuminate\Support\Facades\DB::table('rentals')
+                        ->where('owner_id', $sidebarOwnerId)
+                        ->pluck('id');
+
+                    if ($sidebarRentalIds->isNotEmpty()) {
+                        $pendingUlasan = \Illuminate\Support\Facades\DB::table('ulasan')
+                            ->whereIn('rental_id', $sidebarRentalIds)
+                            ->where(function ($q) {
+                                $q->whereNull('balasan_owner')
+                                  ->orWhereRaw("TRIM(balasan_owner) = ''");
+                            })
+                            ->count();
+                    }
+                }
+            }
+        }
+
+        $totalNotif = $pendingTransaksi + $pendingDenda + $pendingKomplain + $pendingUlasan;
 
         $activeClass   = 'bg-white/15 text-white font-semibold shadow-sm';
         $inactiveClass = 'text-emerald-100/75 hover:bg-white/10 hover:text-white';
@@ -160,7 +192,7 @@
                 </div>
             </div>
 
-            <!-- GRUP 2: OPERASIONAL RENTAL (Semua fungsi harian yang juga dijalankan Operator) -->
+            <!-- GRUP 2: OPERASIONAL RENTAL -->
             <div>
                 <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Operasional Rental</p>
                 <div class="space-y-1">
@@ -224,6 +256,22 @@
                         @endif
                     </a>
 
+                    <!-- Ulasan & Rating (BARU) -->
+                    @php $isUlasan = request()->routeIs('owner.ulasan*'); @endphp
+                    <a href="{{ Route::has('owner.ulasan') ? route('owner.ulasan') : '#' }}"
+                       class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition {{ $isUlasan ? $activeClass : $inactiveClass }}">
+                        @if($isUlasan) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $isUlasan ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                            </svg>
+                            <span class="truncate">Ulasan & Rating</span>
+                        </span>
+                        @if ($pendingUlasan > 0)
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rimba-coral text-white shrink-0">{{ $pendingUlasan > 99 ? '99+' : $pendingUlasan }}</span>
+                        @endif
+                    </a>
+
                     <!-- Komplain & Diskusi -->
                     @php $isKomplain = request()->routeIs('owner.komplain*', 'owner.diskusi*'); @endphp
                     <a href="{{ Route::has('owner.komplain') ? route('owner.komplain') : '#' }}"
@@ -247,7 +295,7 @@
                 <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Keuangan & Langganan</p>
                 <div class="space-y-1">
                     <!-- Laporan Keuangan -->
-                    @php $isLaporan = request()->routeIs('owner.laporan'); @endphp
+                    @php $isLaporan = request()->routeIs('owner.laporan*'); @endphp
                     <a href="{{ Route::has('owner.laporan') ? route('owner.laporan') : '#' }}"
                        class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isLaporan ? $activeClass : $inactiveClass }}">
                         @if($isLaporan) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
@@ -285,9 +333,9 @@
             <div>
                 <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Manajemen Toko</p>
                 <div class="space-y-1">
-                    <!-- Kelola Operator -->
-                    @php $isOperator = request()->routeIs('owner.alat'); @endphp
-                    <a href="{{ Route::has('owner.alat') ? route('owner.alat') : '#' }}"
+                    <!-- Kelola Operator (diperbaiki dari owner.alat ke owner.operator) -->
+                    @php $isOperator = request()->routeIs('owner.operator*'); @endphp
+                    <a href="{{ Route::has('owner.operator') ? route('owner.operator') : '#' }}"
                        class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isOperator ? $activeClass : $inactiveClass }}">
                         @if($isOperator) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                         <svg class="w-[18px] h-[18px] shrink-0 {{ $isOperator ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -297,7 +345,7 @@
                     </a>
 
                     <!-- Pengaturan Toko -->
-                    @php $isPengaturan = request()->routeIs('owner.pengaturan'); @endphp
+                    @php $isPengaturan = request()->routeIs('owner.pengaturan*'); @endphp
                     <a href="{{ Route::has('owner.pengaturan') ? route('owner.pengaturan') : '#' }}"
                        class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPengaturan ? $activeClass : $inactiveClass }}">
                         @if($isPengaturan) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
@@ -346,7 +394,6 @@
             </div>
 
             <div class="flex items-center gap-3.5 shrink-0">
-                <!-- Tombol Shortcut Langganan -->
                 @if (Route::has('owner.langganan.index'))
                     <a href="{{ route('owner.langganan.index') }}"
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-bold transition">
@@ -355,7 +402,6 @@
                     </a>
                 @endif
 
-                <!-- Notifikasi -->
                 <button type="button" title="Notifikasi"
                         class="relative w-9 h-9 rounded-full bg-amber-50 border border-amber-100 hover:bg-amber-100/70 flex items-center justify-center text-amber-500 transition cursor-pointer">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
@@ -366,7 +412,6 @@
                     @endif
                 </button>
 
-                <!-- Profil Owner -->
                 <a href="{{ Route::has('owner.profil') ? route('owner.profil') : '#' }}"
                    class="flex items-center gap-3 px-2.5 py-1.5 rounded-2xl hover:bg-slate-50 transition group">
                     <div class="text-right leading-tight">
