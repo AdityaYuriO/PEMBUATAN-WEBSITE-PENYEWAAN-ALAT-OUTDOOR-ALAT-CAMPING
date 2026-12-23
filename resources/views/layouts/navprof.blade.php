@@ -42,6 +42,39 @@
 
     <aside id="sidebar" class="w-[320px] bg-white border-r border-slate-200 flex flex-col h-full shrink-0 shadow-sm z-50 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out">
 
+        @php
+            $sidebarUser     = Auth::user();
+            $sidebarCustomer = $sidebarUser
+                ? \Illuminate\Support\Facades\DB::table('customers')->where('user_id', $sidebarUser->id)->first()
+                : null;
+            $sidebarNama       = $sidebarCustomer->nama_lengkap ?? $sidebarUser->name ?? 'Nama Pengguna';
+            $sidebarTel        = $sidebarCustomer->no_tel ?? $sidebarUser->no_tel ?? '-';
+            $sidebarTotalSewa  = $sidebarCustomer
+                ? \Illuminate\Support\Facades\DB::table('transaksis')->where('customer_id', $sidebarCustomer->id)->count()
+                : 0;
+            $sidebarTotalDenda = $sidebarCustomer
+                ? \Illuminate\Support\Facades\DB::table('denda')
+                    ->join('transaksis', 'transaksis.id', '=', 'denda.transaksi_id')
+                    ->where('transaksis.customer_id', $sidebarCustomer->id)
+                    ->whereIn('denda.status', ['menunggu_pembayaran', 'sengketa'])
+                    ->count()
+                : 0;
+            $sidebarBelumUlas = $sidebarCustomer
+                ? (int) \Illuminate\Support\Facades\DB::table('detail_item')
+                    ->join('transaksis', 'transaksis.id', '=', 'detail_item.transaksi_id')
+                    ->leftJoin('ulasan', function ($join) use ($sidebarCustomer) {
+                        $join->on('ulasan.transaksi_id', '=', 'detail_item.transaksi_id')
+                            ->on('ulasan.produk_id', '=', 'detail_item.produk_id')
+                            ->where('ulasan.customer_id', '=', $sidebarCustomer->id);
+                    })
+                    ->where('transaksis.customer_id', $sidebarCustomer->id)
+                    ->where('transaksis.status', 'selesai')
+                    ->whereNull('ulasan.id')
+                    ->selectRaw("COUNT(DISTINCT CONCAT(detail_item.transaksi_id, '-', detail_item.produk_id)) as total")
+                    ->value('total')
+                : 0;
+        @endphp
+
         <!-- Header Profil & Tombol Kembali Versi Desktop/Sidebar -->
         <div class="bg-rimba-light pt-6 pb-6 px-6 text-center rounded-b-3xl shadow-sm relative shrink-0">
 
@@ -59,13 +92,13 @@
                 @if(!empty(Auth::user()->foto))
                     <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto Profil" class="w-full h-full object-cover">
                 @else
-                    <span>{{ strtoupper(substr(Auth::user()->nama_lengkap ?? 'User', 0, 2)) }}</span>
+                    <span>{{ strtoupper(substr($sidebarNama, 0, 2)) }}</span>
                 @endif
             </div>
 
             <!-- Nama & No HP Dinamis -->
-            <h2 class="text-lg font-extrabold text-white">{{ Auth::user()->nama_lengkap ?? 'Nama Pengguna' }}</h2>
-            <p class="text-xs text-rimba-soft mt-1">{{ Auth::user()->no_tel ?? '-' }}</p>
+            <h2 class="text-lg font-extrabold text-white">{{ $sidebarNama }}</h2>
+            <p class="text-xs text-rimba-soft mt-1">{{ $sidebarTel }}</p>
 
             <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600/50 border border-emerald-400/30 text-[10px] font-bold text-white">
                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
@@ -76,11 +109,11 @@
         <!-- Statistik Singkat -->
         <div class="grid grid-cols-2 gap-3 px-5 mt-6 shrink-0">
             <div class="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm">
-                <span class="block text-xl font-extrabold text-slate-800">6</span>
+                <span class="block text-xl font-extrabold text-slate-800">{{ $sidebarTotalSewa }}</span>
                 <span class="block text-[10px] text-slate-500 font-semibold mt-0.5">Total Penyewaan</span>
             </div>
             <div class="bg-[#FFF8F6] border border-rimba-coral/30 rounded-xl p-3 text-center shadow-sm">
-                <span class="block text-xl font-extrabold text-rimba-coral">1</span>
+                <span class="block text-xl font-extrabold text-rimba-coral">{{ $sidebarTotalDenda }}</span>
                 <span class="block text-[10px] text-rimba-coral font-semibold mt-0.5">Tagihan Denda</span>
             </div>
         </div>
@@ -90,25 +123,32 @@
             <div>
                 <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Aktivitas Sewa</p>
                 <div class="space-y-1">
-                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition text-sm {{ request()->routeIs('riwayat*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('halaman.pesanan') ? route('halaman.pesanan') : '#' }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition text-sm {{ request()->routeIs('riwayat*', 'halaman.pesanan', 'pesanan.*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
                         <span>Riwayat Pesanan</span>
-                        <span class="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-md">6</span>
+                        <span class="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-md">{{ $sidebarTotalSewa }}</span>
                     </a>
 
-                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition text-sm {{ request()->routeIs('tagihan*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
-                        <span>Tagihan & Bayar Denda</span>
-                        <span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">1</span>
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('tagihan.denda') ? route('tagihan.denda') : '#' }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition text-sm {{ request()->routeIs('tagihan*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
+                        <span>Tagihan &amp; Bayar Denda</span>
+                        @if ($sidebarTotalDenda > 0)
+                            <span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $sidebarTotalDenda }}</span>
+                        @endif
                     </a>
 
-                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition text-sm relative overflow-hidden {{ request()->routeIs('ulasan*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('ulasan.index') ? route('ulasan.index') : '#' }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl transition text-sm relative overflow-hidden {{ request()->routeIs('ulasan*') ? 'bg-rimba-soft text-rimba-dark font-bold border border-rimba-primary/20 shadow-sm' : 'hover:bg-slate-50 text-slate-600 font-semibold' }}">
                         @if(request()->routeIs('ulasan*'))
                             <div class="absolute left-0 top-0 bottom-0 w-1 bg-rimba-primary"></div>
                         @endif
                         <span class="flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('ulasan*') ? 'bg-rimba-dark' : 'bg-slate-400' }}"></span>
-                            Beri Ulasan Alat & Toko
+                            Beri Ulasan Alat &amp; Toko
                         </span>
-                        <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">2</span>
+                        @if ($sidebarBelumUlas > 0)
+                            <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $sidebarBelumUlas }}</span>
+                        @endif
                     </a>
                 </div>
             </div>

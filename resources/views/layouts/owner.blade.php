@@ -247,8 +247,8 @@
                 <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Keuangan & Langganan</p>
                 <div class="space-y-1">
                     <!-- Laporan Keuangan -->
-                    @php $isLaporan = request()->routeIs('langganan.owner'); @endphp
-                    <a href="{{ Route::has('langganan.owner') ? route('langganan.owner') : '#' }}"
+                    @php $isLaporan = request()->routeIs('owner.laporan'); @endphp
+                    <a href="{{ Route::has('owner.laporan') ? route('owner.laporan') : '#' }}"
                        class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isLaporan ? $activeClass : $inactiveClass }}">
                         @if($isLaporan) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                         <svg class="w-[18px] h-[18px] shrink-0 {{ $isLaporan ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -297,7 +297,7 @@
                     </a>
 
                     <!-- Pengaturan Toko -->
-                    @php $isPengaturan = request()->routeIs('owner.pengaturan*'); @endphp
+                    @php $isPengaturan = request()->routeIs('owner.pengaturan'); @endphp
                     <a href="{{ Route::has('owner.pengaturan') ? route('owner.pengaturan') : '#' }}"
                        class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPengaturan ? $activeClass : $inactiveClass }}">
                         @if($isPengaturan) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif

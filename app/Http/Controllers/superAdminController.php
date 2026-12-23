@@ -1303,4 +1303,230 @@ class superAdminController extends Controller
             . substr($value, -4);
     }
 
+
+// 1. Tandai penarikan sedang diproses (diajukan -> diproses)
+    public function prosesPenarikan($id)
+    {
+        $updated = DB::table('penarikan')
+            ->where('id', $id)
+            ->where('status', 'diajukan')
+            ->update([
+                'status'        => 'diproses',
+                'diproses_pada' => now(),
+                'updated_at'    => now(),
+            ]);
+
+        return back()->with(
+            $updated ? 'sukses' : 'error',
+            $updated
+                ? 'Pengajuan ditandai sedang diproses.'
+                : 'Pengajuan tidak ditemukan atau sudah diproses sebelumnya.'
+        );
+    }
+
+    // 2. Selesaikan transfer & upload bukti_transfer
+    public function selesaiPenarikan(Request $request, $id)
+    {
+        $request->validate([
+            'bukti_transfer' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'catatan_admin'  => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $row = DB::table('penarikan')->where('id', $id)->first();
+        if (!$row || !in_array($row->status, ['diajukan', 'diproses'], true)) {
+            return back()->with('error', 'Pengajuan sudah selesai atau dibatalkan sebelumnya.');
+        }
+
+        $path = $request->file('bukti_transfer')->store('penarikan/bukti', 'public');
+
+        $updated = DB::table('penarikan')
+            ->where('id', $id)
+            ->whereIn('status', ['diajukan', 'diproses'])
+            ->update([
+                'status'         => 'selesai',
+                'bukti_transfer' => $path,
+                'catatan_admin'  => $request->input('catatan_admin'),
+                'diproses_pada'  => now(),
+                'updated_at'     => now(),
+            ]);
+
+        return back()->with(
+            $updated ? 'sukses' : 'error',
+            $updated
+                ? 'Transfer selesai & bukti transfer sudah terunggah.'
+                : 'Pengajuan sudah selesai atau dibatalkan sebelumnya.'
+        );
+    }
+
+    // 3. Tolak pengajuan & otomatis kembalikan saldo ke rental
+    public function tolakPenarikan(Request $request, $id)
+    {
+        $request->validate([
+            'catatan_admin' => ['required', 'string', 'min:5', 'max:300'],
+        ]);
+
+        $berhasil = false;
+
+        DB::transaction(function () use ($request, $id, &$berhasil) {
+            $row = DB::table('penarikan')->where('id', $id)->lockForUpdate()->first();
+            if (!$row || !in_array($row->status, ['diajukan', 'diproses'], true)) {
+                return;
+            }
+
+            $rental  = DB::table('rentals')->where('id', $row->rental_id)->lockForUpdate()->first();
+            $nominal = (int) round((float) $row->jumlah);
+
+            DB::table('penarikan')->where('id', $row->id)->update([
+                'status'        => 'ditolak',
+                'catatan_admin' => trim($request->input('catatan_admin')),
+                'diproses_pada' => now(),
+                'updated_at'    => now(),
+            ]);
+
+            if ($rental) {
+                DB::table('rentals')->where('id', $rental->id)->update([
+                    'saldo'      => (int) round((float) $rental->saldo) + $nominal,
+                    'updated_at' => now(),
+                ]);
+            }
+
+            $berhasil = true;
+        });
+
+        return back()->with(
+            $berhasil ? 'sukses' : 'error',
+            $berhasil
+                ? 'Pengajuan ditolak dan saldo telah dikembalikan ke toko.'
+                : 'Pengajuan tidak dapat ditolak pada status saat ini.'
+        );
+    }
+
+    /**
+     * Halaman Daftar & Kelola Penarikan Dana Mitra
+     */
+    public function penarikan(Request $request)
+    {
+        $status = (string)$request->query('status', 'semua');
+        $q      = trim((string)$request->query('q', ''));
+
+        $allRows = DB::table('penarikan')
+            ->join('rentals', 'rentals.id', '=', 'penarikan.rental_id')
+            ->leftJoin('owners', 'owners.id', '=', 'rentals.owner_id')
+            ->orderByRaw("CASE
+                WHEN penarikan.status = 'diajukan' THEN 0
+                WHEN penarikan.status = 'diproses' THEN 1
+                WHEN penarikan.status = 'selesai' THEN 2
+                WHEN penarikan.status = 'ditolak' THEN 3
+                ELSE 4
+            END")
+            ->orderByDesc('penarikan.created_at')
+            ->orderByDesc('penarikan.id')
+            ->get([
+                'penarikan.*',
+                'rentals.nama_usaha',
+                'rentals.saldo as rental_saldo',
+                'rentals.no_whatsapp',
+                'owners.no_tel as owner_no_tel',
+            ]);
+
+        $counts = [
+            'semua'      => $allRows->count(),
+            'diajukan'   => $allRows->where('status', 'diajukan')->count(),
+            'diproses'   => $allRows->where('status', 'diproses')->count(),
+            'selesai'    => $allRows->where('status', 'selesai')->count(),
+            'ditolak'    => $allRows->where('status', 'ditolak')->count(),
+            'dibatalkan' => $allRows->where('status', 'dibatalkan')->count(),
+        ];
+
+        $totalDiajukan  = (float)$allRows->where('status', 'diajukan')->sum('jumlah');
+        $totalDiproses  = (float)$allRows->where('status', 'diproses')->sum('jumlah');
+        $totalDicairkan = (float)$allRows->where('status', 'selesai')->sum('jumlah');
+
+        $filtered = $allRows->filter(function ($row) use ($status,$q) {
+            if ($status !== 'semua' && $row->status !==$status) {
+                return false;
+            }
+
+            if ($q !== '') {
+                $needle = mb_strtolower($q);
+                $kode   = 'wd-' . str_pad((string) $row->id, 5, '0', STR_PAD_LEFT);
+
+                return str_contains($kode,$needle)
+                    || str_contains('wd-' . $row->id,$needle)
+                    || str_contains(mb_strtolower((string) $row->nama_usaha),$needle)
+                    || str_contains(mb_strtolower((string) $row->nama_bank),$needle)
+                    || str_contains(mb_strtolower((string) $row->nomor_rekening),$needle)
+                    || str_contains(mb_strtolower((string) $row->pemilik_akun_bank),$needle);
+            }
+
+            return true;
+        })->values();
+
+        $penarikans = $filtered->map(function ($row) {
+            $kode = 'WD-' . str_pad((string) $row->id, 5, '0', STR_PAD_LEFT);
+
+            $statusMeta = match ($row->status) {
+                'diajukan'   => ['label' => 'Perlu Diproses', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                'diproses'   => ['label' => 'Sedang Diproses', 'badge' => 'bg-blue-50 text-blue-700 border-blue-200'],
+                'selesai'    => ['label' => 'Selesai Ditransfer', 'badge' => 'bg-rimba-soft text-rimba-primary border-emerald-200'],
+                'ditolak'    => ['label' => 'Ditolak (Refund)', 'badge' => 'bg-red-50 text-red-700 border-red-200'],
+                'dibatalkan' => ['label' => 'Dibatalkan Owner', 'badge' => 'bg-slate-100 text-slate-500 border-slate-200'],
+                default      => ['label' => ucfirst((string) $row->status), 'badge' => 'bg-slate-100 text-slate-600 border-slate-200'],
+            };
+
+            $rawPhone = $row->no_whatsapp ?: $row->owner_no_tel;
+            $digits   = $rawPhone ? preg_replace('/\D+/', '', $rawPhone) : '';
+            if ($digits !== '') {
+                if (str_starts_with($digits, '0')) {$digits = '62' . substr($digits, 1); } elseif (!str_starts_with($digits, '62')) {
+                    $digits = '62' .$digits;
+                }
+            }
+            $waText = "Halo {$row->nama_usaha}, kami dari Admin RimbaRent mengonfirmasi pengajuan penarikan {$kode} sebesar Rp "
+                . number_format((float) $row->jumlah, 0, ',', '.') . '.';
+
+            $buktiPath =$row->bukti_transfer ?? null;
+            $buktiUrl  = !empty($buktiPath)
+                ? (Str::startsWith($buktiPath, ['http://', 'https://']) ? $buktiPath : asset('storage/' . ltrim($buktiPath, '/')))
+                : null;
+
+            return (object) [
+                'id'                => (int) $row->id,
+                'kode'              => $kode,
+                'nama_usaha'        => $row->nama_usaha,
+                'rental_saldo'      => (float) $row->rental_saldo,
+                'jumlah'            => (float) $row->jumlah,
+                'nama_bank'         => $row->nama_bank,
+                'pemilik_akun_bank' => $row->pemilik_akun_bank,
+                'nomor_rekening'    => $row->nomor_rekening,
+                'status'            => $row->status,
+                'status_meta'       => $statusMeta,
+                'catatan'           => $row->catatan ?? null,
+                'catatan_admin'     => $row->catatan_admin ?? null,
+                'bukti_url'         => $buktiUrl,
+                'wa_url'            => strlen($digits) >= 10 ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($waText) : null,
+                'created_fmt'       => Carbon::parse($row->created_at)->locale('id')->translatedFormat('d M Y, H:i'),
+                'diproses_fmt'      => !empty($row->diproses_pada)
+                    ? Carbon::parse($row->diproses_pada)->locale('id')->translatedFormat('d M Y, H:i')
+                    : null,
+            ];
+        });
+
+        // Badge untuk sidebar Super Admin
+        // (Jika di SuperAdminController sudah ada helper counter verifikasi & komplain, tinggal panggil di sini)
+        $pendingPenarikan  = $counts['diajukan'];$pendingVerifikasi = 0;
+        $pendingKomplain   = 0;
+
+        return view('superadmin.penarikan-index', [
+            'penarikans'        => $penarikans,
+            'counts'            => $counts,
+            'totalDiajukan'     => $totalDiajukan,
+            'totalDiproses'     => $totalDiproses,
+            'totalDicairkan'    => $totalDicairkan,
+            'status'            => $status,
+            'q'                 => $q,
+            'pendingPenarikan'  => $pendingPenarikan,
+            'pendingVerifikasi' => $pendingVerifikasi,
+            'pendingKomplain'   => $pendingKomplain,
+        ]);
+    }
 }

@@ -14,7 +14,7 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sansa: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
                             dark: '#143122',
@@ -22,12 +22,16 @@
                             light: '#2A6041',
                             soft: '#EAF2EE',
                             cream: '#F5F3E7',
+                            line: '#E6E2D5',
+                            lineSoft: '#EFECE2',
+                            muted: '#F3F0E6',
                             coral: '#DC765B',
+                            coralHover: '#C86449',
                         }
                     },
                     boxShadow: {
-                        card: '0 1px 2px rgba(20, 49, 34, 0.04), 0 4px 16px rgba(20, 49, 34, 0.04)',
-                        hero: '0 2px 6px rgba(20, 49, 34, 0.05), 0 12px 30px rgba(20, 49, 34, 0.06)',
+                        soft: '0 1px 2px rgba(20, 49, 34, 0.04), 0 8px 24px rgba(20, 49, 34, 0.04)',
+                        hero: '0 4px 12px rgba(20, 49, 34, 0.08), 0 16px 36px rgba(20, 49, 34, 0.08)',
                     }
                 }
             }
@@ -37,7 +41,7 @@
         .tabular { font-variant-numeric: tabular-nums; }
         @keyframes modalPop {
             from { opacity: 0; transform: translateY(8px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         .modal-pop { animation: modalPop 0.18s ease-out; }
     </style>
@@ -45,34 +49,46 @@
 <body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden selection:bg-rimba-coral selection:text-white">
 
     @php
+        $resolveAsset = function (?string $path): ?string {
+            if (empty($path)) return null;
+            return \Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])
+                ? $path
+                : asset('storage/' . ltrim($path, '/'));
+        };
+
+        $isMenunggu = in_array($rental->status, ['non-aktif', 'pending'], true);
+        $statusKey  = $isMenunggu ? 'menunggu' : ($rental->status === 'aktif' ? 'aktif' : 'banned');
+
         $statusMap = [
-            'non-aktif' => [
-                'label' => 'Menunggu Verifikasi',
-                'short' => 'Menunggu',
-                'class' => 'bg-amber-50 text-amber-800 border-amber-200/90',
-                'dot'   => 'bg-amber-500',
+            'menunggu' => [
+                'label'      => 'Menunggu Verifikasi',
+                'heroBadge'  => 'bg-amber-400/20 text-amber-100 border-amber-300/35',
+                'dot'        => 'bg-amber-400',
+                'pulse'      => true,
             ],
             'aktif' => [
-                'label' => 'Aktif',
-                'short' => 'Aktif',
-                'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200/90',
-                'dot'   => 'bg-emerald-500',
+                'label'      => 'Mitra Aktif',
+                'heroBadge'  => 'bg-emerald-400/20 text-emerald-100 border-emerald-300/35',
+                'dot'        => 'bg-emerald-400',
+                'pulse'      => false,
             ],
             'banned' => [
-                'label' => 'Diblokir',
-                'short' => 'Diblokir',
-                'class' => 'bg-rose-50 text-rose-800 border-rose-200/90',
-                'dot'   => 'bg-rose-500',
+                'label'      => 'Diblokir',
+                'heroBadge'  => 'bg-rose-500/25 text-rose-100 border-rose-300/35',
+                'dot'        => 'bg-rose-400',
+                'pulse'      => false,
             ],
         ];
-        $statusInfo = $statusMap[$rental->status] ?? $statusMap['banned'];
+        $statusInfo = $statusMap[$statusKey];
 
-        $tanggalDaftar = $rental->tanggal_bergabung
-            ? \Carbon\Carbon::parse($rental->tanggal_bergabung)->translatedFormat('d M Y')
-            : ($rental->created_at ? $rental->created_at->translatedFormat('d M Y') : '-');
+        $carbonDaftar = $rental->tanggal_bergabung
+            ? \Carbon\Carbon::parse($rental->tanggal_bergabung)
+            : ($rental->created_at ? \Carbon\Carbon::parse($rental->created_at) : null);
+        $tanggalDaftar = $carbonDaftar ? $carbonDaftar->copy()->locale('id')->translatedFormat('d M Y') : '-';
+        $daftarRelatif = $carbonDaftar ? $carbonDaftar->copy()->locale('id')->diffForHumans() : null;
 
         $tglLahir = $rental->owner?->tanggal_lahir
-            ? \Carbon\Carbon::parse($rental->owner->tanggal_lahir)->translatedFormat('d M Y')
+            ? \Carbon\Carbon::parse($rental->owner->tanggal_lahir)->locale('id')->translatedFormat('d M Y')
             : null;
         $ttl = collect([$rental->owner?->tempat_lahir, $tglLahir])->filter()->implode(', ') ?: '-';
 
@@ -80,7 +96,7 @@
         $jenisKelamin = match ($jkRaw) {
             'L', 'LAKI-LAKI' => 'Laki-laki',
             'P', 'PEREMPUAN' => 'Perempuan',
-            default => $rental->owner?->jenis_kelamin ?: '-',
+            default          => $rental->owner?->jenis_kelamin ?: '-',
         };
 
         $wilayah = collect([
@@ -95,66 +111,116 @@
             && abs((float) $rental->lintang) <= 90
             && abs((float) $rental->bujur) <= 180;
 
+        $logoUrl       = $resolveAsset($rental->logo);
+        $fotoProfilUrl = $resolveAsset($rental->owner?->foto_profil);
+        $fotoIdUrl     = $resolveAsset($rental->owner?->foto_identitas);
+
         $dokumenList = [
             [
+                'key'   => 'logo',
                 'label' => 'Logo Usaha',
-                'path'  => $rental->logo,
+                'sub'   => 'Identitas visual toko',
+                'url'   => $logoUrl,
                 'alt'   => 'Logo ' . ($rental->nama_usaha ?? 'Usaha'),
             ],
             [
-                'label' => 'Foto Diri',
-                'path'  => $rental->owner?->foto_profil,
+                'key'   => 'profil',
+                'label' => 'Foto Diri Pemilik',
+                'sub'   => $rental->owner?->nama_lengkap ?? 'Pemilik usaha',
+                'url'   => $fotoProfilUrl,
                 'alt'   => 'Foto diri ' . ($rental->owner?->nama_lengkap ?? 'Owner'),
             ],
             [
+                'key'   => 'identitas',
                 'label' => 'Identitas (' . strtoupper($rental->owner?->jenis_identitas ?? 'KTP') . ')',
-                'path'  => $rental->owner?->foto_identitas,
+                'sub'   => 'Verifikasi jati diri',
+                'url'   => $fotoIdUrl,
                 'alt'   => 'Foto identitas ' . ($rental->owner?->nama_lengkap ?? 'Owner'),
             ],
         ];
 
+        $galleryItems = collect($dokumenList)
+            ->filter(fn ($d) => !empty($d['url']))
+            ->map(fn ($d) => [
+                'key'   => $d['key'],
+                'src'   => $d['url'],
+                'title' => $d['label'] . ' — ' . ($rental->nama_usaha ?? 'Mitra'),
+            ])
+            ->values();
+
         $totalDokumen  = count($dokumenList);
-        $jumlahDokumen = collect($dokumenList)->filter(fn ($d) => !empty($d['path']))->count();
+        $jumlahDokumen = $galleryItems->count();
         $persenDokumen = $totalDokumen > 0 ? (int) round(($jumlahDokumen / $totalDokumen) * 100) : 0;
 
-        $hasIdentitas  = !empty($rental->owner?->foto_identitas);
+        $hasIdentitas  = !empty($fotoIdUrl);
         $hasRekening   = !empty($rental->nama_bank) && !empty($rental->nomor_rekening) && !empty($rental->pemilik_akun_bank);
+        $hasAlamat     = !empty($rental->alamat) && !empty($rental->regency);
+
+        $checklistItems = [
+            ['label' => 'Dokumen identitas (' . strtoupper($rental->owner?->jenis_identitas ?? 'KTP') . ')', 'ok' => $hasIdentitas, 'okText' => 'Terlampir', 'noText' => 'Kosong'],
+            ['label' => 'Alamat & wilayah basecamp', 'ok' => $hasAlamat, 'okText' => 'Lengkap', 'noText' => 'Belum lengkap'],
+            ['label' => 'Koordinat lokasi GPS', 'ok' => $isValidCoords, 'okText' => 'Valid', 'noText' => 'Belum valid'],
+            ['label' => 'Data rekening pencairan', 'ok' => $hasRekening, 'okText' => 'Lengkap', 'noText' => 'Belum lengkap'],
+        ];
+        $skorSiap   = collect($checklistItems)->where('ok', true)->count();
+        $totalSiap  = count($checklistItems);
+        $persenSiap = (int) round(($skorSiap / $totalSiap) * 100);
+
+        // Format nomor WA dari no_tel pemilik / no_whatsapp toko
+        $rawPhone = $rental->owner?->no_tel ?: ($rental->no_whatsapp ?? null);
+        $waLink   = null;
+        if ($rawPhone) {
+            $digits = preg_replace('/\D+/', '', $rawPhone);
+            if ($digits) {
+                if (str_starts_with($digits, '0')) {
+                    $digits = '62' . substr($digits, 1);
+                }
+                $waLink = 'https://wa.me/' . $digits;
+            }
+        }
+
+        $jamBuka  = !empty($rental->jam_buka) ? substr((string) $rental->jam_buka, 0, 5) : null;
+        $jamTutup = !empty($rental->jam_tutup) ? substr((string) $rental->jam_tutup, 0, 5) : null;
     @endphp
 
-    <!-- SIDEBAR -->
+    <!-- ================= SIDEBAR ================= -->
     @include('layouts.superadmin-sidebar')
 
-    <!-- KONTEN UTAMA -->
+    <!-- ================= KONTEN UTAMA ================= -->
     <div class="flex-1 flex flex-col min-w-0">
 
         <!-- Top Bar -->
-        <header class="bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-5 lg:px-8 h-16 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header class="bg-white/90 backdrop-blur-md border-b border-rimba-line/90 px-5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sticky top-0 z-30">
             <div class="flex items-center gap-3 min-w-0">
                 <a href="{{ route('superAdmin.verifikasiMitra') }}"
-                   class="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:border-rimba-primary hover:text-rimba-primary hover:bg-rimba-soft/60 shadow-sm transition whitespace-nowrap">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                   class="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-rimba-line bg-white text-xs font-bold text-stone-700 hover:border-rimba-primary hover:text-rimba-primary hover:bg-rimba-soft/50 transition whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
                     <span>Kembali</span>
                 </a>
 
-                <span class="h-4 w-px bg-stone-200 hidden sm:block"></span>
+                <span class="h-4 w-px bg-rimba-line hidden sm:block"></span>
 
                 <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-2 text-xs min-w-0">
-                    <a href="{{ route('superAdmin.verifikasiMitra') }}" class="text-stone-500 hover:text-rimba-primary font-medium transition whitespace-nowrap">
+                    <span class="text-stone-400 font-medium whitespace-nowrap">Super Admin</span>
+                    <svg class="w-3.5 h-3.5 text-stone-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                    <a href="{{ route('superAdmin.verifikasiMitra') }}" class="text-stone-400 hover:text-rimba-primary font-medium transition whitespace-nowrap">
                         Verifikasi Mitra
                     </a>
                     <svg class="w-3.5 h-3.5 text-stone-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
-                    <span class="text-stone-900 font-semibold truncate tabular">
+                    <span class="text-rimba-dark font-bold truncate tabular">
                         {{ $rental->kode_rental ?? 'Detail #' . $rental->id }}
                     </span>
                 </nav>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0 pl-3 border-l border-stone-200/70">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rimba-primary to-rimba-dark text-white font-bold text-[11px] flex items-center justify-center ring-2 ring-rimba-soft">
+            <div class="flex items-center gap-2.5 shrink-0 pl-3 border-l border-rimba-line">
+                <div class="w-8 h-8 rounded-full bg-rimba-primary text-white font-bold text-[11px] flex items-center justify-center shadow-xs">
                     {{ strtoupper(substr(Auth::user()->name ?? 'SA', 0, 2)) }}
                 </div>
                 <div class="hidden sm:block text-left leading-tight">
@@ -169,161 +235,208 @@
 
             <!-- Alert Flash -->
             @if (session('success'))
-                <div class="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-emerald-50 border border-emerald-200/90 text-emerald-900 text-xs font-medium shadow-sm">
-                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                <div class="js-alert flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#EDF6F0] border border-[#C9E2D2] text-[#1C422E] text-xs font-semibold shadow-2xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-rimba-light text-white flex items-center justify-center shrink-0">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                    <button type="button" class="js-close-alert text-[#1C422E]/60 hover:text-[#1C422E] p-1 rounded-lg transition cursor-pointer" aria-label="Tutup">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
-                    </span>
-                    <span>{{ session('success') }}</span>
+                    </button>
                 </div>
             @endif
 
             @if (session('error'))
-                <div class="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-rose-50 border border-rose-200/90 text-rose-900 text-xs font-medium shadow-sm">
-                    <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <div class="js-alert flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold shadow-2xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </span>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                    <button type="button" class="js-close-alert text-rose-500 hover:text-rose-800 p-1 rounded-lg transition cursor-pointer" aria-label="Tutup">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
-                    </span>
-                    <span>{{ session('error') }}</span>
+                    </button>
                 </div>
             @endif
 
-            <!-- HERO HEADER CARD -->
-            <section class="bg-white rounded-2xl border border-stone-200/90 shadow-hero overflow-hidden">
-                <!-- Aksen Garis Atas Rimba -->
-                <div class="h-1.5 w-full bg-gradient-to-r from-rimba-dark via-rimba-primary to-rimba-light"></div>
+            <!-- ================= HERO HEADER MITRA ================= -->
+            <section class="rounded-3xl bg-white border border-rimba-line shadow-hero overflow-hidden">
+                <!-- Banner Hijau Rimba -->
+                <div class="relative overflow-hidden bg-rimba-primary text-white p-6 sm:p-7">
+                    <div class="pointer-events-none absolute -right-14 -top-14 w-56 h-56 rounded-full bg-white/[0.06]"></div>
+                    <div class="pointer-events-none absolute right-28 -bottom-20 w-44 h-44 rounded-full bg-rimba-coral/15"></div>
 
-                <div class="p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-                    <div class="flex items-center gap-4 min-w-0">
-                        @if ($rental->logo)
-                            <button type="button"
-                                class="js-lightbox shrink-0 w-16 h-16 rounded-2xl bg-white border border-stone-200 p-1.5 overflow-hidden shadow-sm ring-4 ring-stone-50 hover:border-rimba-primary/40 transition cursor-pointer"
-                                data-src="{{ asset('storage/' . $rental->logo) }}"
-                                data-title="Logo Usaha — {{ $rental->nama_usaha }}">
-                                <img src="{{ asset('storage/' . $rental->logo) }}" alt="Logo {{ $rental->nama_usaha }}" class="w-full h-full object-contain rounded-xl">
-                            </button>
-                        @else
-                            <div class="shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-br from-rimba-soft to-emerald-100/70 text-rimba-primary border border-emerald-200/80 ring-4 ring-stone-50 font-extrabold text-xl flex items-center justify-center">
-                                {{ strtoupper(substr($rental->nama_usaha ?? 'MR', 0, 2)) }}
-                            </div>
-                        @endif
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div class="flex items-start sm:items-center gap-4 min-w-0">
+                            @if ($logoUrl)
+                                <button type="button"
+                                        class="js-open-gallery shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-white p-1.5 overflow-hidden shadow-md ring-4 ring-white/15 hover:scale-[1.03] transition cursor-pointer"
+                                        data-gallery-key="logo"
+                                        title="Perbesar logo usaha">
+                                    <img src="{{ $logoUrl }}" alt="Logo {{ $rental->nama_usaha }}" class="w-full h-full object-cover rounded-xl">
+                                </button>
+                            @else
+                                <div class="shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-white/15 border border-white/20 ring-4 ring-white/10 text-white font-extrabold text-xl flex items-center justify-center">
+                                    {{ strtoupper(substr($rental->nama_usaha ?? 'MR', 0, 2)) }}
+                                </div>
+                            @endif
 
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2.5">
-                                <h1 class="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight truncate">
-                                    {{ $rental->nama_usaha ?? '-' }}
-                                </h1>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $statusInfo['class'] }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $statusInfo['dot'] }} {{ $rental->status === 'non-aktif' ? 'animate-pulse' : '' }}"></span>
-                                    {{ $statusInfo['label'] }}
-                                </span>
-                            </div>
+                            <div class="min-w-0 space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $statusInfo['heroBadge'] }}">
+                                        <span class="relative flex h-1.5 w-1.5">
+                                            @if ($statusInfo['pulse'])
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $statusInfo['dot'] }} opacity-75"></span>
+                                            @endif
+                                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 {{ $statusInfo['dot'] }}"></span>
+                                        </span>
+                                        {{ $statusInfo['label'] }}
+                                    </span>
 
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-xs text-stone-500">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-stone-100/90 border border-stone-200/70 tabular">
-                                    <span class="font-semibold text-stone-700">{{ $rental->kode_rental ?? '-' }}</span>
                                     @if ($rental->kode_rental)
                                         <button type="button"
-                                            class="js-copy text-stone-400 hover:text-rimba-primary transition cursor-pointer"
-                                            data-copy="{{ $rental->kode_rental }}"
-                                            data-toast="Kode rental berhasil disalin"
-                                            title="Salin kode rental">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                class="js-copy inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-mono font-semibold text-emerald-100 tabular transition cursor-pointer"
+                                                data-copy="{{ $rental->kode_rental }}"
+                                                data-toast="Kode {{ $rental->kode_rental }} disalin"
+                                                title="Klik untuk salin kode rental">
+                                            <span>{{ $rental->kode_rental }}</span>
+                                            <svg class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <rect x="9" y="9" width="13" height="13" rx="2"/>
                                                 <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
                                             </svg>
                                         </button>
                                     @endif
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 tabular">
-                                    <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <rect x="3" y="4" width="18" height="18" rx="2"/>
-                                        <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
-                                    </svg>
-                                    Terdaftar {{ $tanggalDaftar }}
-                                </span>
+                                </div>
+
+                                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight truncate">
+                                    {{ $rental->nama_usaha ?? '-' }}
+                                </h1>
+
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-emerald-100/80">
+                                    <span class="inline-flex items-center gap-1.5 tabular">
+                                        <svg class="w-3.5 h-3.5 text-emerald-200/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                            <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
+                                        </svg>
+                                        Daftar {{ $tanggalDaftar }}
+                                        @if ($daftarRelatif)
+                                            <span class="text-emerald-200/60">({{ $daftarRelatif }})</span>
+                                        @endif
+                                    </span>
+
+                                    @if ($rental->regency)
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-emerald-200/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                                            </svg>
+                                            {{ $rental->regency }}
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Tombol Aksi -->
-                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                        @if ($rental->status !== 'banned')
-                            <button type="button"
-                                class="js-open-action inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 text-xs font-bold transition cursor-pointer"
-                                data-url="{{ route('superAdmin.blokirMitra', $rental->id) }}"
-                                data-title="Blokir mitra ini?"
-                                data-desc="Akun {{ $rental->nama_usaha }} akan diubah menjadi diblokir dan pemilik tidak dapat masuk ke dashboard mitra."
-                                data-btn="Ya, Blokir Mitra"
-                                data-variant="danger">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path stroke-linecap="round" d="M5.6 5.6l12.8 12.8"/>
-                                </svg>
-                                Blokir
-                            </button>
-                        @endif
+                        <!-- Tombol Aksi Verifikasi -->
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            @if ($rental->status !== 'banned')
+                                <button type="button"
+                                        class="js-open-action inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white/10 hover:bg-rose-500/90 border border-white/20 hover:border-rose-400 text-white text-xs font-bold transition cursor-pointer"
+                                        data-url="{{ route('superAdmin.blokirMitra', $rental->id) }}"
+                                        data-title="Blokir mitra ini?"
+                                        data-desc="Akun {{ $rental->nama_usaha }} akan diubah menjadi diblokir dan pemilik tidak dapat mengakses dashboard mitra."
+                                        data-btn="Ya, Blokir Mitra"
+                                        data-variant="danger">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <path stroke-linecap="round" d="M5.6 5.6l12.8 12.8"/>
+                                    </svg>
+                                    <span>Blokir</span>
+                                </button>
+                            @endif
 
-                        @if ($rental->status !== 'aktif')
-                            <button type="button"
-                                class="js-open-action inline-flex items-center gap-1.5 h-10 px-5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-bold shadow-sm hover:shadow transition cursor-pointer"
-                                data-url="{{ route('superAdmin.accMitra', $rental->id) }}"
-                                data-title="Setujui pengajuan mitra?"
-                                data-desc="Status {{ $rental->nama_usaha }} akan diaktifkan sehingga pemilik langsung dapat masuk ke dashboard mitra."
-                                data-btn="Ya, Setujui & Aktifkan"
-                                data-variant="primary">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                </svg>
-                                Setujui Mitra
-                            </button>
-                        @endif
+                            @if ($rental->status !== 'aktif')
+                                @php
+                                    $isUnban = $rental->status === 'banned';
+                                @endphp
+                                <button type="button"
+                                        class="js-open-action inline-flex items-center gap-1.5 h-10 px-5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+                                        data-url="{{ route('superAdmin.accMitra', $rental->id) }}"
+                                        data-title="{{ $isUnban ? 'Aktifkan kembali mitra?' : 'Setujui pengajuan mitra?' }}"
+                                        data-desc="{{ $isUnban
+                                            ? 'Status blokir pada ' . $rental->nama_usaha . ' akan dicabut sehingga pemilik bisa kembali masuk ke dashboard mitra.'
+                                            : 'Status ' . $rental->nama_usaha . ' akan diaktifkan sehingga pemilik langsung dapat masuk ke dashboard dan mengelola alat.' }}"
+                                        data-btn="{{ $isUnban ? 'Ya, Aktifkan Kembali' : 'Ya, Setujui & Aktifkan' }}"
+                                        data-variant="primary">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    <span>{{ $isUnban ? 'Aktifkan Kembali' : 'Setujui Mitra' }}</span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
                 </div>
 
-                <!-- Ringkasan Cepat (Quick Stats Strip) -->
-                <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-stone-100 border-t border-stone-100 bg-stone-50/55">
-                    <div class="px-5 py-3.5">
+                <!-- Ringkasan Cepat (4 Metrik) -->
+                <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-rimba-lineSoft bg-[#FCFBF7]">
+                    <div class="px-5 py-4">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Kelengkapan Berkas</p>
-                        <div class="mt-1 flex items-center gap-2">
-                            <span class="text-sm font-bold text-stone-900 tabular">{{ $jumlahDokumen }}/{{ $totalDokumen }}</span>
-                            <span class="text-[11px] font-semibold {{ $jumlahDokumen === $totalDokumen ? 'text-emerald-700' : 'text-amber-600' }}">
-                                {{ $jumlahDokumen === $totalDokumen ? 'Lengkap' : 'Belum lengkap' }}
+                        <div class="mt-1.5 flex items-center gap-2">
+                            <span class="text-sm font-extrabold text-stone-900 tabular">{{ $jumlahDokumen }}/{{ $totalDokumen }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $jumlahDokumen === $totalDokumen ? 'bg-[#EDF6F0] text-rimba-primary' : 'bg-amber-50 text-amber-700' }}">
+                                {{ $jumlahDokumen === $totalDokumen ? 'Lengkap' : 'Kurang' }}
                             </span>
                         </div>
                     </div>
-                    <div class="px-5 py-3.5">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Titik Koordinat</p>
-                        <p class="mt-1 text-sm font-bold {{ $isValidCoords ? 'text-emerald-700' : 'text-stone-400' }}">
-                            {{ $isValidCoords ? 'Tersedia' : 'Belum ada' }}
+
+                    <div class="px-5 py-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Titik GPS Basecamp</p>
+                        <p class="mt-1.5 text-sm font-extrabold {{ $isValidCoords ? 'text-rimba-light' : 'text-amber-600' }}">
+                            {{ $isValidCoords ? 'Terdeteksi Valid' : 'Belum Valid' }}
                         </p>
                     </div>
-                    <div class="px-5 py-3.5">
+
+                    <div class="px-5 py-4">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Bank Pencairan</p>
-                        <p class="mt-1 text-sm font-bold text-stone-900 truncate">
-                            {{ $rental->nama_bank ?? '-' }}
+                        <p class="mt-1.5 text-sm font-extrabold text-stone-900 truncate">
+                            {{ $rental->nama_bank ?: 'Belum diisi' }}
                         </p>
                     </div>
-                    <div class="px-5 py-3.5">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Kota / Kabupaten</p>
-                        <p class="mt-1 text-sm font-bold text-stone-900 truncate">
-                            {{ $rental->regency ?? '-' }}
-                        </p>
+
+                    <div class="px-5 py-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Skor Kesiapan</p>
+                        <div class="mt-1.5 flex items-center gap-2.5">
+                            <span class="text-sm font-extrabold text-stone-900 tabular">{{ $persenSiap }}%</span>
+                            <div class="flex-1 max-w-[90px] h-1.5 rounded-full bg-rimba-line overflow-hidden">
+                                <div class="h-full rounded-full {{ $persenSiap === 100 ? 'bg-rimba-light' : 'bg-amber-500' }}"
+                                     style="width: {{ $persenSiap }}%"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Grid Utama 8 : 4 -->
+            <!-- ================= GRID UTAMA 8 : 4 ================= -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                <!-- KOLOM KIRI (Utama: Dokumen + Profil Usaha) -->
+                <!-- KOLOM KIRI (Dokumen + Profil Usaha & Peta + Info Tambahan) -->
                 <div class="lg:col-span-8 space-y-6">
 
-                    <!-- Dokumen Verifikasi -->
-                    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-card overflow-hidden">
-                        <div class="px-6 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
+                    <!-- 1. Dokumen Verifikasi -->
+                    <section class="bg-white rounded-3xl border border-rimba-line shadow-soft overflow-hidden">
+                        <div class="px-6 py-4 border-b border-rimba-lineSoft flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -331,17 +444,17 @@
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2 class="text-sm font-bold text-stone-900">Dokumen Verifikasi</h2>
-                                    <p class="text-[11px] text-stone-500">Klik gambar untuk melihat ukuran penuh</p>
+                                    <h2 class="text-sm font-extrabold text-stone-900">Dokumen Verifikasi</h2>
+                                    <p class="text-[11px] text-stone-500">Klik foto untuk memperbesar &amp; menggeser antar dokumen</p>
                                 </div>
                             </div>
 
                             <div class="flex items-center gap-2.5">
-                                <div class="w-20 h-1.5 rounded-full bg-stone-100 overflow-hidden hidden sm:block">
-                                    <div class="h-full rounded-full transition-all duration-300 {{ $jumlahDokumen === $totalDokumen ? 'bg-emerald-500' : 'bg-amber-500' }}"
+                                <div class="w-20 h-1.5 rounded-full bg-rimba-muted overflow-hidden hidden sm:block">
+                                    <div class="h-full rounded-full transition-all duration-300 {{ $jumlahDokumen === $totalDokumen ? 'bg-rimba-light' : 'bg-amber-500' }}"
                                          style="width: {{ $persenDokumen }}%"></div>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular border {{ $jumlahDokumen === $totalDokumen ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tabular border {{ $jumlahDokumen === $totalDokumen ? 'bg-[#EDF6F0] text-rimba-primary border-[#C9E2D2]' : 'bg-amber-50 text-amber-800 border-amber-200' }}">
                                     {{ $jumlahDokumen }}/{{ $totalDokumen }} berkas
                                 </span>
                             </div>
@@ -349,39 +462,39 @@
 
                         <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
                             @foreach ($dokumenList as $dok)
-                                <article class="flex flex-col rounded-xl border {{ !empty($dok['path']) ? 'border-stone-200 bg-white' : 'border-dashed border-stone-300 bg-stone-50/70' }} overflow-hidden transition hover:shadow-sm">
-                                    @if (!empty($dok['path']))
+                                <article class="flex flex-col rounded-2xl border {{ !empty($dok['url']) ? 'border-rimba-line bg-white hover:border-rimba-primary/40 hover:shadow-sm' : 'border-dashed border-stone-300 bg-[#FAF9F5]' }} overflow-hidden transition">
+                                    @if (!empty($dok['url']))
                                         <button type="button"
-                                            class="js-lightbox group relative block w-full aspect-[16/10] bg-stone-100/70 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rimba-primary"
-                                            data-src="{{ asset('storage/' . $dok['path']) }}"
-                                            data-title="{{ $dok['label'] }} — {{ $rental->nama_usaha }}">
-                                            <img src="{{ asset('storage/' . $dok['path']) }}"
+                                                class="js-open-gallery group relative block w-full aspect-[16/11] bg-[#F7F5EE] overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rimba-primary"
+                                                data-gallery-key="{{ $dok['key'] }}">
+                                            <img src="{{ $dok['url'] }}"
                                                  alt="{{ $dok['alt'] }}"
-                                                 class="w-full h-full object-contain p-1.5 transition duration-300 group-hover:scale-[1.03]">
-                                            <span class="absolute inset-0 bg-rimba-dark/0 group-hover:bg-rimba-dark/40 flex items-center justify-center transition">
-                                                <span class="opacity-0 group-hover:opacity-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-stone-800 text-[11px] font-bold shadow-md transition">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                 class="w-full h-full object-contain p-2 transition duration-300 group-hover:scale-[1.04]">
+                                            <span class="absolute inset-0 bg-rimba-dark/0 group-hover:bg-rimba-dark/45 flex items-center justify-center transition">
+                                                <span class="opacity-0 group-hover:opacity-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-rimba-dark text-[11px] font-bold shadow-md transition">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
                                                     </svg>
                                                     Perbesar
                                                 </span>
                                             </span>
                                         </button>
-                                        <div class="p-3 border-t border-stone-100 flex items-center justify-between gap-2">
+
+                                        <div class="p-3.5 border-t border-rimba-lineSoft flex items-center justify-between gap-2">
                                             <div class="min-w-0">
                                                 <p class="text-xs font-bold text-stone-800 truncate">{{ $dok['label'] }}</p>
-                                                <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 mt-0.5">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-rimba-light mt-0.5">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-rimba-light"></span>
                                                     Terlampir
                                                 </span>
                                             </div>
-                                            <a href="{{ asset('storage/' . $dok['path']) }}" target="_blank" rel="noopener"
-                                               class="shrink-0 px-2.5 py-1 rounded-lg bg-rimba-soft/80 hover:bg-rimba-soft text-[11px] font-bold text-rimba-primary transition">
+                                            <a href="{{ $dok['url'] }}" target="_blank" rel="noopener"
+                                               class="shrink-0 px-2.5 py-1 rounded-lg bg-rimba-soft hover:bg-[#DCEBE3] text-[11px] font-bold text-rimba-primary transition">
                                                 Buka
                                             </a>
                                         </div>
                                     @else
-                                        <div class="w-full aspect-[16/10] flex flex-col items-center justify-center gap-1.5 text-stone-400">
+                                        <div class="w-full aspect-[16/11] flex flex-col items-center justify-center gap-1.5 text-stone-400">
                                             <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                                                 <rect x="3" y="5" width="18" height="14" rx="2"/>
                                                 <circle cx="8.5" cy="10" r="1.5"/>
@@ -389,9 +502,9 @@
                                             </svg>
                                             <span class="text-[11px] font-medium">Tidak diunggah</span>
                                         </div>
-                                        <div class="p-3 border-t border-dashed border-stone-200 flex items-center justify-between gap-2">
+                                        <div class="p-3.5 border-t border-dashed border-stone-200 flex items-center justify-between gap-2">
                                             <p class="text-xs font-semibold text-stone-500 truncate">{{ $dok['label'] }}</p>
-                                            <span class="text-[10px] font-semibold text-stone-400 shrink-0">Kosong</span>
+                                            <span class="text-[10px] font-bold text-amber-600 shrink-0">Kosong</span>
                                         </div>
                                     @endif
                                 </article>
@@ -399,28 +512,39 @@
                         </div>
                     </section>
 
-                    <!-- Profil Usaha & Lokasi -->
-                    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-card overflow-hidden">
-                        <div class="px-6 py-4 border-b border-stone-100 flex items-center gap-3">
-                            <span class="w-9 h-9 rounded-xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
-                                </svg>
-                            </span>
-                            <div>
-                                <h2 class="text-sm font-bold text-stone-900">Profil Usaha &amp; Lokasi</h2>
-                                <p class="text-[11px] text-stone-500">Informasi identitas usaha dan titik operasional rental</p>
+                    <!-- 2. Profil Usaha & Lokasi Basecamp -->
+                    <section class="bg-white rounded-3xl border border-rimba-line shadow-soft overflow-hidden">
+                        <div class="px-6 py-4 border-b border-rimba-lineSoft flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 class="text-sm font-extrabold text-stone-900">Profil Usaha &amp; Lokasi Basecamp</h2>
+                                    <p class="text-[11px] text-stone-500">Detail informasi toko, wilayah administratif, dan titik peta</p>
+                                </div>
                             </div>
+
+                            @if ($jamBuka && $jamTutup)
+                                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rimba-muted text-stone-700 text-[11px] font-bold tabular">
+                                    <svg class="w-3.5 h-3.5 text-rimba-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                                    </svg>
+                                    {{ $jamBuka }} – {{ $jamTutup }}
+                                </span>
+                            @endif
                         </div>
 
                         <div class="p-6 space-y-5">
                             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="rounded-xl bg-stone-50/80 border border-stone-100 p-4">
+                                <div class="rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft p-4">
                                     <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Nama Usaha</dt>
-                                    <dd class="mt-1.5 text-sm font-bold text-stone-900">{{ $rental->nama_usaha ?? '-' }}</dd>
+                                    <dd class="mt-1.5 text-sm font-extrabold text-stone-900">{{ $rental->nama_usaha ?? '-' }}</dd>
                                 </div>
 
-                                <div class="rounded-xl bg-stone-50/80 border border-stone-100 p-4">
+                                <div class="rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft p-4">
                                     <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Email Usaha</dt>
                                     <dd class="mt-1.5 text-sm font-semibold text-stone-800 break-all">
                                         @if ($rental->email)
@@ -433,98 +557,140 @@
                                     </dd>
                                 </div>
 
-                                <div class="sm:col-span-2 rounded-xl bg-stone-50/80 border border-stone-100 p-4 space-y-3">
+                                @if (!empty($rental->deskripsi))
+                                    <div class="sm:col-span-2 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft p-4">
+                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Deskripsi Toko</dt>
+                                        <dd class="mt-1.5 text-xs font-medium text-stone-700 leading-relaxed whitespace-pre-line">{{ $rental->deskripsi }}</dd>
+                                    </div>
+                                @endif
+
+                                <div class="sm:col-span-2 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft p-4 space-y-3">
                                     <div>
-                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Alamat Lengkap</dt>
+                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Alamat Lengkap Basecamp</dt>
                                         <dd class="mt-1 text-sm font-semibold text-stone-800 leading-relaxed">{{ $rental->alamat ?? '-' }}</dd>
                                     </div>
-                                    <div class="pt-3 border-t border-stone-200/70">
+                                    <div class="pt-3 border-t border-rimba-lineSoft">
                                         <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Wilayah Administratif</dt>
                                         <dd class="mt-1 text-xs font-medium text-stone-600 leading-relaxed">{{ $wilayah }}</dd>
                                     </div>
                                 </div>
                             </dl>
 
-                            <!-- Strip Koordinat Lokasi -->
-                            <div class="rounded-xl border border-emerald-200/70 bg-rimba-soft/45 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200/70 text-rimba-primary flex items-center justify-center shrink-0 shadow-sm">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
-                                            <circle cx="12" cy="11" r="3"/>
-                                        </svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="text-[10px] font-bold uppercase tracking-wider text-rimba-primary/70">Koordinat Lokasi</p>
-                                        <div class="mt-0.5 flex items-center gap-2">
-                                            <p class="text-sm font-bold text-stone-900 tabular truncate">
-                                                {{ $rental->lintang ?? '-' }}, {{ $rental->bujur ?? '-' }}
-                                            </p>
-                                            @if ($isValidCoords)
-                                                <button type="button"
-                                                    class="js-copy shrink-0 text-stone-400 hover:text-rimba-primary transition cursor-pointer"
-                                                    data-copy="{{ $rental->lintang }}, {{ $rental->bujur }}"
-                                                    data-toast="Koordinat berhasil disalin"
-                                                    title="Salin koordinat">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                        <rect x="9" y="9" width="13" height="13" rx="2"/>
-                                                        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                                                    </svg>
-                                                </button>
-                                            @endif
+                            <!-- Koordinat + Preview Peta Langsung -->
+                            <div class="rounded-2xl border border-[#C9E2D2] bg-rimba-soft/45 overflow-hidden">
+                                <div class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <span class="w-10 h-10 rounded-xl bg-white border border-[#C9E2D2] text-rimba-primary flex items-center justify-center shrink-0 shadow-2xs">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
+                                                <circle cx="12" cy="11" r="3"/>
+                                            </svg>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-bold uppercase tracking-wider text-rimba-primary/70">Koordinat Lokasi</p>
+                                            <div class="mt-0.5 flex items-center gap-2">
+                                                <p class="text-sm font-extrabold text-stone-900 font-mono tabular truncate">
+                                                    {{ $rental->lintang ?? '-' }}, {{ $rental->bujur ?? '-' }}
+                                                </p>
+                                                @if ($isValidCoords)
+                                                    <button type="button"
+                                                            class="js-copy shrink-0 text-stone-400 hover:text-rimba-primary transition cursor-pointer"
+                                                            data-copy="{{ $rental->lintang }}, {{ $rental->bujur }}"
+                                                            data-toast="Koordinat berhasil disalin"
+                                                            title="Salin koordinat">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <rect x="9" y="9" width="13" height="13" rx="2"/>
+                                                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                                                        </svg>
+                                                    </button>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
+
+                                    @if ($isValidCoords)
+                                        <a href="https://www.google.com/maps?q={{ $rental->lintang }},{{ $rental->bujur }}"
+                                           target="_blank" rel="noopener"
+                                           class="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl bg-white border border-[#C9E2D2] hover:border-rimba-primary hover:bg-rimba-primary hover:text-white text-xs font-bold text-rimba-primary shadow-2xs transition">
+                                            <span>Buka Google Maps</span>
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M19 5l-9 9M5 9v10a2 2 0 002 2h10"/>
+                                            </svg>
+                                        </a>
+                                    @endif
                                 </div>
 
                                 @if ($isValidCoords)
-                                    <a href="https://www.google.com/maps?q={{ $rental->lintang }},{{ $rental->bujur }}"
-                                       target="_blank" rel="noopener"
-                                       class="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl bg-white border border-emerald-200 hover:border-rimba-primary hover:bg-rimba-primary hover:text-white text-xs font-bold text-rimba-primary shadow-sm transition">
-                                        Lihat di Peta
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M19 5l-9 9M5 9v10a2 2 0 002 2h10"/>
-                                        </svg>
-                                    </a>
+                                    <div class="border-t border-[#C9E2D2]/80 bg-stone-100">
+                                        <iframe
+                                            title="Peta Lokasi {{ $rental->nama_usaha }}"
+                                            src="https://maps.google.com/maps?q={{ urlencode($rental->lintang . ',' . $rental->bujur) }}&z=15&output=embed"
+                                            class="w-full h-56 border-0 block"
+                                            loading="lazy"
+                                            referrerpolicy="no-referrer-when-downgrade">
+                                        </iframe>
+                                    </div>
                                 @endif
                             </div>
+
+                            <!-- Aturan Toko (tampil jika Owner sudah mengisi) -->
+                            @if (!empty($rental->aturan_toko))
+                                <div class="rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft p-4 space-y-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Aturan Sewa Toko</p>
+                                    <p class="text-xs font-medium text-stone-700 leading-relaxed whitespace-pre-line">{{ $rental->aturan_toko }}</p>
+                                </div>
+                            @endif
                         </div>
                     </section>
 
                 </div>
 
-                <!-- KOLOM KANAN (Pemilik + Rekening + Checklist) -->
-                <div class="lg:col-span-4 space-y-6">
+                <!-- KOLOM KANAN (Sticky: Pemilik + Rekening + Checklist Kesiapan) -->
+                <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
-                    <!-- Data Pemilik -->
-                    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-card overflow-hidden">
-                        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-lg bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="8" r="4"/>
-                                    <path stroke-linecap="round" d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/>
-                                </svg>
-                            </span>
-                            <h2 class="text-sm font-bold text-stone-900">Pemilik Usaha</h2>
+                    <!-- 1. Data Pemilik -->
+                    <section class="bg-white rounded-3xl border border-rimba-line shadow-soft overflow-hidden">
+                        <div class="px-5 py-4 border-b border-rimba-lineSoft flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="8" r="4"/>
+                                        <path stroke-linecap="round" d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/>
+                                    </svg>
+                                </span>
+                                <h2 class="text-sm font-extrabold text-stone-900">Pemilik Usaha</h2>
+                            </div>
+
+                            @if ($waLink)
+                                <a href="{{ $waLink }}" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EDF6F0] hover:bg-[#DCEBE3] text-rimba-primary text-[11px] font-bold transition"
+                                   title="Hubungi via WhatsApp">
+                                    <span>WhatsApp</span>
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M19 5l-9 9"/>
+                                    </svg>
+                                </a>
+                            @endif
                         </div>
 
                         <div class="p-5">
-                            <div class="flex items-center gap-3.5 pb-4 border-b border-stone-100">
-                                @if ($rental->owner?->foto_profil)
+                            <div class="flex items-center gap-3.5 pb-4 border-b border-rimba-lineSoft">
+                                @if ($fotoProfilUrl)
                                     <button type="button"
-                                        class="js-lightbox shrink-0 w-12 h-12 rounded-full overflow-hidden border border-stone-200 ring-2 ring-rimba-soft bg-stone-50 cursor-pointer"
-                                        data-src="{{ asset('storage/' . $rental->owner->foto_profil) }}"
-                                        data-title="Foto Diri — {{ $rental->owner->nama_lengkap }}">
-                                        <img src="{{ asset('storage/' . $rental->owner->foto_profil) }}" alt="Foto Profil" class="w-full h-full object-cover">
+                                            class="js-open-gallery shrink-0 w-12 h-12 rounded-2xl overflow-hidden border border-rimba-line ring-2 ring-rimba-soft bg-stone-50 hover:scale-[1.03] transition cursor-pointer"
+                                            data-gallery-key="profil"
+                                            title="Perbesar foto diri">
+                                        <img src="{{ $fotoProfilUrl }}" alt="Foto Profil" class="w-full h-full object-cover">
                                     </button>
                                 @else
-                                    <div class="shrink-0 w-12 h-12 rounded-full bg-rimba-soft text-rimba-primary font-bold text-sm flex items-center justify-center border border-emerald-200/70">
+                                    <div class="shrink-0 w-12 h-12 rounded-2xl bg-rimba-soft text-rimba-primary font-extrabold text-sm flex items-center justify-center border border-[#D4E4DA]">
                                         {{ strtoupper(substr($rental->owner?->nama_lengkap ?? 'OW', 0, 2)) }}
                                     </div>
                                 @endif
 
                                 <div class="min-w-0">
-                                    <p class="text-sm font-bold text-stone-900 truncate">{{ $rental->owner?->nama_lengkap ?? '-' }}</p>
-                                    <span class="inline-flex mt-0.5 px-2 py-0.5 rounded-md bg-stone-100 text-[10px] font-semibold text-stone-600">
+                                    <p class="text-sm font-extrabold text-stone-900 truncate">{{ $rental->owner?->nama_lengkap ?? '-' }}</p>
+                                    <span class="inline-flex mt-1 px-2 py-0.5 rounded-md bg-rimba-muted text-[10px] font-bold text-stone-600">
                                         {{ $jenisKelamin }}
                                     </span>
                                 </div>
@@ -532,14 +698,14 @@
 
                             <dl class="pt-4 space-y-3.5 text-sm">
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-stone-100 text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <rect x="3" y="5" width="18" height="14" rx="2"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
                                         </svg>
                                     </span>
-                                    <div class="min-w-0">
-                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Email</dt>
+                                    <div class="min-w-0 flex-1">
+                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Email Pemilik</dt>
                                         <dd class="mt-0.5 text-xs font-semibold text-stone-800 break-all">
                                             @if ($rental->owner?->email)
                                                 <a href="mailto:{{ $rental->owner->email }}" class="hover:text-rimba-primary hover:underline">
@@ -553,18 +719,28 @@
                                 </div>
 
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-stone-100 text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.6a1 1 0 01.95.68l1.2 3.6a1 1 0 01-.24 1.02L7.7 10.1a11 11 0 006.2 6.2l1.8-1.8a1 1 0 011.02-.24l3.6 1.2a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.8 21 3 14.2 3 6V5z"/>
                                         </svg>
                                     </span>
-                                    <div class="min-w-0">
+                                    <div class="min-w-0 flex-1">
                                         <dt class="text-[10px] font-bold uppercase tracking-wider text-stone-400">No. Telepon</dt>
-                                        <dd class="mt-0.5 text-xs font-semibold text-stone-800 tabular">
+                                        <dd class="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-stone-800 tabular">
                                             @if ($rental->owner?->no_tel)
                                                 <a href="tel:{{ $rental->owner->no_tel }}" class="hover:text-rimba-primary hover:underline">
                                                     {{ $rental->owner->no_tel }}
                                                 </a>
+                                                <button type="button"
+                                                        class="js-copy text-stone-400 hover:text-rimba-primary transition cursor-pointer"
+                                                        data-copy="{{ $rental->owner->no_tel }}"
+                                                        data-toast="Nomor telepon disalin"
+                                                        title="Salin nomor telepon">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <rect x="9" y="9" width="13" height="13" rx="2"/>
+                                                        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                                                    </svg>
+                                                </button>
                                             @else
                                                 -
                                             @endif
@@ -573,7 +749,7 @@
                                 </div>
 
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-stone-100 text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <rect x="3" y="4" width="18" height="18" rx="2"/>
                                             <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
@@ -586,7 +762,7 @@
                                 </div>
 
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-stone-100 text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/>
                                         </svg>
@@ -605,35 +781,34 @@
                         </div>
                     </section>
 
-                    <!-- Rekening Pencairan (Bank Card Style) -->
-                    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-card overflow-hidden">
-                        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-lg bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
+                    <!-- 2. Rekening Pencairan (Bank Card Style) -->
+                    <section class="bg-white rounded-3xl border border-rimba-line shadow-soft overflow-hidden">
+                        <div class="px-5 py-4 border-b border-rimba-lineSoft flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <rect x="2" y="5" width="20" height="14" rx="2.5"/>
                                     <path stroke-linecap="round" d="M2 10h20M6 15h4"/>
                                 </svg>
                             </span>
-                            <h2 class="text-sm font-bold text-stone-900">Rekening Pencairan</h2>
+                            <h2 class="text-sm font-extrabold text-stone-900">Rekening Pencairan</h2>
                         </div>
 
                         <div class="p-5">
                             <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-5 text-white shadow-sm">
-                                <!-- Ornamen Halus -->
                                 <span class="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full bg-white/10"></span>
                                 <span class="pointer-events-none absolute -bottom-10 -left-8 w-24 h-24 rounded-full bg-rimba-coral/20"></span>
 
                                 <div class="relative space-y-4">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white/15 border border-white/20 text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm">
-                                            {{ $rental->nama_bank ?? '-' }}
+                                            {{ $rental->nama_bank ?: 'BELUM DIISI' }}
                                         </span>
                                         @if ($rental->nomor_rekening)
                                             <button type="button"
-                                                class="js-copy inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-semibold text-white transition cursor-pointer"
-                                                data-copy="{{ $rental->nomor_rekening }}"
-                                                data-feedback="Tersalin"
-                                                data-toast="Nomor rekening berhasil disalin">
+                                                    class="js-copy inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold text-white transition cursor-pointer"
+                                                    data-copy="{{ $rental->nomor_rekening }}"
+                                                    data-feedback="Tersalin"
+                                                    data-toast="Nomor rekening berhasil disalin">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <rect x="9" y="9" width="13" height="13" rx="2"/>
                                                     <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
@@ -645,7 +820,7 @@
 
                                     <div>
                                         <p class="text-[10px] uppercase tracking-wider text-emerald-100/70">Nomor Rekening</p>
-                                        <p class="mt-0.5 text-lg font-extrabold tracking-widest tabular break-all">
+                                        <p class="mt-0.5 text-lg font-extrabold font-mono tracking-wider tabular break-all">
                                             {{ $rental->nomor_rekening ?? '-' }}
                                         </p>
                                     </div>
@@ -666,31 +841,36 @@
                         </div>
                     </section>
 
-                    <!-- Ringkasan Kesiapan Verifikasi -->
-                    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-card p-5 space-y-3">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Ringkasan Kesiapan</h3>
+                    <!-- 3. Ringkasan Kesiapan Verifikasi -->
+                    <section class="bg-white rounded-3xl border border-rimba-line shadow-soft p-5 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Kesiapan Verifikasi</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular {{ $skorSiap === $totalSiap ? 'bg-[#EDF6F0] text-rimba-primary' : 'bg-amber-50 text-amber-800' }}">
+                                {{ $skorSiap }}/{{ $totalSiap }} terpenuhi
+                            </span>
+                        </div>
+
+                        <div class="w-full h-1.5 rounded-full bg-rimba-muted overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300 {{ $skorSiap === $totalSiap ? 'bg-rimba-light' : 'bg-amber-500' }}"
+                                 style="width: {{ $persenSiap }}%"></div>
+                        </div>
+
                         <ul class="space-y-2.5 text-xs">
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="text-stone-600 font-medium">Dokumen identitas</span>
-                                <span class="inline-flex items-center gap-1 font-bold {{ $hasIdentitas ? 'text-emerald-700' : 'text-amber-600' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $hasIdentitas ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                    {{ $hasIdentitas ? 'Ada' : 'Kosong' }}
-                                </span>
-                            </li>
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="text-stone-600 font-medium">Koordinat lokasi</span>
-                                <span class="inline-flex items-center gap-1 font-bold {{ $isValidCoords ? 'text-emerald-700' : 'text-amber-600' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $isValidCoords ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                    {{ $isValidCoords ? 'Valid' : 'Belum valid' }}
-                                </span>
-                            </li>
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="text-stone-600 font-medium">Data rekening bank</span>
-                                <span class="inline-flex items-center gap-1 font-bold {{ $hasRekening ? 'text-emerald-700' : 'text-amber-600' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $hasRekening ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                    {{ $hasRekening ? 'Lengkap' : 'Belum lengkap' }}
-                                </span>
-                            </li>
+                            @foreach ($checklistItems as $item)
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="text-stone-600 font-medium">{{ $item['label'] }}</span>
+                                    <span class="inline-flex items-center gap-1 font-bold shrink-0 {{ $item['ok'] ? 'text-rimba-light' : 'text-amber-600' }}">
+                                        @if ($item['ok'])
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        @else
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        @endif
+                                        {{ $item['ok'] ? $item['okText'] : $item['noText'] }}
+                                    </span>
+                                </li>
+                            @endforeach
                         </ul>
                     </section>
 
@@ -700,58 +880,91 @@
         </main>
     </div>
 
-    <!-- MODAL KONFIRMASI AKSI -->
+    <!-- ================= MODAL KONFIRMASI AKSI ================= -->
     <div id="modal-aksi" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/55 backdrop-blur-[3px] p-4">
-        <div class="modal-pop bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-md p-6 space-y-5">
-            <div class="flex items-start gap-4">
-                <span id="modal-aksi-icon" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-rimba-soft text-rimba-primary"></span>
-                <div class="space-y-1.5 min-w-0">
-                    <h3 id="modal-aksi-title" class="text-base font-extrabold text-stone-900">Konfirmasi</h3>
-                    <p id="modal-aksi-desc" class="text-xs text-stone-500 leading-relaxed"></p>
+        <div class="modal-pop bg-white rounded-3xl border border-rimba-line shadow-2xl w-full max-w-md overflow-hidden">
+            <div id="modal-aksi-bar" class="h-2 w-full bg-rimba-primary"></div>
+            <div class="p-6 space-y-5">
+                <div class="flex items-start gap-4">
+                    <span id="modal-aksi-icon" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-rimba-soft text-rimba-primary"></span>
+                    <div class="space-y-1.5 min-w-0">
+                        <h3 id="modal-aksi-title" class="text-base font-extrabold text-stone-900">Konfirmasi</h3>
+                        <p id="modal-aksi-desc" class="text-xs text-stone-500 leading-relaxed"></p>
+                    </div>
                 </div>
-            </div>
 
-            <form id="modal-aksi-form" method="POST" action="" class="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-100">
-                @csrf
-                <button type="button" id="modal-aksi-cancel" class="h-10 px-4 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-bold text-stone-700 transition cursor-pointer">
-                    Batal
-                </button>
-                <button type="submit" id="modal-aksi-submit" class="h-10 px-5 rounded-xl text-xs font-bold text-white shadow-sm transition cursor-pointer">
-                    Lanjutkan
-                </button>
-            </form>
+                <form id="modal-aksi-form" method="POST" action="" class="flex items-center justify-end gap-2.5 pt-3 border-t border-rimba-lineSoft">
+                    @csrf
+                    <button type="button" id="modal-aksi-cancel"
+                            class="h-10 px-4 rounded-xl border border-rimba-line bg-white hover:bg-stone-50 text-xs font-bold text-stone-700 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" id="modal-aksi-submit"
+                            class="h-10 px-5 rounded-xl text-xs font-bold text-white shadow-sm transition cursor-pointer">
+                        Lanjutkan
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 
-    <!-- MODAL LIGHTBOX DOKUMEN -->
-    <div id="modal-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/85 backdrop-blur-sm p-4">
+    <!-- ================= MODAL LIGHTBOX GALERI DOKUMEN ================= -->
+    <div id="modal-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/88 backdrop-blur-sm p-4">
         <div class="modal-pop w-full max-w-4xl flex flex-col gap-3">
+            <!-- Header Lightbox -->
             <div class="flex items-center justify-between gap-4 text-white">
-                <p id="lightbox-title" class="text-sm font-bold truncate"></p>
-                <div class="flex items-center gap-2.5 shrink-0">
+                <div class="min-w-0">
+                    <p id="lightbox-title" class="text-sm font-bold truncate"></p>
+                    <p id="lightbox-counter" class="text-[11px] text-white/60 tabular mt-0.5"></p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="lightbox-zoom"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer">
+                        <span id="lightbox-zoom-label">Perbesar</span>
+                    </button>
                     <a id="lightbox-link" href="#" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
-                        Tab baru
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
+                        <span>Tab baru</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M19 5l-9 9M5 9v10a2 2 0 002 2h10"/>
                         </svg>
                     </a>
                     <button type="button" id="lightbox-close"
-                            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"
+                            class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"
                             aria-label="Tutup">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
             </div>
-            <div class="bg-stone-900/90 border border-white/10 rounded-2xl p-2.5 flex items-center justify-center max-h-[82vh]">
-                <img id="lightbox-img" src="" alt="" class="max-h-[78vh] w-auto object-contain rounded-xl">
+
+            <!-- Area Gambar + Tombol Geser -->
+            <div class="relative bg-stone-900/95 border border-white/10 rounded-2xl p-3 flex items-center justify-center h-[76vh] overflow-auto">
+                <button type="button" id="lightbox-prev"
+                        aria-label="Dokumen sebelumnya"
+                        class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <img id="lightbox-img" src="" alt=""
+                     class="max-h-full max-w-full w-auto object-contain rounded-xl transition-transform duration-200 cursor-zoom-in select-none">
+
+                <button type="button" id="lightbox-next"
+                        aria-label="Dokumen berikutnya"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- TOAST NOTIFICATION -->
+    <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast-copy"
          class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rimba-dark text-white text-xs font-semibold shadow-lg">
         <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -761,142 +974,206 @@
     </div>
 
     <script>
-        // Toast helper
-        let toastTimer = null;
-        const showToast = (msg) => {
-            const toast = document.getElementById('toast-copy');
-            const text = document.getElementById('toast-copy-text');
-            if (!toast || !text) return;
-            text.textContent = msg || 'Berhasil disalin';
-            toast.classList.remove('opacity-0', 'translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-2');
-            }, 1800);
-        };
+        (function () {
+            // Toast helper
+            let toastTimer = null;
+            const showToast = (msg) => {
+                const toast = document.getElementById('toast-copy');
+                const text  = document.getElementById('toast-copy-text');
+                if (!toast || !text) return;
+                text.textContent = msg || 'Berhasil disalin';
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                }, 1900);
+            };
 
-        // Copy to clipboard
-        document.querySelectorAll('.js-copy').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const value = btn.dataset.copy;
-                const doneText = btn.dataset.feedback;
-                const toastMsg = btn.dataset.toast || 'Berhasil disalin';
-                const original = btn.innerHTML;
+            // Copy to clipboard
+            function fallbackCopy(value, cb) {
+                const ta = document.createElement('textarea');
+                ta.value = value;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                cb();
+            }
 
-                const finish = () => {
-                    showToast(toastMsg);
-                    if (doneText) {
-                        btn.textContent = doneText;
-                        setTimeout(() => { btn.innerHTML = original; }, 1400);
+            document.querySelectorAll('.js-copy').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const value    = btn.dataset.copy;
+                    const doneText = btn.dataset.feedback;
+                    const toastMsg = btn.dataset.toast || 'Berhasil disalin';
+                    const original = btn.innerHTML;
+
+                    const finish = () => {
+                        showToast(toastMsg);
+                        if (doneText) {
+                            btn.textContent = doneText;
+                            setTimeout(() => { btn.innerHTML = original; }, 1400);
+                        }
+                    };
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(value).then(finish).catch(() => fallbackCopy(value, finish));
                     } else {
-                        btn.classList.add('text-emerald-600');
-                        setTimeout(() => { btn.classList.remove('text-emerald-600'); }, 1200);
+                        fallbackCopy(value, finish);
                     }
-                };
+                });
+            });
 
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(value).then(finish).catch(() => fallbackCopy(value, finish));
+            // Tutup flash alert
+            document.querySelectorAll('.js-close-alert').forEach((btn) => {
+                btn.addEventListener('click', () => btn.closest('.js-alert')?.remove());
+            });
+
+            // Modal Konfirmasi ACC / Blokir
+            const modalAksi  = document.getElementById('modal-aksi');
+            const barAksi    = document.getElementById('modal-aksi-bar');
+            const formAksi   = document.getElementById('modal-aksi-form');
+            const titleAksi  = document.getElementById('modal-aksi-title');
+            const descAksi   = document.getElementById('modal-aksi-desc');
+            const submitAksi = document.getElementById('modal-aksi-submit');
+            const iconAksi   = document.getElementById('modal-aksi-icon');
+
+            const SVG_CHECK = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+            const SVG_BAN   = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M5.6 5.6l12.8 12.8"/></svg>';
+
+            const closeModalAksi = () => {
+                modalAksi.classList.add('hidden');
+                modalAksi.classList.remove('flex');
+            };
+
+            document.querySelectorAll('.js-open-action').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const isDanger = btn.dataset.variant === 'danger';
+                    formAksi.action        = btn.dataset.url;
+                    titleAksi.textContent  = btn.dataset.title;
+                    descAksi.textContent   = btn.dataset.desc;
+                    submitAksi.textContent = btn.dataset.btn;
+                    submitAksi.disabled    = false;
+
+                    barAksi.className = 'h-2 w-full ' + (isDanger ? 'bg-rose-600' : 'bg-rimba-primary');
+                    iconAksi.className = 'w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ' + (
+                        isDanger
+                            ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                            : 'bg-rimba-soft text-rimba-primary border border-[#C9E2D2]'
+                    );
+                    iconAksi.innerHTML = isDanger ? SVG_BAN : SVG_CHECK;
+
+                    submitAksi.className = 'h-10 px-5 rounded-xl text-xs font-bold text-white shadow-sm transition cursor-pointer ' + (
+                        isDanger
+                            ? 'bg-rose-600 hover:bg-rose-700'
+                            : 'bg-rimba-primary hover:bg-rimba-dark'
+                    );
+
+                    modalAksi.classList.remove('hidden');
+                    modalAksi.classList.add('flex');
+                });
+            });
+
+            formAksi?.addEventListener('submit', () => {
+                submitAksi.disabled = true;
+                submitAksi.textContent = 'Memproses...';
+            });
+
+            document.getElementById('modal-aksi-cancel')?.addEventListener('click', closeModalAksi);
+            modalAksi?.addEventListener('click', (e) => {
+                if (e.target === modalAksi) closeModalAksi();
+            });
+
+            // Modal Lightbox Galeri dengan Next/Prev & Zoom
+            const gallery        = @json($galleryItems);
+            const modalLightbox  = document.getElementById('modal-lightbox');
+            const lightboxImg    = document.getElementById('lightbox-img');
+            const lightboxTitle  = document.getElementById('lightbox-title');
+            const lightboxCount  = document.getElementById('lightbox-counter');
+            const lightboxLink   = document.getElementById('lightbox-link');
+            const lightboxPrev   = document.getElementById('lightbox-prev');
+            const lightboxNext   = document.getElementById('lightbox-next');
+            const lightboxZoom   = document.getElementById('lightbox-zoom');
+            const lightboxZoomLb = document.getElementById('lightbox-zoom-label');
+
+            let currentIndex = 0;
+            let isZoomed     = false;
+
+            function setZoom(nextZoom) {
+                isZoomed = nextZoom;
+                if (isZoomed) {
+                    lightboxImg.classList.remove('max-h-full', 'max-w-full', 'cursor-zoom-in');
+                    lightboxImg.classList.add('max-w-none', 'w-[145%]', 'cursor-zoom-out');
+                    lightboxZoomLb.textContent = 'Normal';
                 } else {
-                    fallbackCopy(value, finish);
+                    lightboxImg.classList.add('max-h-full', 'max-w-full', 'cursor-zoom-in');
+                    lightboxImg.classList.remove('max-w-none', 'w-[145%]', 'cursor-zoom-out');
+                    lightboxZoomLb.textContent = 'Perbesar';
+                }
+            }
+
+            function renderGallery(index) {
+                if (!gallery.length) return;
+                currentIndex = (index + gallery.length) % gallery.length;
+                const item = gallery[currentIndex];
+
+                setZoom(false);
+                lightboxImg.src           = item.src;
+                lightboxImg.alt           = item.title;
+                lightboxTitle.textContent = item.title;
+                lightboxLink.href         = item.src;
+                lightboxCount.textContent = gallery.length > 1
+                    ? `Dokumen ${currentIndex + 1} dari ${gallery.length} • Gunakan panah ← / → untuk berpindah`
+                    : '1 dokumen terlampir';
+
+                const showNav = gallery.length > 1;
+                lightboxPrev.classList.toggle('hidden', !showNav);
+                lightboxNext.classList.toggle('hidden', !showNav);
+            }
+
+            const closeLightbox = () => {
+                modalLightbox.classList.add('hidden');
+                modalLightbox.classList.remove('flex');
+                lightboxImg.src = '';
+                setZoom(false);
+            };
+
+            document.querySelectorAll('.js-open-gallery').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.galleryKey;
+                    const idx = gallery.findIndex((g) => g.key === key);
+                    if (idx === -1) return;
+                    renderGallery(idx);
+                    modalLightbox.classList.remove('hidden');
+                    modalLightbox.classList.add('flex');
+                });
+            });
+
+            lightboxPrev?.addEventListener('click', () => renderGallery(currentIndex - 1));
+            lightboxNext?.addEventListener('click', () => renderGallery(currentIndex + 1));
+            lightboxZoom?.addEventListener('click', () => setZoom(!isZoomed));
+            lightboxImg?.addEventListener('click', () => setZoom(!isZoomed));
+
+            document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
+            modalLightbox?.addEventListener('click', (e) => {
+                if (e.target === modalLightbox) closeLightbox();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                const lightboxOpen = !modalLightbox.classList.contains('hidden');
+                if (e.key === 'Escape') {
+                    closeModalAksi();
+                    closeLightbox();
+                } else if (lightboxOpen && gallery.length > 1 && e.key === 'ArrowRight') {
+                    renderGallery(currentIndex + 1);
+                } else if (lightboxOpen && gallery.length > 1 && e.key === 'ArrowLeft') {
+                    renderGallery(currentIndex - 1);
                 }
             });
-        });
-
-        function fallbackCopy(value, cb) {
-            const ta = document.createElement('textarea');
-            ta.value = value;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            cb();
-        }
-
-        // Modal Konfirmasi ACC / Blokir
-        const modalAksi = document.getElementById('modal-aksi');
-        const formAksi = document.getElementById('modal-aksi-form');
-        const titleAksi = document.getElementById('modal-aksi-title');
-        const descAksi = document.getElementById('modal-aksi-desc');
-        const submitAksi = document.getElementById('modal-aksi-submit');
-        const iconAksi = document.getElementById('modal-aksi-icon');
-
-        const SVG_CHECK = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
-        const SVG_BAN   = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M5.6 5.6l12.8 12.8"/></svg>';
-
-        const closeModalAksi = () => {
-            modalAksi.classList.add('hidden');
-            modalAksi.classList.remove('flex');
-        };
-
-        document.querySelectorAll('.js-open-action').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const isDanger = btn.dataset.variant === 'danger';
-                formAksi.action = btn.dataset.url;
-                titleAksi.textContent = btn.dataset.title;
-                descAksi.textContent = btn.dataset.desc;
-                submitAksi.textContent = btn.dataset.btn;
-
-                iconAksi.className = 'w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ' + (
-                    isDanger
-                        ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                        : 'bg-rimba-soft text-rimba-primary border border-emerald-200'
-                );
-                iconAksi.innerHTML = isDanger ? SVG_BAN : SVG_CHECK;
-
-                submitAksi.className = 'h-10 px-5 rounded-xl text-xs font-bold text-white shadow-sm transition cursor-pointer ' + (
-                    isDanger
-                        ? 'bg-rose-600 hover:bg-rose-700'
-                        : 'bg-rimba-primary hover:bg-rimba-dark'
-                );
-
-                modalAksi.classList.remove('hidden');
-                modalAksi.classList.add('flex');
-            });
-        });
-
-        document.getElementById('modal-aksi-cancel').addEventListener('click', closeModalAksi);
-        modalAksi.addEventListener('click', (e) => {
-            if (e.target === modalAksi) closeModalAksi();
-        });
-
-        // Modal Lightbox Gambar
-        const modalLightbox = document.getElementById('modal-lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
-        const lightboxTitle = document.getElementById('lightbox-title');
-        const lightboxLink = document.getElementById('lightbox-link');
-
-        const closeLightbox = () => {
-            modalLightbox.classList.add('hidden');
-            modalLightbox.classList.remove('flex');
-            lightboxImg.src = '';
-        };
-
-        document.querySelectorAll('.js-lightbox').forEach((el) => {
-            el.addEventListener('click', () => {
-                lightboxImg.src = el.dataset.src;
-                lightboxImg.alt = el.dataset.title;
-                lightboxTitle.textContent = el.dataset.title;
-                lightboxLink.href = el.dataset.src;
-                modalLightbox.classList.remove('hidden');
-                modalLightbox.classList.add('flex');
-            });
-        });
-
-        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-        modalLightbox.addEventListener('click', (e) => {
-            if (e.target === modalLightbox) closeLightbox();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeModalAksi();
-                closeLightbox();
-            }
-        });
+        })();
     </script>
 
 </body>

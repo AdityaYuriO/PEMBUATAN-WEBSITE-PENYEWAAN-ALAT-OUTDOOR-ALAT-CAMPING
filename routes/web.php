@@ -17,6 +17,18 @@ use App\Http\Controllers\MidtransTestController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OwnerLanggananController;
 use App\Http\Controllers\OwnerAlatController;
+use App\Http\Controllers\OwnerPengaturanController;
+use App\Http\Controllers\KatalogMitraController;
+use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PesananController;
+use App\Http\Controllers\OwnerTransaksiController;
+use App\Http\Controllers\OwnerDendaController;
+use App\Http\Controllers\CustomerDendaController;
+use App\Http\Controllers\OwnerLaporanController;
+use App\Http\Controllers\OwnerPenarikanController;
+use App\Http\Controllers\ulasanController;
+
 
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
@@ -194,8 +206,8 @@ Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])-
 // Route::delete('/halaman/owner/kelola-alat/{id}', [ownerController::class, 'hapusAlat'])->name('owner.alat.destroy');
 
 // Transaksi Owner
-Route::get('/halaman/owner/transaksi', [ownerController::class, 'transaksi'])->name('owner.transaksi');
-Route::get('/halaman/owner/transaksi/detail/{kode?}', [ownerController::class, 'detailTransaksi'])->name('owner.transaksi.detail');
+// Route::get('/halaman/owner/transaksi', [ownerController::class, 'transaksi'])->name('owner.transaksi');
+// Route::get('/halaman/owner/transaksi/detail/{kode?}', [ownerController::class, 'detailTransaksi'])->name('owner.transaksi.detail');
 
 // Data Operator Owner (CRUD Lengkap)
 Route::get('/halaman/owner/operator', [ownerController::class, 'operator'])->name('owner.operator');
@@ -229,7 +241,7 @@ Route::patch('/halaman/superAdmin/owner-langganan/{id}/toggle', [superAdminContr
 
 // Laporan, Pengaturan & Profil Owner
 Route::get('/halaman/owner/laporan-keuangan', [ownerController::class, 'laporan'])->name('owner.laporan');
-Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
+// Route::get('/halaman/owner/pengaturan', [ownerController::class, 'pengaturan'])->name('owner.pengaturan');
 Route::get('/halaman/owner/profil', [ownerController::class, 'profil'])->name('owner.profil');
 
 // Route Wilayah
@@ -259,3 +271,147 @@ Route::middleware(['auth'])->prefix('owner/alat')->group(function () {
     Route::patch('/{produk}/status', [OwnerAlatController::class, 'toggleStatus'])->name('owner.alat.toggle-status');
     Route::delete('/{produk}', [OwnerAlatController::class, 'destroy'])->name('owner.alat.destroy');
 });
+
+
+Route::middleware(['auth'])->prefix('owner/pengaturan')->group(function () {
+    Route::get('/', [OwnerPengaturanController::class, 'index'])->name('owner.pengaturan');
+    Route::put('/identitas', [OwnerPengaturanController::class, 'updateIdentitas'])->name('owner.pengaturan.identitas');
+    Route::put('/lokasi', [OwnerPengaturanController::class, 'updateLokasi'])->name('owner.pengaturan.lokasi');
+    Route::put('/aturan', [OwnerPengaturanController::class, 'updateAturan'])->name('owner.pengaturan.aturan');
+    Route::put('/rekening', [OwnerPengaturanController::class, 'updateRekening'])->name('owner.pengaturan.rekening');
+});
+
+Route::get('/mitra/{id}/katalog', [KatalogMitraController::class, 'show'])
+    ->name('mitra.katalog');
+
+Route::get('/mitra/{rentalId}/produk/{produkId}', [KatalogMitraController::class, 'detailProduk'])
+    ->name('mitra.produk.detail');
+
+// Aksi Customer yang login (Diskusi Produk & Tambah ke Keranjang)
+Route::middleware('auth')->group(function () {
+    Route::post('/produk/{produkId}/diskusi', [KatalogMitraController::class, 'storeDiskusi'])
+        ->name('produk.diskusi.store');
+
+    Route::delete('/produk/diskusi/{diskusiId}', [KatalogMitraController::class, 'destroyDiskusi'])
+        ->name('produk.diskusi.destroy');
+
+    Route::post('/keranjang/tambah', [KatalogMitraController::class, 'tambahKeranjang'])
+        ->name('keranjang.tambah');
+});
+
+// Halaman Keranjang (terpisah per rental, mendukung ?rental={id})
+    Route::get('/keranjang', [KeranjangController::class, 'index'])
+        ->name('halaman.keranjang');
+
+    // Update jumlah unit item di keranjang
+    Route::patch('/keranjang/{id}', [KeranjangController::class, 'update'])
+        ->name('keranjang.update');
+
+    // Hapus 1 item dari keranjang
+    Route::delete('/keranjang/{id}', [KeranjangController::class, 'destroy'])
+        ->name('keranjang.destroy');
+
+    // Kosongkan keranjang khusus 1 rental saja
+    Route::delete('/keranjang/rental/{rentalId}', [KeranjangController::class, 'destroyRental'])
+        ->name('keranjang.destroy.rental');
+// Checkout (1 Transaksi = 1 Rental)
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('halaman.checkout');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    // Daftar Pesanan, Detail, Midtrans Snap & Cek Status
+    Route::get('/pesanan', [PesananController::class, 'index'])
+        ->name('halaman.pesanan');
+    Route::get('/pesanan/{kode}', [PesananController::class, 'show'])
+        ->name('pesanan.detail');
+    Route::post('/pesanan/{kode}/snap-token', [PesananController::class, 'snapToken'])
+        ->name('pesanan.snap');
+    Route::post('/pesanan/{kode}/cek-status', [PesananController::class, 'cekStatus'])
+        ->name('pesanan.cek-status');
+    Route::post('/pesanan/{kode}/batal', [PesananController::class, 'batalkan'])
+        ->name('pesanan.batal');
+
+    Route::get('/transaksi', [OwnerTransaksiController::class, 'index'])
+        ->name('owner.transaksi');
+    Route::get('/transaksi/{id}', [OwnerTransaksiController::class, 'show'])
+        ->name('owner.transaksi.detail');
+    Route::post('/transaksi/{id}/konfirmasi', [OwnerTransaksiController::class, 'konfirmasi'])
+        ->name('owner.transaksi.konfirmasi');
+
+    // 2. Ambil & Kembali (Check-out / Check-in)
+    Route::get('/serah-terima', [OwnerTransaksiController::class, 'serahTerima'])
+        ->name('owner.serah-terima');
+    Route::post('/serah-terima/{id}/ambil', [OwnerTransaksiController::class, 'prosesAmbil'])
+        ->name('owner.serah-terima.ambil');
+    Route::post('/serah-terima/{id}/kembali', [OwnerTransaksiController::class, 'prosesKembali'])
+        ->name('owner.serah-terima.kembali');
+
+// Customer: Bayar Denda via Midtrans & Ajukan Sengketa
+    Route::post('/pesanan/{kode}/denda/{dendaId}/snap-token', [CustomerDendaController::class, 'snapToken'])
+        ->name('pesanan.denda.snap');
+    Route::post('/pesanan/{kode}/denda/{dendaId}/cek-status', [CustomerDendaController::class, 'cekStatus'])
+        ->name('pesanan.denda.cek-status');
+    Route::post('/pesanan/{kode}/denda/{dendaId}/sengketa', [CustomerDendaController::class, 'ajukanSengketa'])
+        ->name('pesanan.denda.sengketa');
+
+        Route::get('/denda', [OwnerDendaController::class, 'index'])
+            ->name('owner.denda');
+        Route::post('/denda', [OwnerDendaController::class, 'store'])
+            ->name('owner.denda.store');
+        Route::put('/denda/{id}', [OwnerDendaController::class, 'update'])
+            ->name('owner.denda.update');
+        Route::post('/denda/{id}/lunas', [OwnerDendaController::class, 'tandaiLunas'])
+            ->name('owner.denda.lunas');
+        Route::post('/denda/{id}/batal', [OwnerDendaController::class, 'batalkan'])
+            ->name('owner.denda.batal');
+
+// Halaman Tagihan & Bayar Denda di area Profil Customer
+    Route::get('/profil/tagihan-denda', [CustomerDendaController::class, 'index'])
+        ->name('tagihan.denda');
+
+    // (Biarkan 3 route aksi ini tetap ada)
+    Route::post('/pesanan/{kode}/denda/{dendaId}/snap-token', [CustomerDendaController::class, 'snapToken'])
+        ->name('pesanan.denda.snap');
+    Route::post('/pesanan/{kode}/denda/{dendaId}/cek-status', [CustomerDendaController::class, 'cekStatus'])
+        ->name('pesanan.denda.cek-status');
+    Route::post('/pesanan/{kode}/denda/{dendaId}/sengketa', [CustomerDendaController::class, 'ajukanSengketa'])
+        ->name('pesanan.denda.sengketa');
+
+// Laporan Keuangan & Export CSV
+    Route::get('/laporan-keuangan', [OwnerLaporanController::class, 'index'])
+        ->name('owner.laporan');
+    Route::get('/laporan-keuangan/export', [OwnerLaporanController::class, 'exportCsv'])
+        ->name('owner.laporan.export');
+
+// Penarikan Dana (Withdraw)
+    Route::get('/penarikan', [OwnerPenarikanController::class, 'index'])
+        ->name('owner.penarikan');
+    Route::post('/penarikan', [OwnerPenarikanController::class, 'store'])
+        ->name('owner.penarikan.store');
+    Route::post('/penarikan/{id}/batal', [OwnerPenarikanController::class, 'batalkan'])
+        ->name('owner.penarikan.batal');
+
+Route::post('/penarikan/{id}/proses', [superAdminController::class, 'prosesPenarikan'])
+    ->name('admin.penarikan.proses');
+Route::post('/penarikan/{id}/selesai', [superAdminController::class, 'selesaiPenarikan'])
+    ->name('admin.penarikan.selesai');
+Route::post('/penarikan/{id}/tolak', [superAdminController::class, 'tolakPenarikan'])
+    ->name('admin.penarikan.tolak');
+
+
+Route::get('/penarikan', [superAdminController::class, 'penarikan'])
+    ->name('superadmin.penarikan');
+Route::post('/penarikan/{id}/proses', [superAdminController::class, 'prosesPenarikan'])
+    ->name('superadmin.penarikan.proses');
+Route::post('/penarikan/{id}/selesai', [superAdminController::class, 'selesaiPenarikan'])
+    ->name('superadmin.penarikan.selesai');
+Route::post('/penarikan/{id}/tolak', [superAdminController::class, 'tolakPenarikan'])
+    ->name('superadmin.penarikan.tolak');
+
+Route::get('/profil/ulasan', [UlasanController::class, 'index'])
+        ->name('ulasan.index');
+    Route::post('/profil/ulasan', [UlasanController::class, 'store'])
+        ->name('ulasan.store');
+    Route::put('/profil/ulasan/{id}', [UlasanController::class, 'update'])
+        ->name('ulasan.update');
