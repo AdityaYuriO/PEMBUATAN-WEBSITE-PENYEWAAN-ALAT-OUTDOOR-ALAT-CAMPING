@@ -4,11 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Alat;
 use App\Models\Operator;
+use App\Models\Owner;
+use App\Models\Rental;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use App\Models\PaketLangganan;
 use App\Models\OwnerLangganan;
+use Illuminate\Validation\Rule;
 
 class ownerController extends Controller
 {
@@ -152,58 +159,216 @@ class ownerController extends Controller
 
     // ================= DATA OPERATOR (CRUD) =================
 
+    private function getRentalOwner(): Rental
+    {
+        if (Auth::check()) {
+            $owner = Owner::where('user_id', Auth::id())->first();
+            if ($owner) {
+                $rental = Rental::where('owner_id', $owner->id)->first();
+                if ($rental) {
+                    return $rental;
+                }
+            }
+        }
+
+        $rental = Rental::first();
+        abort_if(!$rental, 403, 'Belum ada data usaha rental di database.');
+
+        return $rental;
+    }
+
+    private function folderFotoIdentitas(?string $jenisIdentitas): string
+    {
+        return match (strtoupper(trim((string) $jenisIdentitas))) {
+            'SIM'    => 'operator/sim',
+            'KTP'    => 'operator/ktp',
+            'PASPOR' => 'operator/paspor',
+            default  => 'operator/identitas',
+        };
+    }
+
     // 1. Tampilkan Daftar Operator dari Database
     public function operator()
     {
-        $operators = Operator::latest()->get();
-        return view('owner.operator.index', compact('operators'));
+        $rental = Rental::first();
+
+        $operators = $rental
+            ? Operator::with('user')->where('rental_id', $rental->id)->latest()->get()
+            : Operator::with('user')->latest()->get();
+
+        return view('owner.operator.index', compact('rental', 'operators'));
     }
 
     // 2. Halaman Form Tambah Operator
     public function tambahOperator()
     {
-        return view('owner.operator.tambah');
+        $rental = $this->getRentalOwner();
+
+        return view('owner.operator.tambah', compact('rental'));
+    }
+
+    // 2b. Cari Kode Pos Otomatis via API Publik (tanpa isi manual tabel)
+    public function cariKodePos(Request $request)
+    {
+        $bersihkan = function (?string $teks, array $awalan = []): string {
+            $s = trim($teks ?? '');
+            $s = preg_replace('/[.,]+/', ' ', $s);
+            $s = preg_replace('/\s+/', ' ', $s);
+            foreach ($awalan as $prefix) {
+                $s = preg_replace('/^' . $prefix . '\s+/i', '', $s);
+            }
+            return trim($s);
+        };
+
+        $village  = $bersihkan($request->query('village'), ['KELURAHAN', 'KEL', 'DESA']);
+        $district = $bersihkan($request->query('district'), ['KECAMATAN', 'KEC']);
+        $regency  = $bersihkan($request->query('regency'), ['KABUPATEN', 'KAB', 'KOTA ADM', 'KOTA']);
+
+        $kataKunci = trim($village ?: $district);
+        if ($kataKunci === '') {
+            return response()->json(['kode_pos' => null, 'opsi' => [], 'exact' => false]);
+        }
+
+        try {
+            $res = Http::timeout(5)->get('https://kodepos.vercel.app/search', [
+                'q' => $kataKunci,
+            ]);
+
+            if (!$res->successful()) {
+                return response()->json(['kode_pos' => null, 'opsi' => [], 'exact' => false]);
+            }
+
+            $items = collect($res->json('data') ?? []);
+
+            if ($district !== '') {
+                $distUpper = strtoupper($district);
+                $cocokDist = $items->filter(fn ($i) => str_contains(strtoupper($i['district'] ?? ''), $distUpper));
+                if ($cocokDist->isNotEmpty()) {
+                    $items = $cocokDist;
+                }
+            }
+
+            if ($regency !== '') {
+                $regUpper = strtoupper($regency);
+                $cocokReg = $items->filter(fn ($i) => str_contains(strtoupper($i['regency'] ?? ''), $regUpper));
+                if ($cocokReg->isNotEmpty()) {
+                    $items = $cocokReg;
+                }
+            }
+
+            $daftarKode = $items->pluck('code')->filter()->map(fn ($c) => (string) $c)->unique()->values();
+
+            return response()->json([
+                'kode_pos' => $daftarKode->first(),
+                'opsi'     => $daftarKode,
+                'exact'    => $village !== '' && $daftarKode->count() === 1,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['kode_pos' => null, 'opsi' => [], 'exact' => false]);
+        }
     }
 
     // 3. Simpan Operator Baru ke Database
     public function simpanOperator(Request $request)
     {
+        $rental = $this->getRentalOwner();
+
         $request->validate([
-            'nama_lengkap' => 'required|string|max:255',
-            'email'        => 'required|email|unique:operators,email',
-            'no_wa'        => 'required|string|max:30',
-            'jabatan'      => 'nullable|string|max:100',
-            'shift'        => 'nullable|string|max:100',
-            'cabang'       => 'nullable|string|max:150',
-            'password'     => 'required|string|min:8',
-            'status_akun'  => 'required|string',
-            'catatan'      => 'nullable|string',
-            'foto'         => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'email'                 => 'required|email|unique:users,email|unique:operators,email',
+            'password'              => 'required|string|min:8|confirmed',
+            'nama_lengkap'          => 'required|string|max:255',
+            'nama_panggilan'        => 'required|string|max:100',
+            'tempat_lahir'          => 'required|string|max:100',
+            'tanggal_lahir'         => 'required|date',
+            'jenis_kelamin'         => 'required|string|max:10',
+            'golda'                 => 'required|string|max:10',
+            'no_tel'                => 'required|string|max:30',
+            'province'              => 'required|string|max:100',
+            'regency'               => 'required|string|max:100',
+            'district'              => 'required|string|max:100',
+            'village'               => 'required|string|max:100',
+            'kode_pos'              => 'required|string|max:20',
+            'alamat'                => 'required|string',
+            'nama_kontak_darurat'   => 'required|string|max:255',
+            'hub_kontak_darurat'    => 'required|string|max:100',
+            'no_tel_kontak_darurat' => 'required|string|max:30',
+            'identitas'             => 'required|string|max:50',
+            'nomor_identitas'       => 'required|string|max:100',
+            'foto_identitas'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_diri'             => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto'                  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        $nextId = (Operator::max('id') ?? 0) + 1;
-        $kodeOperator = 'OPR-' . str_pad($nextId, 3, '0', STR_PAD_LEFT);
+        $folderIdentitas = $this->folderFotoIdentitas($request->identitas);
 
-        $pathFoto = null;
-        if ($request->hasFile('foto')) {
-            $pathFoto = $request->file('foto')->store('operator', 'public');
+        $pathFotoIdentitas = null;
+        if ($request->hasFile('foto_identitas') && $request->file('foto_identitas')->isValid()) {
+            $pathFotoIdentitas = $request->file('foto_identitas')->store($folderIdentitas, 'public');
+            if (!$pathFotoIdentitas) {
+                return back()->withErrors(['foto_identitas' => 'Gagal menyimpan file foto identitas ke storage.'])->withInput();
+            }
         }
 
-        Operator::create([
-            'kode_operator' => $kodeOperator,
-            'nama_lengkap'  => $request->nama_lengkap,
-            'email'         => $request->email,
-            'no_wa'         => $request->no_wa,
-            'jabatan'       => $request->jabatan ?: 'Admin Gudang',
-            'shift'         => $request->shift ?: 'Pagi (08.00 – 16.00 WIB)',
-            'cabang'        => $request->cabang ?: 'Basecamp Utama Bandung',
-            'password'      => Hash::make($request->password),
-            'status_akun'   => $request->status_akun,
-            'catatan'       => $request->catatan,
-            'foto'          => $pathFoto,
-        ]);
+        $fileDiri = $request->file('foto_diri') ?? $request->file('foto');
+        $pathFotoDiri = null;
+        if ($fileDiri && $fileDiri->isValid()) {
+            $pathFotoDiri = $fileDiri->store('operator/diri', 'public');
+            if (!$pathFotoDiri) {
+                if ($pathFotoIdentitas && Storage::disk('public')->exists($pathFotoIdentitas)) {
+                    Storage::disk('public')->delete($pathFotoIdentitas);
+                }
+                return back()->withErrors(['foto_diri' => 'Gagal menyimpan file foto diri ke storage.'])->withInput();
+            }
+        }
 
-        return redirect()->route('owner.operator')->with('success', 'Akun operator baru berhasil ditambahkan!');
+        try {
+            DB::transaction(function () use ($request, $rental, $pathFotoIdentitas, $pathFotoDiri) {
+                $user = new User();
+                $user->name = $request->nama_lengkap;
+                $user->email = $request->email;
+                $user->password = Hash::make($request->password);
+                $user->no_tel = $request->no_tel;
+                $user->role_id = 2; // ID role operator
+                $user->save();
+
+                $operator = new Operator();
+                $operator->user_id               = $user->id;
+                $operator->rental_id             = $rental->id;
+                $operator->nama_lengkap          = $request->nama_lengkap;
+                $operator->nama_panggilan        = $request->nama_panggilan;
+                $operator->email                 = $request->email;
+                $operator->tempat_lahir          = $request->tempat_lahir;
+                $operator->tanggal_lahir         = $request->tanggal_lahir;
+                $operator->jenis_kelamin         = $request->jenis_kelamin;
+                $operator->golda                 = $request->golda;
+                $operator->no_tel                = $request->no_tel;
+                $operator->province              = $request->province;
+                $operator->regency               = $request->regency;
+                $operator->district              = $request->district;
+                $operator->village               = $request->village;
+                $operator->kode_pos              = $request->kode_pos;
+                $operator->alamat                = $request->alamat;
+                $operator->nama_kontak_darurat   = $request->nama_kontak_darurat;
+                $operator->hub_kontak_darurat    = $request->hub_kontak_darurat;
+                $operator->no_tel_kontak_darurat = $request->no_tel_kontak_darurat;
+                $operator->identitas             = $request->identitas;
+                $operator->nomor_identitas       = $request->nomor_identitas;
+                $operator->foto_identitas        = $pathFotoIdentitas;
+                $operator->foto_diri             = $pathFotoDiri;
+                $operator->save();
+            });
+        } catch (\Throwable $e) {
+            if ($pathFotoIdentitas && Storage::disk('public')->exists($pathFotoIdentitas)) {
+                Storage::disk('public')->delete($pathFotoIdentitas);
+            }
+            if ($pathFotoDiri && Storage::disk('public')->exists($pathFotoDiri)) {
+                Storage::disk('public')->delete($pathFotoDiri);
+            }
+            throw $e;
+        }
+
+        return redirect()->route('owner.operator')
+            ->with('success', 'Akun operator baru berhasil ditambahkan!');
     }
 
     // 4. Halaman Detail Operator
@@ -225,45 +390,128 @@ class ownerController extends Controller
     {
         $operator = Operator::findOrFail($id);
 
+        $emailUserRule = $operator->user_id
+            ? Rule::unique('users', 'email')->ignore($operator->user_id)
+            : Rule::unique('users', 'email');
+
         $request->validate([
-            'nama_lengkap' => 'required|string|max:255',
-            'email'        => 'required|email|unique:operators,email,' . $operator->id,
-            'no_wa'        => 'required|string|max:30',
-            'jabatan'      => 'required|string|max:100',
-            'shift'        => 'required|string|max:100',
-            'cabang'       => 'nullable|string|max:150',
-            'password'     => 'nullable|string|min:8',
-            'status_akun'  => 'required|string',
-            'catatan'      => 'nullable|string',
-            'foto'         => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'email'                 => ['required', 'email', Rule::unique('operators', 'email')->ignore($operator->id), $emailUserRule],
+            'password'              => 'nullable|string|min:8|confirmed',
+            'nama_lengkap'          => 'required|string|max:255',
+            'nama_panggilan'        => 'required|string|max:100',
+            'tempat_lahir'          => 'required|string|max:100',
+            'tanggal_lahir'         => 'required|date',
+            'jenis_kelamin'         => 'required|string|max:10',
+            'golda'                 => 'required|string|max:10',
+            'no_tel'                => 'required|string|max:30',
+            'province'              => 'required|string|max:100',
+            'regency'               => 'required|string|max:100',
+            'district'              => 'required|string|max:100',
+            'village'               => 'required|string|max:100',
+            'kode_pos'              => 'required|string|max:20',
+            'alamat'                => 'required|string',
+            'nama_kontak_darurat'   => 'required|string|max:255',
+            'hub_kontak_darurat'    => 'required|string|max:100',
+            'no_tel_kontak_darurat' => 'required|string|max:30',
+            'identitas'             => 'required|string|max:50',
+            'nomor_identitas'       => 'required|string|max:100',
+            'foto_identitas'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_diri'             => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto'                  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        if ($request->hasFile('foto')) {
-            if ($operator->foto) {
-                Storage::disk('public')->delete($operator->foto);
+        $oldFotoIdentitas = $operator->foto_identitas;
+        $oldFotoDiri      = $operator->foto_diri;
+        $folderIdentitas  = $this->folderFotoIdentitas($request->identitas);
+
+        $fileIdentitas = $request->file('foto_identitas');
+        $newFotoIdentitas = null;
+        if ($fileIdentitas && $fileIdentitas->isValid()) {
+            $newFotoIdentitas = $fileIdentitas->store($folderIdentitas, 'public');
+            if (!$newFotoIdentitas) {
+                return back()->withErrors(['foto_identitas' => 'Gagal menyimpan file foto identitas baru ke storage.'])->withInput();
             }
-            $operator->foto = $request->file('foto')->store('operator', 'public');
         }
 
-        $dataUpdate = [
-            'nama_lengkap' => $request->nama_lengkap,
-            'email'        => $request->email,
-            'no_wa'        => $request->no_wa,
-            'jabatan'      => $request->jabatan,
-            'shift'        => $request->shift,
-            'cabang'       => $request->cabang,
-            'status_akun'  => $request->status_akun,
-            'catatan'      => $request->catatan,
-            'foto'         => $operator->foto,
-        ];
-
-        if ($request->filled('password')) {
-            $dataUpdate['password'] = Hash::make($request->password);
+        $fileDiri = $request->file('foto_diri') ?? $request->file('foto');
+        $newFotoDiri = null;
+        if ($fileDiri && $fileDiri->isValid()) {
+            $newFotoDiri = $fileDiri->store('operator/diri', 'public');
+            if (!$newFotoDiri) {
+                if ($newFotoIdentitas && Storage::disk('public')->exists($newFotoIdentitas)) {
+                    Storage::disk('public')->delete($newFotoIdentitas);
+                }
+                return back()->withErrors(['foto_diri' => 'Gagal menyimpan file foto diri baru ke storage.'])->withInput();
+            }
         }
 
-        $operator->update($dataUpdate);
+        try {
+            DB::transaction(function () use ($request, $operator, $newFotoIdentitas, $newFotoDiri) {
+                $operator->nama_lengkap          = $request->nama_lengkap;
+                $operator->nama_panggilan        = $request->nama_panggilan;
+                $operator->email                 = $request->email;
+                $operator->tempat_lahir          = $request->tempat_lahir;
+                $operator->tanggal_lahir         = $request->tanggal_lahir;
+                $operator->jenis_kelamin         = $request->jenis_kelamin;
+                $operator->golda                 = $request->golda;
+                $operator->no_tel                = $request->no_tel;
+                $operator->province              = $request->province;
+                $operator->regency               = $request->regency;
+                $operator->district              = $request->district;
+                $operator->village               = $request->village;
+                $operator->kode_pos              = $request->kode_pos;
+                $operator->alamat                = $request->alamat;
+                $operator->nama_kontak_darurat   = $request->nama_kontak_darurat;
+                $operator->hub_kontak_darurat    = $request->hub_kontak_darurat;
+                $operator->no_tel_kontak_darurat = $request->no_tel_kontak_darurat;
+                $operator->identitas             = $request->identitas;
+                $operator->nomor_identitas       = $request->nomor_identitas;
 
-        return redirect()->route('owner.operator')->with('success', 'Data operator berhasil diperbarui!');
+                if ($newFotoIdentitas) {
+                    $operator->foto_identitas = $newFotoIdentitas;
+                }
+                if ($newFotoDiri) {
+                    $operator->foto_diri = $newFotoDiri;
+                }
+
+                $operator->save();
+
+                if ($operator->user_id) {
+                    $user = User::find($operator->user_id);
+                    if ($user) {
+                        $user->name   = $request->nama_lengkap;
+                        $user->email  = $request->email;
+                        $user->no_tel = $request->no_tel;
+                        if ($request->filled('password')) {
+                            $user->password = Hash::make($request->password);
+                        }
+                        $user->save();
+                    }
+                }
+            });
+        } catch (\Throwable $e) {
+            if ($newFotoIdentitas && Storage::disk('public')->exists($newFotoIdentitas)) {
+                Storage::disk('public')->delete($newFotoIdentitas);
+            }
+            if ($newFotoDiri && Storage::disk('public')->exists($newFotoDiri)) {
+                Storage::disk('public')->delete($newFotoDiri);
+            }
+            throw $e;
+        }
+
+        if ($newFotoIdentitas && $oldFotoIdentitas && $oldFotoIdentitas !== $newFotoIdentitas) {
+            if (Storage::disk('public')->exists($oldFotoIdentitas)) {
+                Storage::disk('public')->delete($oldFotoIdentitas);
+            }
+        }
+        if ($newFotoDiri && $oldFotoDiri && $oldFotoDiri !== $newFotoDiri) {
+            if (Storage::disk('public')->exists($oldFotoDiri)) {
+                Storage::disk('public')->delete($oldFotoDiri);
+            }
+        }
+
+        return redirect()->route('owner.operator')
+            ->with('success', 'Data operator berhasil diperbarui!');
     }
 
     // 7. Hapus Akun Operator dari Database
@@ -271,13 +519,27 @@ class ownerController extends Controller
     {
         $operator = Operator::findOrFail($id);
 
-        if ($operator->foto) {
-            Storage::disk('public')->delete($operator->foto);
+        $fotoIdentitas = $operator->foto_identitas;
+        $fotoDiri      = $operator->foto_diri;
+        $userId        = $operator->user_id;
+
+        DB::transaction(function () use ($operator, $userId) {
+            $operator->delete();
+
+            if ($userId) {
+                User::where('id', $userId)->delete();
+            }
+        });
+
+        if ($fotoIdentitas && Storage::disk('public')->exists($fotoIdentitas)) {
+            Storage::disk('public')->delete($fotoIdentitas);
+        }
+        if ($fotoDiri && Storage::disk('public')->exists($fotoDiri)) {
+            Storage::disk('public')->delete($fotoDiri);
         }
 
-        $operator->delete();
-
-        return redirect()->route('owner.operator')->with('success', 'Akun operator berhasil dihapus secara permanen!');
+        return redirect()->route('owner.operator')
+            ->with('success', 'Akun operator berhasil dihapus secara permanen!');
     }
 
     // ================= LAPORAN, PENGATURAN & PROFIL =================

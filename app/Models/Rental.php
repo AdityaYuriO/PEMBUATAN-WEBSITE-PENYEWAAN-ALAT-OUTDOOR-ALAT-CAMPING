@@ -55,4 +55,9 @@ class Rental extends Model
     public function Transaksi() {
         return $this->hasMany(Transaksi::class);
     }
+    public function operators()
+{
+    return $this->hasMany(Operator::class, 'rental_id');
+}
+
 }

@@ -279,8 +279,8 @@
                     </a>
 
                     <!-- Kelola Alat -->
-                    @php $isAlat = request()->routeIs('owner.alat*'); @endphp
-                    <a href="{{ Route::has('owner.alat') ? route('owner.alat') : '#' }}"
+                    @php $isAlat = request()->routeIs('owner.operator'); @endphp
+                    <a href="{{ Route::has('owner.operator') ? route('owner.operator') : '#' }}"
                        class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition {{ $isAlat ? $activeClass : $inactiveClass }}">
                         @if($isAlat) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                         <span class="flex items-center gap-3 min-w-0">
@@ -293,7 +293,6 @@
                             <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-white/20 text-white shrink-0">{{ $totalAlat > 99 ? '99+' : $totalAlat }}</span>
                         @endif
                     </a>
-
                     <!-- Ulasan & Rating -->
                     @php $isUlasan = request()->routeIs('owner.ulasan*'); @endphp
                     <a href="{{ Route::has('owner.ulasan') ? route('owner.ulasan') : '#' }}"

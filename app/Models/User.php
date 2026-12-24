@@ -52,6 +52,11 @@ class User extends Authenticatable
     public function produkdiskusi() {
         return $this->hasMany(produkDiskusi::class);
     }
+    public function operator()
+{
+    return $this->hasOne(Operator::class, 'user_id');
+}
+
 
     public function komplain() {
         return $this->hasMany(komplain::class);
