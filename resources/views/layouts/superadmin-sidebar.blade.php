@@ -137,7 +137,7 @@
                 </a>
 
                 <!-- Pembayaran Midtrans -->
-                @php $isPayments = request()->routeIs('superadmin.payments*'); @endphp
+                {{-- @php $isPayments = request()->routeIs('superadmin.payments*'); @endphp
                 <a href="{{ Route::has('superadmin.payments') ? route('superadmin.payments') : '#' }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPayments ? $activeClass : $inactiveClass }}">
                     @if($isPayments) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
@@ -145,9 +145,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
                     </svg>
                     <span class="truncate">Payments Midtrans</span>
-                </a>
+                </a> --}}
 
-                <!-- Transaksi & Denda -->
+                <!-- Riwayat Transaksi -->
                 @php $isTransaksi = request()->routeIs('superadmin.transaksi*'); @endphp
                 <a href="{{ Route::has('superadmin.transaksi') ? route('superadmin.transaksi') : '#' }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isTransaksi ? $activeClass : $inactiveClass }}">
@@ -155,7 +155,7 @@
                     <svg class="w-[18px] h-[18px] shrink-0 {{ $isTransaksi ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
                     </svg>
-                    <span class="truncate">Transaksi & Denda</span>
+                    <span class="truncate">Riwayat Transaksi</span>
                 </a>
 
                 <!-- Laporan -->
@@ -189,10 +189,8 @@
                 </a>
 
                 <!-- Verifikasi Mitra -->
-            @php $isVerifikasi = request()->routeIs('superAdmin.verifikasiMitra', 'superAdmin.detailMitra'); @endphp
-            <a href="{{ route('superAdmin.verifikasiMitra') }}"
-
-
+                @php $isVerifikasi = request()->routeIs('superAdmin.verifikasiMitra', 'superAdmin.detailMitra'); @endphp
+                <a href="{{ route('superAdmin.verifikasiMitra') }}"
                    class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition {{ $isVerifikasi ? $activeClass : $inactiveClass }}">
                     @if($isVerifikasi) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                     <span class="flex items-center gap-3 min-w-0">
@@ -258,9 +256,8 @@
                 </a> --}}
 
                 <!-- Paket & Langganan -->
-               <!-- Paket & Langganan -->
-            @php $isPaket = request()->routeIs('superAdmin.paketLangganan', 'superAdmin.tambahPaket', 'superAdmin.editPaket'); @endphp
-            <a href="{{ route('superAdmin.paketLangganan') }}"
+                @php $isPaket = request()->routeIs('superAdmin.paketLangganan', 'superAdmin.tambahPaket', 'superAdmin.editPaket'); @endphp
+                <a href="{{ route('superAdmin.paketLangganan') }}"
                    class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPaket ? $activeClass : $inactiveClass }}">
                     @if($isPaket) <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-rimba-coral"></span> @endif
                     <svg class="w-[18px] h-[18px] shrink-0 {{ $isPaket ? 'text-rimba-coral' : 'opacity-80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
