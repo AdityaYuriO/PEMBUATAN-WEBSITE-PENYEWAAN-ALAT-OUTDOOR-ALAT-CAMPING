@@ -8,11 +8,13 @@ use App\Http\Controllers\Auth\loginController;
 use App\Http\Controllers\Auth\registrasiController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerDendaController;
+use App\Http\Controllers\CustomerKomplainController;
 use App\Http\Controllers\KatalogMitraController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OwnerAlatController;
 use App\Http\Controllers\OwnerDendaController;
+use App\Http\Controllers\OwnerKomplainDiskusiController;
 use App\Http\Controllers\OwnerLanggananController;
 use App\Http\Controllers\OwnerLaporanController;
 use App\Http\Controllers\OwnerPenarikanController;
@@ -21,14 +23,14 @@ use App\Http\Controllers\OwnerTransaksiController;
 use App\Http\Controllers\OwnerUlasanController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\SuperAdminLaporanController;
 use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\customerController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\superAdminController;
-use App\Http\Controllers\CustomerKomplainController;
-use App\Http\Controllers\OwnerKomplainDiskusiController;
+use App\Http\Controllers\SuperAdminTransaksiController;
 
 // =========================================================================
 // 1. AUTENTIKASI & LUPA SANDI
@@ -113,6 +115,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pesanan/{kode}/cek-status', [PesananController::class, 'cekStatus'])->name('pesanan.cek-status');
     Route::post('/pesanan/{kode}/batal', [PesananController::class, 'batalkan'])->name('pesanan.batal');
 
+    // Komplain Pesanan Customer
+    Route::post('/pesanan/{kode}/komplain', [CustomerKomplainController::class, 'store'])->name('pesanan.komplain.store');
+    Route::post('/pesanan/{kode}/komplain/{komplainId}/selesai', [CustomerKomplainController::class, 'selesaikan'])->name('pesanan.komplain.selesai');
+    Route::post('/pesanan/{kode}/komplain/{komplainId}/eskalasi', [CustomerKomplainController::class, 'eskalasi'])->name('pesanan.komplain.eskalasi');
+
     // Pembayaran & Konfirmasi Manual (legacy)
     Route::post('/pembayaran/simpan', [PaymentController::class, 'store'])->name('pembayaran.store');
     Route::get('/konfirmasi', [PaymentController::class, 'halamanKonfirmasiPengunjung'])->name('halaman.konfirmasi');
@@ -186,7 +193,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/rekening', [OwnerPengaturanController::class, 'updateRekening'])->name('owner.pengaturan.rekening');
     });
 
-    // Transaksi & Serah Terima Owner
+    // Transaksi & Operasional Owner
     Route::prefix('owner')->group(function () {
         Route::get('/transaksi', [OwnerTransaksiController::class, 'index'])->name('owner.transaksi');
         Route::get('/transaksi/{id}', [OwnerTransaksiController::class, 'show'])->name('owner.transaksi.detail');
@@ -203,10 +210,18 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/denda/{id}/lunas', [OwnerDendaController::class, 'tandaiLunas'])->name('owner.denda.lunas');
         Route::post('/denda/{id}/batal', [OwnerDendaController::class, 'batalkan'])->name('owner.denda.batal');
 
-        // Ulasan & Rating Owner (BARU)
+        // Ulasan & Rating Owner
         Route::get('/ulasan', [OwnerUlasanController::class, 'index'])->name('owner.ulasan');
         Route::post('/ulasan/{id}/balas', [OwnerUlasanController::class, 'balas'])->name('owner.ulasan.balas');
         Route::delete('/ulasan/{id}/balas', [OwnerUlasanController::class, 'hapusBalasan'])->name('owner.ulasan.balas.hapus');
+
+        // Komplain & Diskusi Owner
+        Route::get('/komplain', [OwnerKomplainDiskusiController::class, 'index'])->name('owner.komplain');
+        Route::post('/komplain/{id}/tanggapi', [OwnerKomplainDiskusiController::class, 'tanggapiKomplain'])->name('owner.komplain.tanggapi');
+        Route::post('/komplain/{id}/selesai', [OwnerKomplainDiskusiController::class, 'selesaikanKomplain'])->name('owner.komplain.selesai');
+        Route::post('/komplain/{id}/eskalasi', [OwnerKomplainDiskusiController::class, 'eskalasiAdmin'])->name('owner.komplain.eskalasi');
+        Route::post('/diskusi/{id}/balas', [OwnerKomplainDiskusiController::class, 'balasDiskusi'])->name('owner.diskusi.balas');
+        Route::delete('/diskusi/{id}', [OwnerKomplainDiskusiController::class, 'hapusDiskusi'])->name('owner.diskusi.hapus');
 
         // Laporan Keuangan & Export CSV
         Route::get('/laporan-keuangan', [OwnerLaporanController::class, 'index'])->name('owner.laporan');
@@ -263,7 +278,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/halaman/superAdmin/owner-langganan', [superAdminController::class, 'storeOwnerLangganan'])->name('superAdmin.storeOwnerLangganan');
     Route::patch('/halaman/superAdmin/owner-langganan/{id}/toggle', [superAdminController::class, 'toggleOwnerLangganan'])->name('superAdmin.toggleOwnerLangganan');
 
-    // Penarikan Dana (SuperAdmin — dipisah URL-nya agar tidak bentrok dengan Owner)
+    // Penarikan Dana (SuperAdmin)
     Route::prefix('halaman/superAdmin/penarikan')->group(function () {
         Route::get('/', [superAdminController::class, 'penarikan'])->name('superadmin.penarikan');
         Route::post('/{id}/proses', [superAdminController::class, 'prosesPenarikan'])->name('superadmin.penarikan.proses');
@@ -271,14 +286,15 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/{id}/tolak', [superAdminController::class, 'tolakPenarikan'])->name('superadmin.penarikan.tolak');
     });
 
-    // Pengaturan Sistem, Laporan & Audit Log
+    // Laporan Keuangan Platform & Export CSV
+    Route::get('/halaman/superAdmin/laporan', [SuperAdminLaporanController::class, 'index'])->name('superadmin.laporan');
+    Route::get('/halaman/superAdmin/laporan/export', [SuperAdminLaporanController::class, 'exportCsv'])->name('superadmin.laporan.export');
+
+    // Pengaturan Sistem & Audit Log
     Route::get('/pengaturan/sistem', [superAdminController::class, 'pengaturanSistem'])->name('pengaturan.sistem');
     Route::put('/pengaturan/sistem/update', [superAdminController::class, 'updatePengaturanSistem'])->name('update.pengaturan.sistem');
     Route::post('/cek-koneksi', [superAdminController::class, 'cekKoneksiPembayaran'])->name('cek.koneksi.pembayaran');
     Route::get('/halaman/superAdmin/pengaturan-sistem', [superAdminController::class, 'pengaturanSistem'])->name('superadmin.pengaturan');
-    Route::get('/halaman/superAdmin/laporan', [superAdminController::class, 'laporan'])->name('superadmin.laporan');
-    Route::get('/halaman/superAdmin/payments', [superAdminController::class, 'payments'])->name('superadmin.payments');
-    Route::get('/halaman/superAdmin/transaksi', [superAdminController::class, 'transaksi'])->name('superadmin.transaksi');
     Route::get('/halaman/superAdmin/audit-log', [superAdminController::class, 'auditLog'])->name('superadmin.audit');
 
     // Kategori (diletakkan paling bawah dengan whereNumber agar tidak menabrak route lain)
@@ -291,16 +307,9 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/{id}', [superAdminController::class, 'destroyKategori'])->whereNumber('id')->name('destroy.kategori');
     Route::post('/{id}/restore', [superAdminController::class, 'restoreKategori'])->whereNumber('id')->name('restore.kategori');
 });
-
-// Komplain Pesanan Customer
-    Route::post('/pesanan/{kode}/komplain', [CustomerKomplainController::class, 'store'])->name('pesanan.komplain.store');
-    Route::post('/pesanan/{kode}/komplain/{komplainId}/selesai', [CustomerKomplainController::class, 'selesaikan'])->name('pesanan.komplain.selesai');
-    Route::post('/pesanan/{kode}/komplain/{komplainId}/eskalasi', [CustomerKomplainController::class, 'eskalasi'])->name('pesanan.komplain.eskalasi');
-
-    // Komplain & Diskusi Owner
-        Route::get('/komplain', [OwnerKomplainDiskusiController::class, 'index'])->name('owner.komplain');
-        Route::post('/komplain/{id}/tanggapi', [OwnerKomplainDiskusiController::class, 'tanggapiKomplain'])->name('owner.komplain.tanggapi');
-        Route::post('/komplain/{id}/selesai', [OwnerKomplainDiskusiController::class, 'selesaikanKomplain'])->name('owner.komplain.selesai');
-        Route::post('/komplain/{id}/eskalasi', [OwnerKomplainDiskusiController::class, 'eskalasiAdmin'])->name('owner.komplain.eskalasi');
-        Route::post('/diskusi/{id}/balas', [OwnerKomplainDiskusiController::class, 'balasDiskusi'])->name('owner.diskusi.balas');
-        Route::delete('/diskusi/{id}', [OwnerKomplainDiskusiController::class, 'hapusDiskusi'])->name('owner.diskusi.hapus');
+// Riwayat Transaksi (Audit Lintas Mitra)
+    Route::prefix('halaman/superAdmin/transaksi')->group(function () {
+        Route::get('/', [SuperAdminTransaksiController::class, 'index'])->name('superadmin.transaksi');
+        Route::get('/export', [SuperAdminTransaksiController::class, 'exportCsv'])->name('superadmin.transaksi.export');
+        Route::get('/{id}', [SuperAdminTransaksiController::class, 'show'])->whereNumber('id')->name('superadmin.transaksi.show');
+    });
