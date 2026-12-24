@@ -153,7 +153,7 @@
                                             </a>
                                         @endif
                                         <div class="min-w-0">
-                                            <span class="inline-flex px-2 py-0.5 rounded-md border text-[10px] font-extrabold {{ $d->tipe_meta['badge'] }}">
+                                            <span class="inline-flex px-2 py-0.5 rounded-2xl border text-[10px] font-extrabold {{ $d->tipe_meta['badge'] }}">
                                                 {{ $d->tipe_meta['label'] }}
                                             </span>
                                             <p class="text-slate-700 mt-1 leading-relaxed whitespace-pre-line">{{ $d->deskripsi }}</p>
@@ -280,7 +280,7 @@
 
                 <div class="grid grid-cols-2 gap-3 pt-2">
                     <button type="button" onclick="tutupModal('modalTambahDenda')"
-                            class="h-11 rounded-xl bg-rimba-cream hover:bg-[#EAE6D3] text-rimba-primary font-extrabold cursor-pointer">
+                            class="h-11 rounded-xl bg-rimba-cream hover:bg-[#E2E8F0] text-rimba-primary font-extrabold cursor-pointer">
                         Batal
                     </button>
                     <button type="submit"
@@ -344,7 +344,7 @@
 
                 <div class="grid grid-cols-2 gap-3 pt-2">
                     <button type="button" onclick="tutupModal('modalEditDenda')"
-                            class="h-11 rounded-xl bg-rimba-cream hover:bg-[#EAE6D3] text-rimba-primary font-extrabold cursor-pointer">
+                            class="h-11 rounded-xl bg-rimba-cream hover:bg-[#E2E8F0] text-rimba-primary font-extrabold cursor-pointer">
                         Batal
                     </button>
                     <button type="submit"

@@ -17,12 +17,12 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
                         }
                     }
                 }
@@ -30,7 +30,7 @@
         }
     </script>
 </head>
-<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden">
+<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('layouts.superadmin-sidebar')
 
@@ -60,42 +60,42 @@
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="name" class="block font-semibold text-stone-700">Nama Paket</label>
                         <input type="text" id="name" name="name" value="{{ old('name', $paket->name) }}" required
-                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            class="w-full h-10 px-3 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         @error('name') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="harga_bulanan" class="block font-semibold text-stone-700">Harga Bulanan (Rp)</label>
                         <input type="number" step="0.01" min="0" id="harga_bulanan" name="harga_bulanan" value="{{ old('harga_bulanan', (float) $paket->harga_bulanan) }}" required
-                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            class="w-full h-10 px-3 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         @error('harga_bulanan') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="komisi" class="block font-semibold text-stone-700">Komisi Transaksi (%)</label>
                         <input type="number" step="0.01" min="0" max="100" id="komisi" name="komisi" value="{{ old('komisi', (float) $paket->komisi) }}" required
-                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            class="w-full h-10 px-3 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         @error('komisi') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="max_produk" class="block font-semibold text-stone-700">Maksimal Produk</label>
                         <input type="text" id="max_produk" name="max_produk" value="{{ old('max_produk', $paket->max_produk) }}" required
-                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            class="w-full h-10 px-3 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         @error('max_produk') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="space-y-1.5">
                         <label for="slot_iklan" class="block font-semibold text-stone-700">Slot Iklan</label>
                         <input type="text" id="slot_iklan" name="slot_iklan" value="{{ old('slot_iklan', $paket->slot_iklan) }}" required
-                            class="w-full h-10 px-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            class="w-full h-10 px-3 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         @error('slot_iklan') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="lencana" class="block font-semibold text-stone-700">Lencana Unggulan</label>
                         <select id="lencana" name="lencana" required
-                            class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                            class="w-full h-10 px-3 rounded-2xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                             <option value="tidak" {{ old('lencana', $paket->lencana) === 'tidak' ? 'selected' : '' }}>Tidak</option>
                             <option value="aktif" {{ old('lencana', $paket->lencana) === 'aktif' ? 'selected' : '' }}>Aktif</option>
                         </select>
@@ -105,16 +105,16 @@
                     <div class="space-y-1.5 sm:col-span-2">
                         <label for="fitur" class="block font-semibold text-stone-700">Daftar Fitur (1 fitur per baris)</label>
                         <textarea id="fitur" name="fitur" rows="5" required
-                            class="w-full p-3 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">{{ old('fitur', implode("\n", $paket->fitur ?? [])) }}</textarea>
+                            class="w-full p-3 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">{{ old('fitur', implode("\n", $paket->fitur ?? [])) }}</textarea>
                         @error('fitur') <p class="text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-100">
-                    <a href="{{ route('superAdmin.paketLangganan') }}" class="h-9 px-4 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 inline-flex items-center font-semibold text-stone-700">
+                    <a href="{{ route('superAdmin.paketLangganan') }}" class="h-9 px-4 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 inline-flex items-center font-semibold text-stone-700">
                         Batal
                     </a>
-                    <button type="submit" class="h-9 px-5 rounded-lg bg-rimba-primary hover:bg-rimba-dark font-semibold text-white cursor-pointer">
+                    <button type="submit" class="h-9 px-5 rounded-2xl bg-rimba-primary hover:bg-rimba-dark font-semibold text-white cursor-pointer">
                         Simpan Perubahan
                     </button>
                 </div>

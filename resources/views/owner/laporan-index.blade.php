@@ -154,10 +154,10 @@
                 </div>
                 <div class="flex items-center gap-3 text-[11px] font-bold text-slate-600">
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-rimba-primary"></span> Sewa Bersih
+                        <span class="w-2.5 h-2.5 rounded-2xl bg-rimba-primary"></span> Sewa Bersih
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-rimba-coral"></span> Denda Lunas
+                        <span class="w-2.5 h-2.5 rounded-2xl bg-rimba-coral"></span> Denda Lunas
                     </span>
                 </div>
             </div>
@@ -188,7 +188,7 @@
                     @foreach ($topAlats as $idx => $alat)
                         <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/60">
                             <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-6 h-6 rounded-lg {{ $idx === 0 ? 'bg-rimba-coral text-white' : 'bg-rimba-soft text-rimba-primary' }} text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                                <span class="w-6 h-6 rounded-2xl {{ $idx === 0 ? 'bg-rimba-coral text-white' : 'bg-rimba-soft text-rimba-primary' }} text-[11px] font-extrabold flex items-center justify-center shrink-0">
                                     {{ $idx + 1 }}
                                 </span>
                                 @if ($alat->foto_url)
@@ -334,14 +334,14 @@
                             {
                                 label: 'Sewa Bersih',
                                 data: @json($chart['sewa']),
-                                backgroundColor: '#1C422E',
+                                backgroundColor: '#1565D8',
                                 borderRadius: 6,
                                 maxBarThickness: 28,
                             },
                             {
                                 label: 'Denda Lunas',
                                 data: @json($chart['denda']),
-                                backgroundColor: '#DC765B',
+                                backgroundColor: '#1565D8',
                                 borderRadius: 6,
                                 maxBarThickness: 28,
                             }

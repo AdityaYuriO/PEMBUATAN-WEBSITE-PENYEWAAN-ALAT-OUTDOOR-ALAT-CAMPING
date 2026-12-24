@@ -83,7 +83,7 @@
                                     <input type="checkbox" class="w-4 h-4 accent-rimba-primary rounded">
                                     <span>{{ $it->nama_produk }}</span>
                                 </span>
-                                <span class="px-2.5 py-0.5 rounded-lg bg-rimba-soft text-rimba-primary font-extrabold">{{ $it->jumlah }} unit</span>
+                                <span class="px-2.5 py-0.5 rounded-2xl bg-rimba-soft text-rimba-primary font-extrabold">{{ $it->jumlah }} unit</span>
                             </label>
                         @endforeach
                     </div>

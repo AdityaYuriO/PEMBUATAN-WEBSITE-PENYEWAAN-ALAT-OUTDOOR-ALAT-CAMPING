@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -64,7 +64,7 @@
         }
     </style>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
 
 @php
     $owner   = $rental->owner ?? null;
@@ -258,7 +258,7 @@
             @if (session('success'))
                 <div data-flash class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-sm print:hidden">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
+                        <span class="w-6 h-6 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
                         <span>{{ session('success') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-extrabold cursor-pointer">✕</button>
@@ -267,7 +267,7 @@
             @if (session('error'))
                 <div data-flash class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-sm print:hidden">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
+                        <span class="w-6 h-6 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
                         <span>{{ session('error') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 font-extrabold cursor-pointer">✕</button>
@@ -359,7 +359,7 @@
 
                             <!-- Kode Rental & ID -->
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 font-medium">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xl bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
                                     <span>{{ $rental->kode_rental ?: '-' }}</span>
                                     @if ($rental->kode_rental)
                                         <button type="button" data-copy="{{ $rental->kode_rental }}"
@@ -463,7 +463,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pembayaran Tertunda</p>
-                        <span class="w-7 h-7 rounded-lg bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0">
+                        <span class="w-7 h-7 rounded-2xl bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
@@ -483,7 +483,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tanggal Bergabung</p>
-                        <span class="w-7 h-7 rounded-lg bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
+                        <span class="w-7 h-7 rounded-2xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
@@ -526,7 +526,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                     Profil Owner &amp; Dokumen
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold {{ $berkasTerisi === $totalBerkas ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                    <span class="px-1.5 py-0.5 rounded-2xl text-[10px] font-extrabold {{ $berkasTerisi === $totalBerkas ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
                         {{ $berkasTerisi }}/{{ $totalBerkas }}
                     </span>
                 </button>
@@ -565,7 +565,7 @@
                                     <p class="text-sm font-extrabold text-slate-900 font-mono">{{ $rental->kode_rental ?: '-' }}</p>
                                     @if ($rental->kode_rental)
                                         <button type="button" data-copy="{{ $rental->kode_rental }}"
-                                                class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
+                                                class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
                                             Salin
                                         </button>
                                     @endif
@@ -577,7 +577,7 @@
                                     @if ($rental->email)
                                         <a href="mailto:{{ $rental->email }}" class="text-sm font-semibold text-rimba-primary hover:underline break-all">{{ $rental->email }}</a>
                                         <button type="button" data-copy="{{ $rental->email }}"
-                                                class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
+                                                class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
                                             Salin
                                         </button>
                                     @else
@@ -616,7 +616,7 @@
                                                 data-lightbox-src="{{ $logoUrl }}"
                                                 data-lightbox-download="{{ $logoUrl }}"
                                                 data-lightbox-title="Logo Usaha — {{ $rental->nama_usaha }}"
-                                                class="lightbox-trigger px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-bold text-slate-600 transition shrink-0 cursor-pointer print:hidden">
+                                                class="lightbox-trigger px-3 py-1.5 rounded-2xl border border-slate-200 bg-white hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-bold text-slate-600 transition shrink-0 cursor-pointer print:hidden">
                                             Preview
                                         </button>
                                     @endif
@@ -644,12 +644,12 @@
                             <div class="flex flex-wrap items-center gap-2 print:hidden">
                                 @if ($dirUrl)
                                     <a href="{{ $dirUrl }}" target="_blank" rel="noopener"
-                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-[11px] font-bold hover:bg-slate-50 transition">
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold hover:bg-slate-50 transition">
                                         Rute ↗
                                     </a>
                                 @endif
                                 <a href="{{ $mapsUrl }}" target="_blank" rel="noopener"
-                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rimba-soft text-rimba-primary text-[11px] font-extrabold hover:bg-rimba-primary hover:text-white transition">
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-rimba-soft text-rimba-primary text-[11px] font-extrabold hover:bg-rimba-primary hover:text-white transition">
                                     Buka di Google Maps
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -685,7 +685,7 @@
                             </div>
                             @if ($alamatTokoFull)
                                 <button type="button" data-copy="{{ $alamatTokoFull }}" data-copy-msg="Alamat lengkap disalin!"
-                                        class="copy-btn px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer shrink-0 print:hidden">
+                                        class="copy-btn px-2.5 py-1 rounded-2xl border border-slate-200 bg-white text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer shrink-0 print:hidden">
                                     Salin
                                 </button>
                             @endif
@@ -700,7 +700,7 @@
                                 </div>
                                 @if ($rental->lintang)
                                     <button type="button" data-copy="{{ $rental->lintang }}"
-                                            class="copy-btn px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer shrink-0 print:hidden">
+                                            class="copy-btn px-2.5 py-1 rounded-2xl border border-slate-200 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer shrink-0 print:hidden">
                                         Salin
                                     </button>
                                 @endif
@@ -712,7 +712,7 @@
                                 </div>
                                 @if ($rental->bujur)
                                     <button type="button" data-copy="{{ $rental->bujur }}"
-                                            class="copy-btn px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer shrink-0 print:hidden">
+                                            class="copy-btn px-2.5 py-1 rounded-2xl border border-slate-200 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer shrink-0 print:hidden">
                                         Salin
                                     </button>
                                 @endif
@@ -772,7 +772,7 @@
 
                             <!-- Tombol Sembunyikan / Tampilkan Rekening -->
                             <button type="button" id="toggleBankPrivacy" title="Sembunyikan/tampilkan nomor rekening"
-                                    class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:text-rimba-primary text-slate-500 flex items-center justify-center transition cursor-pointer shrink-0 print:hidden">
+                                    class="w-8 h-8 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:text-rimba-primary text-slate-500 flex items-center justify-center transition cursor-pointer shrink-0 print:hidden">
                                 <svg id="iconEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -786,7 +786,7 @@
                         <!-- Visual Kartu Bank -->
                         <div class="rounded-2xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-5 text-white shadow-md relative overflow-hidden">
                             <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-white/10"></div>
-                            <div class="absolute right-6 top-5 w-8 h-6 rounded-md border border-amber-200/50 bg-amber-200/20"></div>
+                            <div class="absolute right-6 top-5 w-8 h-6 rounded-2xl border border-amber-200/50 bg-amber-200/20"></div>
 
                             <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rimba-cream/75">Bank Tujuan</p>
                             <p class="text-lg font-extrabold tracking-wide mt-0.5">{{ $rental->nama_bank ?: '-' }}</p>
@@ -795,7 +795,7 @@
                                 <p class="bank-sensitive text-base sm:text-lg font-extrabold font-mono tracking-wider truncate">{{ $rental->nomor_rekening ?: '-' }}</p>
                                 @if ($rental->nomor_rekening)
                                     <button type="button" data-copy="{{ $rental->nomor_rekening }}"
-                                            class="copy-btn px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition cursor-pointer shrink-0 print:hidden">
+                                            class="copy-btn px-2.5 py-1 rounded-2xl bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition cursor-pointer shrink-0 print:hidden">
                                         Salin
                                     </button>
                                 @endif
@@ -898,7 +898,7 @@
                                 <button type="button"
                                         @if ($currentStatus === 'aktif') disabled @else data-open-status-modal data-status="aktif" data-action="{{ route('status.aktif', $rental->id) }}" @endif
                                         class="w-full group flex items-center gap-3 p-3 rounded-xl border text-left transition {{ $currentStatus === 'aktif' ? 'border-emerald-300 bg-emerald-50/70 cursor-default opacity-90' : 'border-emerald-200/80 bg-white hover:bg-emerald-50 hover:border-emerald-300 cursor-pointer' }}">
-                                    <span class="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-600 flex items-center justify-center shrink-0 transition">
+                                    <span class="w-8 h-8 rounded-2xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shrink-0 transition">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                         </svg>
@@ -916,7 +916,7 @@
                                 <button type="button"
                                         @if ($currentStatus === 'non-aktif') disabled @else data-open-status-modal data-status="non-aktif" data-action="{{ route('status.nonaktif', $rental->id) }}" @endif
                                         class="w-full group flex items-center gap-3 p-3 rounded-xl border text-left transition {{ $currentStatus === 'non-aktif' ? 'border-slate-300 bg-slate-100/80 cursor-default opacity-90' : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 cursor-pointer' }}">
-                                    <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-200/80 text-slate-600 flex items-center justify-center shrink-0 transition">
+                                    <span class="w-8 h-8 rounded-2xl bg-slate-100 group-hover:bg-slate-200/80 text-slate-600 flex items-center justify-center shrink-0 transition">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                         </svg>
@@ -934,7 +934,7 @@
                                 <button type="button"
                                         @if ($currentStatus === 'banned') disabled @else data-open-status-modal data-status="banned" data-action="{{ route('status.banned', $rental->id) }}" @endif
                                         class="w-full group flex items-center gap-3 p-3 rounded-xl border text-left transition {{ $currentStatus === 'banned' ? 'border-rose-300 bg-rose-50/70 cursor-default opacity-90' : 'border-rose-200/80 bg-white hover:bg-rose-50 hover:border-rose-300 cursor-pointer' }}">
-                                    <span class="w-8 h-8 rounded-lg bg-rose-100/80 text-rose-600 flex items-center justify-center shrink-0 transition">
+                                    <span class="w-8 h-8 rounded-2xl bg-rose-100/80 text-rose-600 flex items-center justify-center shrink-0 transition">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                                         </svg>
@@ -999,7 +999,7 @@
 
                             @if ($ownerWa)
                                 <a href="https://wa.me/{{ $ownerWa }}" target="_blank" rel="noopener"
-                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rimba-soft text-rimba-primary hover:bg-rimba-primary hover:text-white text-[11px] font-extrabold transition print:hidden">
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-rimba-soft text-rimba-primary hover:bg-rimba-primary hover:text-white text-[11px] font-extrabold transition print:hidden">
                                     Chat WhatsApp ↗
                                 </a>
                             @endif
@@ -1044,7 +1044,7 @@
                                             <a href="https://wa.me/{{ $ownerWa }}" target="_blank" rel="noopener" class="text-[11px] font-bold text-rimba-coral hover:underline print:hidden">WhatsApp</a>
                                         @endif
                                         <button type="button" data-copy="{{ $owner->no_tel }}"
-                                                class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
+                                                class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
                                             Salin
                                         </button>
                                     @endif
@@ -1056,7 +1056,7 @@
                                     @if ($owner?->email)
                                         <a href="mailto:{{ $owner->email }}" class="text-sm font-semibold text-rimba-primary hover:underline break-all">{{ $owner->email }}</a>
                                         <button type="button" data-copy="{{ $owner->email }}"
-                                                class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
+                                                class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary hover:border-rimba-primary/40 transition cursor-pointer print:hidden">
                                             Salin
                                         </button>
                                     @else
@@ -1175,7 +1175,7 @@
                                             File tidak dapat dimuat
                                         </div>
                                         <span class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/35 flex items-center justify-center transition print:hidden">
-                                            <span class="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-lg bg-white/95 text-[11px] font-extrabold text-slate-900 shadow-sm transition">
+                                            <span class="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-2xl bg-white/95 text-[11px] font-extrabold text-slate-900 shadow-sm transition">
                                                 Perbesar / Putar
                                             </span>
                                         </span>
@@ -1235,20 +1235,20 @@
 
                 <div class="flex items-center gap-1.5">
                     <button type="button" id="lbRotateLeft" title="Putar kiri 90°"
-                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer transition">↺</button>
+                            class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer transition">↺</button>
                     <button type="button" id="lbRotateRight" title="Putar kanan 90°"
-                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer transition">↻</button>
+                            class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer transition">↻</button>
                     <button type="button" id="lbZoomOut" title="Perkecil"
-                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-extrabold cursor-pointer transition">−</button>
+                            class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-extrabold cursor-pointer transition">−</button>
                     <span id="lbZoomLabel" class="text-[11px] font-mono font-bold text-slate-500 w-10 text-center">100%</span>
                     <button type="button" id="lbZoomIn" title="Perbesar"
-                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-extrabold cursor-pointer transition">+</button>
+                            class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 flex items-center justify-center text-sm font-extrabold cursor-pointer transition">+</button>
                     <button type="button" id="lbReset" title="Reset tampilan"
-                            class="px-2.5 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer transition">Reset</button>
+                            class="px-2.5 h-8 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer transition">Reset</button>
                     <a id="lbDownload" href="#" download target="_blank" rel="noopener" title="Unduh file"
-                       class="px-2.5 h-8 rounded-lg bg-rimba-soft hover:bg-rimba-primary text-rimba-primary hover:text-white inline-flex items-center text-[10px] font-extrabold transition">Unduh</a>
+                       class="px-2.5 h-8 rounded-2xl bg-rimba-soft hover:bg-rimba-primary text-rimba-primary hover:text-white inline-flex items-center text-[10px] font-extrabold transition">Unduh</a>
                     <button type="button" id="lightboxClose" title="Tutup (Esc)"
-                            class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white flex items-center justify-center font-bold cursor-pointer transition ml-1">✕</button>
+                            class="w-8 h-8 rounded-2xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white flex items-center justify-center font-bold cursor-pointer transition ml-1">✕</button>
                 </div>
             </div>
 
@@ -1284,7 +1284,7 @@
                     </div>
                 </div>
                 <button type="button" id="statusModalClose"
-                        class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer shrink-0">✕</button>
+                        class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer shrink-0">✕</button>
             </div>
 
             <p id="statusModalDesc" class="text-xs text-slate-500 leading-relaxed"></p>
@@ -1589,7 +1589,7 @@
                 const chip = document.createElement('button');
                 chip.type = 'button';
                 chip.textContent = text;
-                chip.className = 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-semibold text-slate-600 transition cursor-pointer';
+                chip.className = 'px-2.5 py-1 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-semibold text-slate-600 transition cursor-pointer';
                 chip.addEventListener('click', () => {
                     statusReasonInput.value = text;
                     updateCharCount();

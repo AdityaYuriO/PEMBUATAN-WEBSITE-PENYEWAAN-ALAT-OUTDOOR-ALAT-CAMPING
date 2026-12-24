@@ -17,15 +17,15 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
                             line: '#E6E2D5',
                             lineSoft: '#EFECE2',
                             muted: '#F3F0E6',
-                            coral: '#DC765B',
+                            coral: '#1565D8',
                             coralHover: '#C86449',
                         }
                     },
@@ -46,7 +46,7 @@
         .animate-toast { animation: toastIn 0.2s ease-out; }
     </style>
 </head>
-<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden selection:bg-rimba-coral selection:text-white">
 
     @php
         $totalPengajuan = $rentals->count();
@@ -66,8 +66,8 @@
             ],
             'aktif' => [
                 'label' => 'Aktif',
-                'class' => 'bg-[#EDF6F0] text-[#1C422E] border-[#C9E2D2]',
-                'dot'   => 'bg-[#2A6041]',
+                'class' => 'bg-[#EDF6F0] text-[#1565D8] border-[#C9E2D2]',
+                'dot'   => 'bg-[#0B4AB8]',
                 'pulse' => false,
             ],
             'banned' => [
@@ -161,7 +161,7 @@
 
             <!-- Flash Alert -->
             @if (session('success'))
-                <div class="js-alert flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#EDF6F0] border border-[#C9E2D2] text-[#1C422E] text-xs font-semibold shadow-2xs">
+                <div class="js-alert flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#EDF6F0] border border-[#C9E2D2] text-[#1565D8] text-xs font-semibold shadow-2xs">
                     <div class="flex items-center gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-rimba-light text-white flex items-center justify-center shrink-0">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
@@ -170,7 +170,7 @@
                         </span>
                         <span>{{ session('success') }}</span>
                     </div>
-                    <button type="button" class="js-close-alert text-[#1C422E]/60 hover:text-[#1C422E] p-1 rounded-lg transition cursor-pointer" aria-label="Tutup">
+                    <button type="button" class="js-close-alert text-[#1565D8]/60 hover:text-[#1565D8] p-1 rounded-2xl transition cursor-pointer" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -188,7 +188,7 @@
                         </span>
                         <span>{{ session('error') }}</span>
                     </div>
-                    <button type="button" class="js-close-alert text-rose-500 hover:text-rose-800 p-1 rounded-lg transition cursor-pointer" aria-label="Tutup">
+                    <button type="button" class="js-close-alert text-rose-500 hover:text-rose-800 p-1 rounded-2xl transition cursor-pointer" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -275,22 +275,22 @@
                     <!-- Segmented Tabs -->
                     <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-rimba-muted self-start overflow-x-auto max-w-full" role="tablist">
                         <button type="button" data-filter="all"
-                                class="js-filter-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-rimba-dark shadow-pill whitespace-nowrap transition cursor-pointer">
+                                class="js-filter-tab px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-rimba-dark shadow-pill whitespace-nowrap transition cursor-pointer">
                             Semua <span class="text-stone-400 font-semibold tabular ml-1">{{ $totalPengajuan }}</span>
                         </button>
                         <button type="button" data-filter="menunggu"
-                                class="js-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer">
+                                class="js-filter-tab px-3 py-1.5 rounded-2xl text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer">
                             Menunggu
-                            <span class="tabular ml-1 px-1.5 py-0.5 rounded-md text-[10px] {{ $jumlahPending > 0 ? 'bg-amber-100 text-amber-800 font-bold' : 'text-stone-400 font-semibold' }}">
+                            <span class="tabular ml-1 px-1.5 py-0.5 rounded-2xl text-[10px] {{ $jumlahPending > 0 ? 'bg-amber-100 text-amber-800 font-bold' : 'text-stone-400 font-semibold' }}">
                                 {{ $jumlahPending }}
                             </span>
                         </button>
                         <button type="button" data-filter="aktif"
-                                class="js-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer">
+                                class="js-filter-tab px-3 py-1.5 rounded-2xl text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer">
                             Aktif <span class="text-stone-400 font-semibold tabular ml-1">{{ $jumlahAktif }}</span>
                         </button>
                         <button type="button" data-filter="banned"
-                                class="js-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer">
+                                class="js-filter-tab px-3 py-1.5 rounded-2xl text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer">
                             Diblokir <span class="text-stone-400 font-semibold tabular ml-1">{{ $jumlahDiblokir }}</span>
                         </button>
                     </div>
@@ -306,7 +306,7 @@
                                    placeholder="Cari usaha, kode, pemilik, kota..."
                                    autocomplete="off"
                                    class="w-full h-9 pl-9 pr-12 rounded-xl bg-[#FAF9F5] border border-rimba-line text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:border-rimba-primary focus:ring-2 focus:ring-rimba-primary/10 transition">
-                            <kbd id="search-kbd" class="hidden sm:inline-flex items-center justify-center px-1.5 h-5 rounded-md bg-white border border-rimba-line text-[10px] font-bold text-stone-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
+                            <kbd id="search-kbd" class="hidden sm:inline-flex items-center justify-center px-1.5 h-5 rounded-2xl bg-white border border-rimba-line text-[10px] font-bold text-stone-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
                             <button type="button"
                                     id="btn-clear-search"
                                     aria-label="Hapus pencarian"
@@ -601,8 +601,8 @@
                 tabs.forEach((tab) => {
                     const active = tab.dataset.filter === activeFilter;
                     tab.className = active
-                        ? 'js-filter-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-rimba-dark shadow-pill whitespace-nowrap transition cursor-pointer'
-                        : 'js-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer';
+                        ? 'js-filter-tab px-3 py-1.5 rounded-2xl text-xs font-bold bg-white text-rimba-dark shadow-pill whitespace-nowrap transition cursor-pointer'
+                        : 'js-filter-tab px-3 py-1.5 rounded-2xl text-xs font-semibold text-stone-500 hover:text-stone-800 whitespace-nowrap transition cursor-pointer';
                 });
 
                 statCards.forEach((card) => {
@@ -710,7 +710,7 @@
 
             // Salin kode rental + toast
             const SVG_COPY = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
-            const SVG_OK   = '<svg class="w-3.5 h-3.5 text-[#2A6041]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+            const SVG_OK   = '<svg class="w-3.5 h-3.5 text-[#0B4AB8]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
 
             document.querySelectorAll('.js-copy').forEach((btn) => {
                 btn.addEventListener('click', (e) => {

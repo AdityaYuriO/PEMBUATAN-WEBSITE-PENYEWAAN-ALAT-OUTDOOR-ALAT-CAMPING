@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -171,7 +171,7 @@
         }
     </style>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
 
 @php
     $totalMitra = $rental->count();
@@ -255,7 +255,7 @@
             @if (session('success'))
                 <div data-flash class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-sm print:hidden">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
+                        <span class="w-6 h-6 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
                         <span>{{ session('success') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-extrabold cursor-pointer">✕</button>
@@ -264,7 +264,7 @@
             @if (session('error'))
                 <div data-flash class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-sm print:hidden">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
+                        <span class="w-6 h-6 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
                         <span>{{ session('error') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 font-extrabold cursor-pointer">✕</button>
@@ -305,7 +305,7 @@
                     <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-white/10"></div>
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[10px] font-bold text-rimba-cream/80 uppercase tracking-wider">Total Mitra</p>
-                        <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                        <span class="w-7 h-7 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4m-9 4v6"/>
                             </svg>
@@ -389,14 +389,14 @@
                     <!-- Toggle Tampilan Tabel / Kartu (Desktop) -->
                     <div class="hidden xl:inline-flex items-center bg-slate-100 p-1 rounded-xl gap-1 print:hidden">
                         <button type="button" data-view-btn="table"
-                                class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                                class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                             Tabel
                         </button>
                         <button type="button" data-view-btn="card"
-                                class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                                class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
                             </svg>
@@ -410,31 +410,31 @@
                     <!-- Tab Status dengan Badge Jumlah -->
                     <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 overflow-x-auto no-scrollbar text-xs font-bold text-slate-600 shrink-0">
                         <button type="button" data-tab="semua" onclick="filterStatus('semua')"
-                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer">
+                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl whitespace-nowrap transition cursor-pointer">
                             <span>Semua</span>
-                            <span class="tab-count px-1.5 py-0.2 rounded-md text-[10px] font-extrabold">{{ $totalMitra }}</span>
+                            <span class="tab-count px-1.5 py-0.2 rounded-2xl text-[10px] font-extrabold">{{ $totalMitra }}</span>
                         </button>
                         <button type="button" data-tab="aktif" onclick="filterStatus('aktif')"
-                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer">
+                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl whitespace-nowrap transition cursor-pointer">
                             <span>Aktif</span>
-                            <span class="tab-count px-1.5 py-0.2 rounded-md text-[10px] font-extrabold">0</span>
+                            <span class="tab-count px-1.5 py-0.2 rounded-2xl text-[10px] font-extrabold">0</span>
                         </button>
                         @if ($rentalPending > 0)
                             <button type="button" data-tab="pending" onclick="filterStatus('pending')"
-                                    class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer">
+                                    class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl whitespace-nowrap transition cursor-pointer">
                                 <span>Pending</span>
-                                <span class="tab-count px-1.5 py-0.2 rounded-md text-[10px] font-extrabold">{{ $rentalPending }}</span>
+                                <span class="tab-count px-1.5 py-0.2 rounded-2xl text-[10px] font-extrabold">{{ $rentalPending }}</span>
                             </button>
                         @endif
                         <button type="button" data-tab="non-aktif" onclick="filterStatus('non-aktif')"
-                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer">
+                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl whitespace-nowrap transition cursor-pointer">
                             <span>Non-Aktif</span>
-                            <span class="tab-count px-1.5 py-0.2 rounded-md text-[10px] font-extrabold">0</span>
+                            <span class="tab-count px-1.5 py-0.2 rounded-2xl text-[10px] font-extrabold">0</span>
                         </button>
                         <button type="button" data-tab="banned" onclick="filterStatus('banned')"
-                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer">
+                                class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl whitespace-nowrap transition cursor-pointer">
                             <span>Banned</span>
-                            <span class="tab-count px-1.5 py-0.2 rounded-md text-[10px] font-extrabold">0</span>
+                            <span class="tab-count px-1.5 py-0.2 rounded-2xl text-[10px] font-extrabold">0</span>
                         </button>
                     </div>
 
@@ -612,7 +612,7 @@
                                 <div class="cell-aksi print:hidden">
                                     <div class="flex flex-wrap items-center justify-end gap-1.5">
                                         <a href="{{ route('detail.data.rental', $rtl->id) }}"
-                                           class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 font-bold text-[11px] transition">
+                                           class="px-2.5 py-1.5 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-slate-700 font-bold text-[11px] transition">
                                             Detail
                                         </a>
 
@@ -623,7 +623,7 @@
                                                         data-action="{{ route('status.aktif', $ownerId) }}"
                                                         data-mitra="{{ $rtl->nama_usaha }}"
                                                         data-owner="{{ $ownerNama }}"
-                                                        class="btn-status px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/70 hover:border-emerald-600 font-bold text-[11px] transition cursor-pointer">
+                                                        class="btn-status px-2.5 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/70 hover:border-emerald-600 font-bold text-[11px] transition cursor-pointer">
                                                     Aktifkan
                                                 </button>
                                             @endif
@@ -633,7 +633,7 @@
                                                         data-action="{{ route('status.nonaktif', $ownerId) }}"
                                                         data-mitra="{{ $rtl->nama_usaha }}"
                                                         data-owner="{{ $ownerNama }}"
-                                                        class="btn-status px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200/70 hover:border-amber-600 font-bold text-[11px] transition cursor-pointer">
+                                                        class="btn-status px-2.5 py-1.5 rounded-2xl bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200/70 hover:border-amber-600 font-bold text-[11px] transition cursor-pointer">
                                                     Nonaktif
                                                 </button>
                                             @endif
@@ -643,7 +643,7 @@
                                                         data-action="{{ route('status.banned', $ownerId) }}"
                                                         data-mitra="{{ $rtl->nama_usaha }}"
                                                         data-owner="{{ $ownerNama }}"
-                                                        class="btn-status px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200/70 hover:border-rose-600 font-bold text-[11px] transition cursor-pointer">
+                                                        class="btn-status px-2.5 py-1.5 rounded-2xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200/70 hover:border-rose-600 font-bold text-[11px] transition cursor-pointer">
                                                     Banned
                                                 </button>
                                             @endif
@@ -678,7 +678,7 @@
                         <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                             <span>Tampilkan</span>
                             <select id="perHalaman"
-                                    class="h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rimba-primary/25 cursor-pointer">
+                                    class="h-8 px-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rimba-primary/25 cursor-pointer">
                                 <option value="8" selected>8</option>
                                 <option value="15">15</option>
                                 <option value="25">25</option>
@@ -707,7 +707,7 @@
                     <h3 id="modalStatusJudul" class="text-base font-extrabold text-slate-900">Ubah Status Mitra</h3>
                     <p id="modalStatusDesc" class="text-xs text-slate-500 mt-1 leading-relaxed"></p>
                 </div>
-                <button type="button" id="tutupStatus" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer shrink-0">✕</button>
+                <button type="button" id="tutupStatus" class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer shrink-0">✕</button>
             </div>
 
             <div id="alasanWrapper" class="space-y-3">
@@ -972,7 +972,7 @@
             }
 
             const tombol = (label, tujuan, aktif = false, nonaktif = false) => {
-                let cls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition ';
+                let cls = 'px-3 py-1.5 rounded-2xl text-xs font-bold transition ';
                 if (aktif)         cls += 'bg-rimba-primary text-white shadow-sm';
                 else if (nonaktif) cls += 'border border-slate-200 bg-white text-slate-300 cursor-not-allowed';
                 else               cls += 'border border-slate-200 bg-white text-slate-600 hover:bg-rimba-soft hover:text-rimba-primary hover:border-rimba-primary/30 cursor-pointer';
@@ -1130,7 +1130,7 @@
                     const chip = document.createElement('button');
                     chip.type = 'button';
                     chip.textContent = txt;
-                    chip.className = 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-semibold text-slate-600 transition cursor-pointer';
+                    chip.className = 'px-2.5 py-1 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-semibold text-slate-600 transition cursor-pointer';
                     chip.addEventListener('click', () => {
                         catatanStatus.value = txt;
                         charCount.textContent = `${txt.length} / 500`;

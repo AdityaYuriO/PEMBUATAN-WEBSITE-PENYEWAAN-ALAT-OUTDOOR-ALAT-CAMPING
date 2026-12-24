@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -115,7 +115,7 @@
                             <span class="w-1 h-4 rounded-full bg-rimba-primary"></span>
                             <h2 class="text-sm font-extrabold text-slate-900">1. Identitas Penyewa &amp; Jaminan e-KTP</h2>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-rimba-soft text-rimba-primary text-[11px] font-extrabold">Wajib Sesuai e-KTP</span>
+                        <span class="px-2.5 py-1 rounded-2xl bg-rimba-soft text-rimba-primary text-[11px] font-extrabold">Wajib Sesuai e-KTP</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -152,7 +152,7 @@
                             <span class="w-1 h-4 rounded-full bg-rimba-primary"></span>
                             <h2 class="text-sm font-extrabold text-slate-900">2. Jadwal Pengambilan &amp; Pengembalian</h2>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-rimba-coral text-[11px] font-extrabold">Maks. Kembali 18:00 WIB</span>
+                        <span class="px-2.5 py-1 rounded-2xl bg-orange-50 text-rimba-coral text-[11px] font-extrabold">Maks. Kembali 18:00 WIB</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -224,7 +224,7 @@
                         <h3 class="text-sm font-extrabold text-slate-900">Pembayaran QRIS Resmi</h3>
                         <p class="text-[11px] text-slate-400">Scan QRIS di bawah menggunakan m-Banking / E-Wallet</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">QRIS</span>
+                    <span class="px-2.5 py-1 rounded-2xl bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">QRIS</span>
                 </div>
 
                 <!-- Barcode QRIS -->

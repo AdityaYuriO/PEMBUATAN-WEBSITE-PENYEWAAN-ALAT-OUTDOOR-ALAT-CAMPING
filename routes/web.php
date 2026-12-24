@@ -277,6 +277,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cek-koneksi', [superAdminController::class, 'cekKoneksiPembayaran'])->name('cek.koneksi.pembayaran');
     Route::get('/halaman/superAdmin/pengaturan-sistem', [superAdminController::class, 'pengaturanSistem'])->name('superadmin.pengaturan');
     Route::get('/halaman/superAdmin/laporan', [superAdminController::class, 'laporan'])->name('superadmin.laporan');
+    Route::get('/halaman/superAdmin/payments', [superAdminController::class, 'payments'])->name('superadmin.payments');
+    Route::get('/halaman/superAdmin/transaksi', [superAdminController::class, 'transaksi'])->name('superadmin.transaksi');
     Route::get('/halaman/superAdmin/audit-log', [superAdminController::class, 'auditLog'])->name('superadmin.audit');
 
     // Kategori (diletakkan paling bawah dengan whereNumber agar tidak menabrak route lain)

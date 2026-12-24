@@ -17,11 +17,11 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
                         }
                     }
                 }
@@ -167,7 +167,7 @@
 
     <!-- ================= LEMBAR SURAT A4 ================= -->
     <div class="paper-wrapper py-8 px-4 flex justify-center">
-        <article class="paper-sheet bg-white rounded-md shadow-xl border border-slate-200/80 flex flex-col justify-between text-[12px] leading-relaxed text-slate-800">
+        <article class="paper-sheet bg-white rounded-2xl shadow-xl border border-slate-200/80 flex flex-col justify-between text-[12px] leading-relaxed text-slate-800">
 
             <div class="space-y-4">
 
@@ -223,7 +223,7 @@
                         <span class="text-[10px] font-medium text-slate-400">ID Rental: #{{ $rental->id }}</span>
                     </div>
 
-                    <div class="flex items-start gap-4 rounded-lg border border-slate-200 p-3.5 bg-slate-50/40">
+                    <div class="flex items-start gap-4 rounded-2xl border border-slate-200 p-3.5 bg-slate-50/40">
                         <!-- Logo Usaha dengan Fallback Inisial -->
                         <div class="w-16 h-16 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
                             @if ($rental->logo)
@@ -298,7 +298,7 @@
                         </span>
                     </div>
 
-                    <div class="rounded-lg border border-slate-200 p-3.5 bg-white">
+                    <div class="rounded-2xl border border-slate-200 p-3.5 bg-white">
                         <table class="w-full text-[11px] border-collapse">
                             <tbody class="divide-y divide-slate-200/70">
                                 <tr>
@@ -349,7 +349,7 @@
 
                 <!-- 6. CATATAN STATUS (MUNCUL OTOMATIS JIKA ADA) -->
                 @if (in_array($statusKey, ['non-aktif', 'banned']) && $catatanStatus)
-                    <section class="avoid-break rounded-lg border p-3 text-[11px] {{ $statusKey === 'banned' ? 'bg-rose-50/70 border-rose-200 text-rose-900' : 'bg-slate-100/80 border-slate-300 text-slate-800' }}">
+                    <section class="avoid-break rounded-2xl border p-3 text-[11px] {{ $statusKey === 'banned' ? 'bg-rose-50/70 border-rose-200 text-rose-900' : 'bg-slate-100/80 border-slate-300 text-slate-800' }}">
                         <p class="text-[10px] font-extrabold uppercase tracking-wider">
                             Catatan Status ({{ $statusLabel }})
                         </p>

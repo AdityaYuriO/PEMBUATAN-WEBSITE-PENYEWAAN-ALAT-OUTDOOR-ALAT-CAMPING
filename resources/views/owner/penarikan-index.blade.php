@@ -109,15 +109,15 @@
                     @if ($bisaTarik)
                         <div class="grid grid-cols-3 gap-1.5 mt-2">
                             <button type="button" onclick="isiNominal(0.25)"
-                                    class="py-1.5 rounded-lg bg-slate-100 hover:bg-rimba-soft text-slate-600 hover:text-rimba-primary text-[11px] font-bold transition cursor-pointer">
+                                    class="py-1.5 rounded-2xl bg-slate-100 hover:bg-rimba-soft text-slate-600 hover:text-rimba-primary text-[11px] font-bold transition cursor-pointer">
                                 25%
                             </button>
                             <button type="button" onclick="isiNominal(0.5)"
-                                    class="py-1.5 rounded-lg bg-slate-100 hover:bg-rimba-soft text-slate-600 hover:text-rimba-primary text-[11px] font-bold transition cursor-pointer">
+                                    class="py-1.5 rounded-2xl bg-slate-100 hover:bg-rimba-soft text-slate-600 hover:text-rimba-primary text-[11px] font-bold transition cursor-pointer">
                                 50%
                             </button>
                             <button type="button" onclick="isiNominal(1)"
-                                    class="py-1.5 rounded-lg bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-extrabold transition cursor-pointer">
+                                    class="py-1.5 rounded-2xl bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-extrabold transition cursor-pointer">
                                 Tarik Semua
                             </button>
                         </div>
@@ -251,7 +251,7 @@
                                             <p class="text-[11px] text-slate-400 mt-1 italic">"{{ $p->catatan }}"</p>
                                         @endif
                                         @if ($p->catatan_admin)
-                                            <p class="mt-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] text-slate-700">
+                                            <p class="mt-1.5 px-2.5 py-1 rounded-2xl bg-slate-100 text-[11px] text-slate-700">
                                                 <strong>Catatan Admin:</strong> {{ $p->catatan_admin }}
                                             </p>
                                         @endif

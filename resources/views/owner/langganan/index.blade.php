@@ -386,7 +386,7 @@
 
                             <td class="px-6 py-4 text-slate-600 whitespace-nowrap">
                                 @if ($pay && $pay->payment_type)
-                                    <span class="uppercase font-bold text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                                    <span class="uppercase font-bold text-[11px] px-2 py-0.5 rounded-2xl bg-slate-100 text-slate-700">
                                         {{ str_replace('_', ' ', $pay->payment_type) }}
                                     </span>
                                 @elseif ($pay)
@@ -420,19 +420,19 @@
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
                                                 onclick="lanjutkanBayar('{{ $pay->snap_token }}', {{ $pay->id }}, this)"
-                                                class="px-3 py-1.5 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white text-[11px] font-bold transition cursor-pointer">
+                                                class="px-3 py-1.5 rounded-2xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-[11px] font-bold transition cursor-pointer">
                                             Bayar
                                         </button>
                                         <button type="button"
                                                 onclick="cekStatusPembayaran({{ $pay->id }}, this)"
-                                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+                                                class="px-2.5 py-1.5 rounded-2xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition cursor-pointer">
                                             Cek Status
                                         </button>
                                     </div>
                                 @elseif ($pay && $pay->transaction_status === 'pending')
                                     <button type="button"
                                             onclick="cekStatusPembayaran({{ $pay->id }}, this)"
-                                            class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+                                            class="px-2.5 py-1.5 rounded-2xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition cursor-pointer">
                                         Sinkronkan
                                     </button>
                                 @else

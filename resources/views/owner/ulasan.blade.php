@@ -193,7 +193,7 @@
                             <a href="{{ $tabUrl }}"
                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition {{ $activeTab ? 'bg-rimba-primary text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-rimba-soft hover:text-rimba-primary' }}">
                                 <span>{{ $tab['label'] }}</span>
-                                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $activeTab ? 'bg-white/20 text-white' : 'bg-white text-slate-500' }} tabular-nums">
+                                <span class="px-1.5 py-0.5 rounded-2xl text-[10px] {{ $activeTab ? 'bg-white/20 text-white' : 'bg-white text-slate-500' }} tabular-nums">
                                     {{ $tab['count'] }}
                                 </span>
                             </a>
@@ -306,7 +306,7 @@
                                     </div>
 
                                     @if ($u->kode_transaksi)
-                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold font-mono shrink-0 self-start">
+                                        <span class="px-2.5 py-1 rounded-2xl bg-slate-100 text-slate-600 text-[11px] font-bold font-mono shrink-0 self-start">
                                             #{{ $u->kode_transaksi }}
                                         </span>
                                     @endif
@@ -316,9 +316,9 @@
                                 <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                                     @if ($u->foto_produk)
                                         <img src="{{ $u->foto_produk }}" alt="{{ $u->nama_produk }}"
-                                             class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                                             class="w-10 h-10 rounded-2xl object-cover border border-slate-200 shrink-0">
                                     @else
-                                        <div class="w-10 h-10 rounded-lg bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
+                                        <div class="w-10 h-10 rounded-2xl bg-rimba-soft text-rimba-primary flex items-center justify-center shrink-0">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                                             </svg>
@@ -407,17 +407,17 @@
                                             <div class="flex flex-wrap gap-1.5 mb-2">
                                                 <button type="button"
                                                         onclick="isiTemplateBalasan({{ $u->id }}, 'Terima kasih banyak atas ulasan dan kepercayaannya! Ditunggu petualangan berikutnya bersama kami.')"
-                                                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-semibold text-slate-600 transition cursor-pointer">
+                                                        class="px-2.5 py-1 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-semibold text-slate-600 transition cursor-pointer">
                                                     + Terima kasih
                                                 </button>
                                                 <button type="button"
                                                         onclick="isiTemplateBalasan({{ $u->id }}, 'Terima kasih atas masukannya! Kami mohon maaf atas ketidaknyamanannya dan akan segera melakukan evaluasi serta pengecekan alat lebih ketat.')"
-                                                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-semibold text-slate-600 transition cursor-pointer">
+                                                        class="px-2.5 py-1 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-semibold text-slate-600 transition cursor-pointer">
                                                     + Mohon maaf & evaluasi
                                                 </button>
                                                 <button type="button"
                                                         onclick="isiTemplateBalasan({{ $u->id }}, 'Senang alatnya bisa menemani perjalanan dengan baik! Semoga sehat selalu dan sampai jumpa di trip selanjutnya.')"
-                                                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-semibold text-slate-600 transition cursor-pointer">
+                                                        class="px-2.5 py-1 rounded-2xl bg-slate-100 hover:bg-rimba-soft hover:text-rimba-primary text-[11px] font-semibold text-slate-600 transition cursor-pointer">
                                                     + Sampai jumpa lagi
                                                 </button>
                                             </div>

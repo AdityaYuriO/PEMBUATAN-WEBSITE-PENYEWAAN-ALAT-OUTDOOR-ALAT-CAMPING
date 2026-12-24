@@ -1529,4 +1529,95 @@ class superAdminController extends Controller
             'pendingKomplain'   => $pendingKomplain,
         ]);
     }
+
+    public function payments(Request $request)
+    {
+        $q      = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', ''));
+
+        $query = Payments::query()->latest();
+
+        if ($status !== '') {
+            $query->where('transaction_status', $status);
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('order_id', 'like', '%' . $q . '%')
+                    ->orWhere('payment_type', 'like', '%' . $q . '%')
+                    ->orWhere('transaction_status', 'like', '%' . $q . '%');
+            });
+        }
+
+        $payments        = $query->paginate(15)->withQueryString();
+        $totalSettlement = Payments::whereIn('transaction_status', ['settlement', 'capture'])->sum('gross_amount');
+        $countAll        = Payments::count();
+        $countSettlement = Payments::whereIn('transaction_status', ['settlement', 'capture'])->count();
+        $countPending    = Payments::where('transaction_status', 'pending')->count();
+        $countFailed     = Payments::whereIn('transaction_status', ['expire', 'cancel', 'deny', 'failure'])->count();
+
+        $pendingVerifikasi = Rental::where('status', 'non-aktif')->count();
+
+        return view('superAdmin.payments.index', compact(
+            'payments',
+            'totalSettlement',
+            'countAll',
+            'countSettlement',
+            'countPending',
+            'countFailed',
+            'q',
+            'status',
+            'pendingVerifikasi'
+        ));
+    }
+
+    public function transaksi(Request $request)
+    {
+        $q      = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', ''));
+        $tab    = trim((string) $request->query('tab', 'transaksi'));
+
+        $trxQuery = Transaksi::query()->latest();
+        if ($status !== '' && $tab === 'transaksi') {
+            $trxQuery->where('status', $status);
+        }
+        if ($q !== '' && $tab === 'transaksi') {
+            $trxQuery->where(function ($sub) use ($q) {
+                $sub->where('kode_transaksi', 'like', '%' . $q . '%')
+                    ->orWhere('status', 'like', '%' . $q . '%');
+            });
+        }
+        $transaksis = $trxQuery->paginate(15, ['*'], 'trx_page')->withQueryString();
+
+        $dendas = collect();
+        $totalDenda = 0;
+        if (Schema::hasTable('dendas')) {
+            $dendaQuery = DB::table('dendas')->orderByDesc('created_at');
+            $dendas = $dendaQuery->limit(50)->get();
+            if (Schema::hasColumn('dendas', 'nominal')) {
+                $totalDenda = DB::table('dendas')->sum('nominal');
+            } elseif (Schema::hasColumn('dendas', 'jumlah')) {
+                $totalDenda = DB::table('dendas')->sum('jumlah');
+            }
+        }
+
+        $countTrx     = Transaksi::count();
+        $countSelesai = Transaksi::where('status', 'selesai')->count();
+        $countDenda   = Schema::hasTable('dendas') ? DB::table('dendas')->count() : 0;
+
+        $pendingVerifikasi = Rental::where('status', 'non-aktif')->count();
+
+        return view('superAdmin.transaksi.index', compact(
+            'transaksis',
+            'dendas',
+            'totalDenda',
+            'countTrx',
+            'countSelesai',
+            'countDenda',
+            'q',
+            'status',
+            'tab',
+            'pendingVerifikasi'
+        ));
+    }
 }

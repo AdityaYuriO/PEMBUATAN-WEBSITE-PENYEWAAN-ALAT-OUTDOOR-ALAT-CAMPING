@@ -17,15 +17,15 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
                             line: '#E6E2D5',
                             lineSoft: '#EFECE2',
                             muted: '#F3F0E6',
-                            coral: '#DC765B',
+                            coral: '#1565D8',
                             coralHover: '#C86449',
                         }
                     },
@@ -46,7 +46,7 @@
         .modal-pop { animation: modalPop 0.18s ease-out; }
     </style>
 </head>
-<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden selection:bg-rimba-coral selection:text-white">
 
     @php
         $resolveAsset = function (?string $path): ?string {
@@ -235,7 +235,7 @@
 
             <!-- Alert Flash -->
             @if (session('success'))
-                <div class="js-alert flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#EDF6F0] border border-[#C9E2D2] text-[#1C422E] text-xs font-semibold shadow-2xs">
+                <div class="js-alert flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[#EDF6F0] border border-[#C9E2D2] text-[#1565D8] text-xs font-semibold shadow-2xs">
                     <div class="flex items-center gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-rimba-light text-white flex items-center justify-center shrink-0">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
@@ -244,7 +244,7 @@
                         </span>
                         <span>{{ session('success') }}</span>
                     </div>
-                    <button type="button" class="js-close-alert text-[#1C422E]/60 hover:text-[#1C422E] p-1 rounded-lg transition cursor-pointer" aria-label="Tutup">
+                    <button type="button" class="js-close-alert text-[#1565D8]/60 hover:text-[#1565D8] p-1 rounded-2xl transition cursor-pointer" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -262,7 +262,7 @@
                         </span>
                         <span>{{ session('error') }}</span>
                     </div>
-                    <button type="button" class="js-close-alert text-rose-500 hover:text-rose-800 p-1 rounded-lg transition cursor-pointer" aria-label="Tutup">
+                    <button type="button" class="js-close-alert text-rose-500 hover:text-rose-800 p-1 rounded-2xl transition cursor-pointer" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -489,7 +489,7 @@
                                                 </span>
                                             </div>
                                             <a href="{{ $dok['url'] }}" target="_blank" rel="noopener"
-                                               class="shrink-0 px-2.5 py-1 rounded-lg bg-rimba-soft hover:bg-[#DCEBE3] text-[11px] font-bold text-rimba-primary transition">
+                                               class="shrink-0 px-2.5 py-1 rounded-2xl bg-rimba-soft hover:bg-[#DCEBE3] text-[11px] font-bold text-rimba-primary transition">
                                                 Buka
                                             </a>
                                         </div>
@@ -663,7 +663,7 @@
 
                             @if ($waLink)
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener"
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EDF6F0] hover:bg-[#DCEBE3] text-rimba-primary text-[11px] font-bold transition"
+                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-[#EDF6F0] hover:bg-[#DCEBE3] text-rimba-primary text-[11px] font-bold transition"
                                    title="Hubungi via WhatsApp">
                                     <span>WhatsApp</span>
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -690,7 +690,7 @@
 
                                 <div class="min-w-0">
                                     <p class="text-sm font-extrabold text-stone-900 truncate">{{ $rental->owner?->nama_lengkap ?? '-' }}</p>
-                                    <span class="inline-flex mt-1 px-2 py-0.5 rounded-md bg-rimba-muted text-[10px] font-bold text-stone-600">
+                                    <span class="inline-flex mt-1 px-2 py-0.5 rounded-2xl bg-rimba-muted text-[10px] font-bold text-stone-600">
                                         {{ $jenisKelamin }}
                                     </span>
                                 </div>
@@ -698,7 +698,7 @@
 
                             <dl class="pt-4 space-y-3.5 text-sm">
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <rect x="3" y="5" width="18" height="14" rx="2"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
@@ -719,7 +719,7 @@
                                 </div>
 
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.6a1 1 0 01.95.68l1.2 3.6a1 1 0 01-.24 1.02L7.7 10.1a11 11 0 006.2 6.2l1.8-1.8a1 1 0 011.02-.24l3.6 1.2a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.8 21 3 14.2 3 6V5z"/>
                                         </svg>
@@ -749,7 +749,7 @@
                                 </div>
 
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <rect x="3" y="4" width="18" height="18" rx="2"/>
                                             <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
@@ -762,7 +762,7 @@
                                 </div>
 
                                 <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-lg bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="w-7 h-7 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft text-stone-500 flex items-center justify-center shrink-0 mt-0.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/>
                                         </svg>
@@ -800,12 +800,12 @@
 
                                 <div class="relative space-y-4">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white/15 border border-white/20 text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-2xl bg-white/15 border border-white/20 text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm">
                                             {{ $rental->nama_bank ?: 'BELUM DIISI' }}
                                         </span>
                                         @if ($rental->nomor_rekening)
                                             <button type="button"
-                                                    class="js-copy inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold text-white transition cursor-pointer"
+                                                    class="js-copy inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold text-white transition cursor-pointer"
                                                     data-copy="{{ $rental->nomor_rekening }}"
                                                     data-feedback="Tersalin"
                                                     data-toast="Nomor rekening berhasil disalin">

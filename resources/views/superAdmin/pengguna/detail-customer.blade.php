@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -44,7 +44,7 @@
         }
     </style>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
 
 @php
     $akun = $pengguna->user ?? null;
@@ -222,7 +222,7 @@
             @if (session('success'))
                 <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-sm print:hidden">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
+                        <span class="w-6 h-6 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
                         <span>{{ session('success') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-extrabold cursor-pointer">✕</button>
@@ -231,7 +231,7 @@
             @if (session('error'))
                 <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-sm print:hidden">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
+                        <span class="w-6 h-6 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
                         <span>{{ session('error') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 font-extrabold cursor-pointer">✕</button>
@@ -309,12 +309,12 @@
                                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">{{ $namaTampil }}</h2>
 
                                 @if ($pengguna->nama_panggilan)
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-rimba-soft text-rimba-primary border border-rimba-primary/15 text-[11px] font-bold">
+                                    <span class="px-2.5 py-0.5 rounded-2xl bg-rimba-soft text-rimba-primary border border-rimba-primary/15 text-[11px] font-bold">
                                         "{{ $pengguna->nama_panggilan }}"
                                     </span>
                                 @endif
 
-                                <span class="px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/70 text-[11px] font-extrabold">
+                                <span class="px-2.5 py-0.5 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200/70 text-[11px] font-extrabold">
                                     Customer
                                 </span>
 
@@ -325,7 +325,7 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 font-medium">
-                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
+                                <span class="px-2 py-0.5 rounded-2xl bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
                                     CST-{{ str_pad($pengguna->id, 4, '0', STR_PAD_LEFT) }}
                                 </span>
                                 <span class="text-slate-300">•</span>
@@ -409,7 +409,7 @@
                         class="text-left bg-gradient-to-br from-rose-50/90 via-white to-white rounded-2xl border border-rose-200/70 hover:border-rose-300 p-5 shadow-sm hover:shadow-md transition cursor-pointer group">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[10px] font-bold text-rose-500 uppercase tracking-wider">Golongan Darah</p>
-                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <span class="w-7 h-7 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                                 <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
                             </svg>
@@ -509,7 +509,7 @@
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Golongan Darah</p>
-                                <span class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-700">
+                                <span class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-700">
                                     {{ $pengguna->golda ?: '-' }}
                                 </span>
                             </div>
@@ -522,7 +522,7 @@
                                 <p class="text-sm font-semibold text-slate-800 mt-1 flex items-center flex-wrap gap-1.5">
                                     <span>{{ $formatTgl($pengguna->tanggal_lahir, 'd F Y') ?? '-' }}</span>
                                     @if ($umur !== null)
-                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-500">
+                                        <span class="px-2 py-0.5 rounded-2xl bg-slate-100 text-[11px] font-semibold text-slate-500">
                                             {{ $umur }} tahun
                                         </span>
                                     @endif
@@ -534,7 +534,7 @@
                                     <p class="text-sm font-extrabold font-mono text-slate-900">{{ $pengguna->no_tel ?: '-' }}</p>
                                     @if ($pengguna->no_tel)
                                         <button type="button" data-copy="{{ $pengguna->no_tel }}"
-                                                class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:border-rimba-primary/40 hover:text-rimba-primary text-[10px] font-bold text-slate-500 transition cursor-pointer print:hidden">
+                                                class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 hover:border-rimba-primary/40 hover:text-rimba-primary text-[10px] font-bold text-slate-500 transition cursor-pointer print:hidden">
                                             Salin
                                         </button>
                                         @if ($waLink)
@@ -550,7 +550,7 @@
                                     @if ($pengguna->email)
                                         <a href="mailto:{{ $pengguna->email }}" class="text-sm font-semibold text-rimba-primary hover:underline break-all">{{ $pengguna->email }}</a>
                                         <button type="button" data-copy="{{ $pengguna->email }}"
-                                                class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:border-rimba-primary/40 hover:text-rimba-primary text-[10px] font-bold text-slate-500 transition cursor-pointer print:hidden">
+                                                class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 hover:border-rimba-primary/40 hover:text-rimba-primary text-[10px] font-bold text-slate-500 transition cursor-pointer print:hidden">
                                             Salin
                                         </button>
                                     @else
@@ -616,7 +616,7 @@
                             </div>
                             @if ($alamatLengkapText)
                                 <button type="button" data-copy="{{ $alamatLengkapText }}"
-                                        class="copy-btn shrink-0 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:border-rimba-primary/40 hover:text-rimba-primary text-[10px] font-bold text-slate-500 transition cursor-pointer print:hidden">
+                                        class="copy-btn shrink-0 px-2.5 py-1 rounded-2xl border border-slate-200 bg-white hover:border-rimba-primary/40 hover:text-rimba-primary text-[10px] font-bold text-slate-500 transition cursor-pointer print:hidden">
                                     Salin
                                 </button>
                             @endif
@@ -658,7 +658,7 @@
                                 </div>
                                 @if ($noTelDarurat)
                                     <button type="button" data-copy="{{ $noTelDarurat }}"
-                                            class="copy-btn shrink-0 px-2 py-1 rounded-lg border border-orange-200 bg-white hover:bg-orange-100/70 text-[10px] font-bold text-slate-600 transition cursor-pointer print:hidden">
+                                            class="copy-btn shrink-0 px-2 py-1 rounded-2xl border border-orange-200 bg-white hover:bg-orange-100/70 text-[10px] font-bold text-slate-600 transition cursor-pointer print:hidden">
                                         Salin
                                     </button>
                                 @endif
@@ -695,7 +695,7 @@
                         <section class="bg-white rounded-2xl border border-amber-200/80 p-5 sm:p-6 shadow-sm space-y-3">
                             <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                 <h3 class="text-sm font-extrabold text-slate-900">Catatan Admin</h3>
-                                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-bold">Ada Catatan</span>
+                                <span class="px-2 py-0.5 rounded-2xl bg-amber-100 text-amber-700 text-[10px] font-bold">Ada Catatan</span>
                             </div>
                             <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed whitespace-pre-line">
                                 {{ $catatanAdmin }}
@@ -777,11 +777,11 @@
                             @if ($nomorIdentitas)
                                 <div class="flex items-center gap-1.5 shrink-0 print:hidden">
                                     <button type="button" id="toggleNomor"
-                                            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-bold text-slate-600 transition cursor-pointer">
+                                            class="px-2.5 py-1.5 rounded-2xl border border-slate-200 bg-white hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-bold text-slate-600 transition cursor-pointer">
                                         Lihat
                                     </button>
                                     <button type="button" data-copy="{{ $nomorIdentitas }}"
-                                            class="copy-btn px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-bold text-slate-600 transition cursor-pointer">
+                                            class="copy-btn px-2.5 py-1.5 rounded-2xl border border-slate-200 bg-white hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-bold text-slate-600 transition cursor-pointer">
                                         Salin
                                     </button>
                                 </div>
@@ -910,7 +910,7 @@
                                 <p class="text-sm font-semibold text-rimba-primary break-all">{{ $akun?->email ?? '-' }}</p>
                                 @if (!empty($akun?->email))
                                     <button type="button" data-copy="{{ $akun->email }}"
-                                            class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary transition cursor-pointer print:hidden">
+                                            class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary transition cursor-pointer print:hidden">
                                         Salin
                                     </button>
                                 @endif
@@ -922,7 +922,7 @@
                                 <p class="text-sm font-extrabold font-mono text-slate-900">{{ $akun?->no_tel ?? '-' }}</p>
                                 @if (!empty($akun?->no_tel))
                                     <button type="button" data-copy="{{ $akun->no_tel }}"
-                                            class="copy-btn px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary transition cursor-pointer print:hidden">
+                                            class="copy-btn px-2 py-0.5 rounded-2xl border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 hover:text-rimba-primary transition cursor-pointer print:hidden">
                                         Salin
                                     </button>
                                 @endif
@@ -980,12 +980,12 @@
             <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-100">
                 <p id="modalFotoJudul" class="text-sm font-extrabold text-slate-900 truncate"></p>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="zoomOutBtn" title="Perkecil" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">−</button>
-                    <button type="button" id="zoomInBtn" title="Perbesar" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">+</button>
-                    <button type="button" id="rotateBtn" title="Putar 90°" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">↻ Putar</button>
-                    <button type="button" id="resetViewBtn" title="Reset tampilan" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer">Reset</button>
-                    <a id="openImgNewTab" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-rimba-soft text-rimba-primary text-[11px] font-extrabold">Tab Baru ↗</a>
-                    <button type="button" id="tutupFoto" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer ml-1">✕</button>
+                    <button type="button" id="zoomOutBtn" title="Perkecil" class="px-2.5 py-1 rounded-2xl border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">−</button>
+                    <button type="button" id="zoomInBtn" title="Perbesar" class="px-2.5 py-1 rounded-2xl border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">+</button>
+                    <button type="button" id="rotateBtn" title="Putar 90°" class="px-2.5 py-1 rounded-2xl border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">↻ Putar</button>
+                    <button type="button" id="resetViewBtn" title="Reset tampilan" class="px-2.5 py-1 rounded-2xl border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer">Reset</button>
+                    <a id="openImgNewTab" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-2xl bg-rimba-soft text-rimba-primary text-[11px] font-extrabold">Tab Baru ↗</a>
+                    <button type="button" id="tutupFoto" class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer ml-1">✕</button>
                 </div>
             </div>
             <div class="p-6 bg-slate-900/5 flex-1 overflow-auto flex items-center justify-center min-h-[300px]">
@@ -1007,7 +1007,7 @@
                     <h3 id="modalStatusJudul" class="text-base font-extrabold text-slate-900">Ubah Status Akun</h3>
                     <p id="modalStatusDesc" class="text-xs text-slate-500 mt-1 leading-relaxed"></p>
                 </div>
-                <button type="button" id="tutupStatus" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer shrink-0">✕</button>
+                <button type="button" id="tutupStatus" class="w-8 h-8 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer shrink-0">✕</button>
             </div>
 
             <div id="alasanWrapper" class="space-y-3">
@@ -1272,7 +1272,7 @@
                     const chip = document.createElement('button');
                     chip.type = 'button';
                     chip.textContent = txt;
-                    chip.className = 'px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-semibold text-slate-600 transition cursor-pointer';
+                    chip.className = 'px-2.5 py-1 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-rimba-soft hover:border-rimba-primary/30 hover:text-rimba-primary text-[10px] font-semibold text-slate-600 transition cursor-pointer';
                     chip.addEventListener('click', () => {
                         catatanStatus.value = txt;
                         charCount.textContent = `${txt.length} / 500`;

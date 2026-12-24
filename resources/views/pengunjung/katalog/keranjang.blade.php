@@ -18,12 +18,12 @@
                     colors: {
                         rimba: {
                             dark: '#163524',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
                             cream: '#F6F4E8',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -200,9 +200,9 @@
                                     <div class="flex items-center gap-4 shrink-0">
                                         <!-- Pengatur Qty -->
                                         <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
-                                            <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-rimba-primary font-extrabold text-xs shadow-2xs hover:bg-slate-100 cursor-pointer">-</button>
+                                            <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-2xl bg-white text-rimba-primary font-extrabold text-xs shadow-2xs hover:bg-slate-100 cursor-pointer">-</button>
                                             <span class="text-xs font-extrabold text-rimba-primary min-w-[20px] text-center">${item.qty}</span>
-                                            <button type="button" onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-rimba-primary text-white font-extrabold text-xs shadow-2xs hover:bg-rimba-dark cursor-pointer">+</button>
+                                            <button type="button" onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded-2xl bg-rimba-primary text-white font-extrabold text-xs shadow-2xs hover:bg-rimba-dark cursor-pointer">+</button>
                                         </div>
 
                                         <div class="text-right min-w-[90px]">

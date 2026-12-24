@@ -19,8 +19,8 @@
                     },
                     colors: {
                         rimba: {
-                            primary: '#1B4332', // sesuaikan jika hex rimba-primary kamu berbeda
-                            coral: '#E76F51',   // sesuaikan jika hex rimba-coral kamu berbeda
+                            primary: '#1565D8', // sesuaikan jika hex rimba-primary kamu berbeda
+                            coral: '#1565D8',   // sesuaikan jika hex rimba-coral kamu berbeda
                         }
                     }
                 }
@@ -448,7 +448,7 @@
                                         <!-- Lampiran -->
                                         <td class="py-4 px-3 whitespace-nowrap">
                                             @if (count($photos) > 0)
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-2xl bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A1.5 1.5 0 0021.75 19.5v-15A1.5 1.5 0 0020.25 3H3.75A1.5 1.5 0 002.25 4.5v15A1.5 1.5 0 003.75 21z" />
                                                     </svg>
@@ -515,7 +515,7 @@
                                         <span class="font-semibold text-slate-700 truncate">{{ $row->nama_lengkap }}</span>
                                     </div>
                                     @if (count($photos) > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold shrink-0">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xl bg-emerald-50 text-emerald-700 font-semibold shrink-0">
                                             {{ count($photos) }} foto
                                         </span>
                                     @else
@@ -664,7 +664,7 @@
         <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                    <span id="drawerId" class="text-xs font-extrabold font-mono text-rimba-primary bg-emerald-50 px-2 py-0.5 rounded-md">#0</span>
+                    <span id="drawerId" class="text-xs font-extrabold font-mono text-rimba-primary bg-emerald-50 px-2 py-0.5 rounded-2xl">#0</span>
                     <span id="drawerStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold">Status</span>
                 </div>
                 <h2 id="drawerJudul" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Judul Komplain</h2>
@@ -698,7 +698,7 @@
                     </div>
                     <button type="button"
                             id="copyEmailBtn"
-                            class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:text-rimba-primary hover:border-rimba-primary/40 transition shrink-0 cursor-pointer">
+                            class="px-2.5 py-1.5 rounded-2xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:text-rimba-primary hover:border-rimba-primary/40 transition shrink-0 cursor-pointer">
                         Salin Email
                     </button>
                 </div>
@@ -779,15 +779,15 @@
 
                     <div class="flex flex-wrap gap-1.5 mb-2">
                         <button type="button" data-quick-reply="Terima kasih atas laporannya. Kendala sedang kami periksa bersama tim teknis."
-                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-rimba-primary hover:text-rimba-primary transition cursor-pointer">
+                                class="px-2.5 py-1 rounded-2xl bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-rimba-primary hover:text-rimba-primary transition cursor-pointer">
                             Sedang diperiksa
                         </button>
                         <button type="button" data-quick-reply="Kendala sudah kami perbaiki. Silakan muat ulang halaman (Ctrl+F5) dan coba kembali ya."
-                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-rimba-primary hover:text-rimba-primary transition cursor-pointer">
+                                class="px-2.5 py-1 rounded-2xl bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-rimba-primary hover:text-rimba-primary transition cursor-pointer">
                             Sudah diperbaiki
                         </button>
                         <button type="button" data-quick-reply="Setelah kami cek, kendala ini bukan disebabkan error pada sistem website. Silakan hubungi tim bantuan jika butuh panduan."
-                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-rimba-primary hover:text-rimba-primary transition cursor-pointer">
+                                class="px-2.5 py-1 rounded-2xl bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-rimba-primary hover:text-rimba-primary transition cursor-pointer">
                             Bukan bug web
                         </button>
                     </div>
@@ -1158,7 +1158,7 @@
                     img.className = 'w-full h-full object-cover group-hover:scale-105 transition duration-200';
 
                     const tag = document.createElement('span');
-                    tag.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-semibold';
+                    tag.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-2xl bg-slate-900/70 text-white text-[10px] font-semibold';
                     tag.textContent = p.label || 'Lampiran';
 
                     const cap = document.createElement('p');

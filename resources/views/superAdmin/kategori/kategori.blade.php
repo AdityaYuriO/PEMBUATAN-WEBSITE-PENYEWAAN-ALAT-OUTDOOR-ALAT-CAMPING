@@ -19,8 +19,8 @@
                     },
                     colors: {
                         rimba: {
-                            primary: '#1B4332',
-                            coral: '#E76F51',
+                            primary: '#1565D8',
+                            coral: '#1565D8',
                         }
                     }
                 }
@@ -36,7 +36,7 @@
             border-radius: 9999px;
         }
         .drag-over-card {
-            outline: 2px dashed #1B4332;
+            outline: 2px dashed #1565D8;
             outline-offset: 2px;
             background-color: #ecfdf5 !important;
         }
@@ -70,7 +70,7 @@
         'emerald' => ['label' => 'Hijau Rimba', 'bg' => 'bg-emerald-50', 'text' => 'text-emerald-700', 'ring' => 'ring-emerald-200', 'swatch' => 'bg-emerald-600'],
         'amber'   => ['label' => 'Amber',       'bg' => 'bg-amber-50',   'text' => 'text-amber-700',   'ring' => 'ring-amber-200',   'swatch' => 'bg-amber-500'],
         'sky'     => ['label' => 'Biru Langit', 'bg' => 'bg-sky-50',     'text' => 'text-sky-700',     'ring' => 'ring-sky-200',     'swatch' => 'bg-sky-500'],
-        'coral'   => ['label' => 'Coral',       'bg' => 'bg-orange-50',  'text' => 'text-orange-700',  'ring' => 'ring-orange-200',  'swatch' => 'bg-[#E76F51]'],
+        'coral'   => ['label' => 'Coral',       'bg' => 'bg-orange-50',  'text' => 'text-orange-700',  'ring' => 'ring-orange-200',  'swatch' => 'bg-[#1565D8]'],
         'violet'  => ['label' => 'Ungu',        'bg' => 'bg-violet-50',  'text' => 'text-violet-700',  'ring' => 'ring-violet-200',  'swatch' => 'bg-violet-600'],
         'teal'    => ['label' => 'Toska',       'bg' => 'bg-teal-50',    'text' => 'text-teal-700',    'ring' => 'ring-teal-200',    'swatch' => 'bg-teal-600'],
         'rose'    => ['label' => 'Mawar',       'bg' => 'bg-rose-50',    'text' => 'text-rose-700',    'ring' => 'ring-rose-200',    'swatch' => 'bg-rose-500'],
@@ -307,14 +307,14 @@
                     <!-- Switch Grid <-> Tabel -->
                     <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 self-start sm:self-auto">
                         <button type="button" data-view-mode="grid"
-                                class="view-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                class="view-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-semibold transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                             </svg>
                             <span>Grid</span>
                         </button>
                         <button type="button" data-view-mode="table"
-                                class="view-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                class="view-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-semibold transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
                             </svg>
@@ -408,7 +408,7 @@
                                            value="{{ $item->id }}"
                                            aria-label="Pilih {{ $item->nama_kategori }}"
                                            class="cat-checkbox w-4 h-4 rounded border-slate-300 text-rimba-primary focus:ring-rimba-primary cursor-pointer">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-mono text-[10px] font-bold">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xl bg-slate-100 text-slate-500 font-mono text-[10px] font-bold">
                                         @if ($canDrag)
                                             <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5" />
@@ -465,7 +465,7 @@
                                     <button type="button"
                                             data-open-detail="{{ $item->id }}"
                                             title="Detail"
-                                            class="p-2 rounded-lg text-slate-400 hover:text-rimba-primary hover:bg-emerald-50 transition cursor-pointer">
+                                            class="p-2 rounded-2xl text-slate-400 hover:text-rimba-primary hover:bg-emerald-50 transition cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -474,7 +474,7 @@
                                     <button type="button"
                                             data-edit-id="{{ $item->id }}"
                                             title="Edit kategori"
-                                            class="p-2 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer">
+                                            class="p-2 rounded-2xl text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                                         </svg>
@@ -482,7 +482,7 @@
                                     <button type="button"
                                             data-delete-id="{{ $item->id }}"
                                             title="Hapus kategori"
-                                            class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                            class="p-2 rounded-2xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                         </svg>
@@ -524,7 +524,7 @@
                                                class="cat-checkbox w-4 h-4 rounded border-slate-300 text-rimba-primary focus:ring-rimba-primary cursor-pointer">
                                     </td>
                                     <td class="py-3.5 px-2 whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-mono text-[11px] font-bold">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xl bg-slate-100 text-slate-500 font-mono text-[11px] font-bold">
                                             #<span class="urutan-number">{{ $item->urutan }}</span>
                                         </span>
                                     </td>
@@ -545,7 +545,7 @@
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-3 whitespace-nowrap">
-                                        <code class="text-[11px] px-2 py-1 rounded-md bg-slate-100 text-slate-600">/{{ $item->slug }}</code>
+                                        <code class="text-[11px] px-2 py-1 rounded-2xl bg-slate-100 text-slate-600">/{{ $item->slug }}</code>
                                     </td>
                                     <td class="py-3.5 px-3 whitespace-nowrap text-xs font-semibold text-slate-700">
                                         {{ number_format($item->produk_count ?? 0) }} alat
@@ -562,20 +562,20 @@
                                     <td class="py-3.5 pl-3 pr-5 whitespace-nowrap text-right">
                                         <div class="inline-flex items-center gap-1">
                                             {{-- <button type="button" data-open-detail="{{ $item->id }}" title="Detail"
-                                                    class="p-2 rounded-lg text-slate-400 hover:text-rimba-primary hover:bg-emerald-50 transition cursor-pointer">
+                                                    class="p-2 rounded-2xl text-slate-400 hover:text-rimba-primary hover:bg-emerald-50 transition cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 </svg>
                                             </button> --}}
                                             <button type="button" data-edit-id="{{ $item->id }}" title="Edit"
-                                                    class="p-2 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer">
+                                                    class="p-2 rounded-2xl text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                                                 </svg>
                                             </button>
                                             <button type="button" data-delete-id="{{ $item->id }}" title="Hapus"
-                                                    class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                                    class="p-2 rounded-2xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                                 </svg>
@@ -628,7 +628,7 @@
 <div id="bulkBar"
      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all duration-200 translate-y-24 opacity-0 pointer-events-none">
     <div class="flex items-center gap-2.5 text-xs font-semibold">
-        <span id="bulkCount" class="px-2 py-0.5 rounded-lg bg-emerald-500 text-white font-extrabold">0</span>
+        <span id="bulkCount" class="px-2 py-0.5 rounded-2xl bg-emerald-500 text-white font-extrabold">0</span>
         <span>kategori dipilih</span>
         <button type="button" id="bulkClearBtn" class="text-slate-400 hover:text-white underline text-[11px] ml-1 cursor-pointer">Batal</button>
     </div>
@@ -972,7 +972,7 @@
 
             viewBtns.forEach((btn) => {
                 const active = btn.dataset.viewMode === (isGrid ? 'grid' : 'table');
-                btn.className = 'view-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ' +
+                btn.className = 'view-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-semibold transition cursor-pointer ' +
                     (active ? 'bg-white text-rimba-primary shadow-sm' : 'text-slate-500 hover:text-slate-800');
             });
         };

@@ -13,12 +13,12 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -81,7 +81,7 @@
                             <span class="w-1 h-4 rounded-full bg-rimba-primary"></span>
                             <h2 class="text-sm font-extrabold text-slate-900">1. Identitas Penyewa &amp; Kartu Jaminan (e-KTP)</h2>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-rimba-soft text-rimba-primary text-[11px] font-extrabold">Wajib Cocok Saat Ambil</span>
+                        <span class="px-2.5 py-1 rounded-2xl bg-rimba-soft text-rimba-primary text-[11px] font-extrabold">Wajib Cocok Saat Ambil</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -198,7 +198,7 @@
                             <span class="w-1 h-4 rounded-full bg-rimba-coral"></span>
                             <h2 class="text-sm font-extrabold text-slate-900">4. Bukti Pembayaran QRIS</h2>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">QRIS Resmi</span>
+                        <span class="px-2.5 py-1 rounded-2xl bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">QRIS Resmi</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 text-xs">

@@ -17,19 +17,26 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
             }
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .swal2-popup.alpine-swal { border-radius: 1.75rem !important; padding: 1.75rem !important; font-family: "Plus Jakarta Sans", system-ui, sans-serif !important; border: 1px solid #E2E8F0 !important; box-shadow: 0 24px 60px rgba(11, 35, 71, 0.16) !important; }
+        .swal2-popup.alpine-swal .swal2-title { color: #0B2347 !important; font-weight: 800 !important; font-size: 1.15rem !important; }
+        .swal2-confirm.alpine-swal-confirm { background-color: #1565D8 !important; border-radius: 9999px !important; font-weight: 700 !important; font-size: 0.8rem !important; padding: 0.7rem 1.5rem !important; }
+        .swal2-cancel.alpine-swal-cancel { background-color: #EEF2F7 !important; color: #0B2347 !important; border-radius: 9999px !important; font-weight: 700 !important; font-size: 0.8rem !important; padding: 0.7rem 1.5rem !important; }
+    </style>
 </head>
 <body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col selection:bg-rimba-coral selection:text-white">
 
@@ -213,7 +220,7 @@
                             <p class="text-xs font-extrabold text-slate-800 mt-3">Klik untuk ganti foto operator</p>
                             <p class="text-[11px] text-slate-400 font-medium mt-0.5">Format JPG atau PNG (Maks. 2MB)</p>
 
-                            <span class="inline-block mt-3.5 px-4 py-2 rounded-lg bg-rimba-primary group-hover:bg-rimba-dark text-white text-[11px] font-extrabold shadow-2xs transition">
+                            <span class="inline-block mt-3.5 px-4 py-2 rounded-2xl bg-rimba-primary group-hover:bg-rimba-dark text-white text-[11px] font-extrabold shadow-2xs transition">
                                 Ganti Berkas
                             </span>
 
@@ -314,5 +321,71 @@
         }
     </script>
 
+    <script>
+        (function () {
+            if (typeof Swal === 'undefined') return;
+            window.alpinePopup = function (opts = {}) {
+                return Swal.fire({
+                    confirmButtonText: opts.confirmButtonText || 'Mengerti',
+                    customClass: { popup: 'alpine-swal', confirmButton: 'alpine-swal-confirm', cancelButton: 'alpine-swal-cancel' },
+                    buttonsStyling: false,
+                    ...opts
+                });
+            };
+            window.alpineConfirm = function (opts = {}) {
+                return window.alpinePopup({
+                    icon: opts.icon || 'question',
+                    title: opts.title || 'Konfirmasi Perubahan',
+                    text: opts.text || 'Apakah Anda yakin ingin menyimpan perubahan ini?',
+                    showCancelButton: true,
+                    confirmButtonText: opts.confirmButtonText || 'Ya, Lanjutkan',
+                    cancelButtonText: opts.cancelButtonText || 'Batal',
+                    reverseButtons: true,
+                    ...opts
+                });
+            };
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                if (form.dataset.alpineConfirmed === '1' || form.hasAttribute('data-no-confirm')) return;
+                if ((form.getAttribute('method') || 'GET').toUpperCase() === 'GET') return;
+                if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+                const methodInput = form.querySelector('input[name="_method"]');
+                const spoof = methodInput ? methodInput.value.toUpperCase() : '';
+                const btn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+                const lbl = (btn ? (btn.textContent || btn.value || '') : '').trim().toLowerCase();
+                if (!['PUT','PATCH','DELETE'].includes(spoof) && !/(tambah|simpan|edit|ubah|perbarui|update|hapus|delete|konfirmasi|setujui|tolak)/.test(lbl)) return;
+                e.preventDefault();
+                const isDel = spoof === 'DELETE' || /(hapus|delete|tolak)/.test(lbl);
+                window.alpineConfirm({
+                    icon: isDel ? 'warning' : 'question',
+                    title: isDel ? 'Hapus Data?' : (/(tambah)/.test(lbl) ? 'Simpan Data Baru?' : 'Simpan Perubahan?'),
+                    text: isDel ? 'Data yang dihapus tidak dapat dikembalikan. Lanjutkan?' : 'Pastikan data yang Anda masukkan sudah benar sebelum disimpan.',
+                    confirmButtonText: isDel ? 'Ya, Hapus' : 'Ya, Simpan',
+                    cancelButtonText: 'Batal'
+                }).then((res) => {
+                    if (res.isConfirmed) {
+                        form.dataset.alpineConfirmed = '1';
+                        if (btn && btn.name) {
+                            const h = document.createElement('input');
+                            h.type = 'hidden'; h.name = btn.name; h.value = btn.value || '1';
+                            form.appendChild(h);
+                        }
+                        form.submit();
+                    }
+                });
+            }, true);
+            @if (session('success'))
+                window.alpinePopup({ icon: 'success', title: 'Berhasil!', text: @json(session('success')), confirmButtonText: 'Oke' });
+            @elseif (session('error'))
+                window.alpinePopup({ icon: 'error', title: 'Terjadi Kesalahan', text: @json(session('error')), confirmButtonText: 'Mengerti' });
+            @elseif (session('warning'))
+                window.alpinePopup({ icon: 'warning', title: 'Perhatian', text: @json(session('warning')), confirmButtonText: 'Mengerti' });
+            @endif
+            @if ($errors->any())
+                window.alpinePopup({ icon: 'error', title: 'Validasi Gagal', html: `<ul class="text-left list-disc pl-5 space-y-1 text-xs">@foreach ($errors->all() as $err)<li>{{ addslashes($err) }}</li>@endforeach</ul>`, confirmButtonText: 'Periksa Kembali' });
+            @endif
+        })();
+    </script>
 </body>
 </html>

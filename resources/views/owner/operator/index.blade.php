@@ -106,15 +106,15 @@
                             </td>
                             <td class="py-4 px-6">
                                 <div class="flex items-center justify-center gap-2">
-                                    <a href="{{ route('owner.operator.detail', $op->id) }}" class="px-3 py-1.5 rounded-lg bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-extrabold transition">
+                                    <a href="{{ route('owner.operator.detail', $op->id) }}" class="px-3 py-1.5 rounded-2xl bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-extrabold transition">
                                         Detail
                                     </a>
-                                    <a href="{{ route('owner.operator.ubah', $op->id) }}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold transition">
+                                    <a href="{{ route('owner.operator.ubah', $op->id) }}" class="px-3 py-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold transition">
                                         Ubah
                                     </a>
                                     <button type="button"
                                             onclick="bukaModalHapusOp('{{ route('owner.operator.destroy', $op->id) }}', '{{ addslashes($op->nama_lengkap) }}')"
-                                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rimba-coral text-[11px] font-extrabold transition cursor-pointer">
+                                            class="px-3 py-1.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rimba-coral text-[11px] font-extrabold transition cursor-pointer">
                                         Hapus
                                     </button>
                                 </div>
@@ -158,7 +158,7 @@
 
                 <div class="grid grid-cols-2 gap-3 mt-7">
                     <button type="button" onclick="tutupModalHapusOp()"
-                            class="h-11 px-4 rounded-xl bg-rimba-cream hover:bg-[#EAE6D3] text-rimba-primary text-xs font-extrabold transition cursor-pointer">
+                            class="h-11 px-4 rounded-xl bg-rimba-cream hover:bg-[#E2E8F0] text-rimba-primary text-xs font-extrabold transition cursor-pointer">
                         Batal
                     </button>
 

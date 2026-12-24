@@ -17,12 +17,12 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
                         }
                     }
                 }
@@ -33,7 +33,7 @@
         .tabular { font-variant-numeric: tabular-nums; }
     </style>
 </head>
-<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex overflow-x-hidden selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-stone-800 antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden selection:bg-rimba-coral selection:text-white">
 
     @include('layouts.superadmin-sidebar')
 
@@ -61,7 +61,7 @@
 
             <!-- Alert Flash -->
             @if (session('success'))
-                <div class="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+                <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
                     <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -70,7 +70,7 @@
             @endif
 
             @if (session('error'))
-                <div class="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
                     <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
@@ -79,7 +79,7 @@
             @endif
 
             @if ($errors->any())
-                <div class="px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium space-y-1">
+                <div class="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium space-y-1">
                     @foreach ($errors->all() as $err)
                         <p>{{ $err }}</p>
                     @endforeach
@@ -95,11 +95,11 @@
 
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                     <button type="button" id="btn-open-assign"
-                        class="h-9 px-4 rounded-lg bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold transition cursor-pointer">
+                        class="h-9 px-4 rounded-2xl bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold transition cursor-pointer">
                         + Aktifkan Langganan Mitra
                     </button>
                     <a href="{{ route('superAdmin.tambahPaket') }}"
-                        class="inline-flex items-center h-9 px-4 rounded-lg bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-semibold shadow-sm transition">
+                        class="inline-flex items-center h-9 px-4 rounded-2xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-semibold shadow-sm transition">
                         + Tambah Paket
                     </a>
                 </div>
@@ -167,7 +167,7 @@
                                     <span class="text-xs text-stone-400 font-medium">/bulan</span>
                                 </div>
 
-                                <div class="mt-4 grid grid-cols-3 gap-2 py-3 px-3 rounded-lg bg-stone-50 border border-stone-200/70 text-center">
+                                <div class="mt-4 grid grid-cols-3 gap-2 py-3 px-3 rounded-2xl bg-stone-50 border border-stone-200/70 text-center">
                                     <div>
                                         <p class="text-[10px] font-semibold uppercase text-stone-400">Produk</p>
                                         <p class="text-xs font-bold text-stone-900 mt-0.5 tabular">{{ $paket->max_produk }}</p>
@@ -200,11 +200,11 @@
 
                                     <div class="flex items-center gap-2">
                                         <a href="{{ route('superAdmin.editPaket', $paket->id) }}"
-                                            class="h-8 px-3 rounded-lg bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 inline-flex items-center transition">
+                                            class="h-8 px-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 inline-flex items-center transition">
                                             Edit
                                         </a>
                                         <button type="button"
-                                            class="js-open-delete h-8 px-3 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 transition cursor-pointer"
+                                            class="js-open-delete h-8 px-3 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 transition cursor-pointer"
                                             data-url="{{ route('superAdmin.destroyPaket', $paket->id) }}"
                                             data-name="{{ $paket->name }}">
                                             Hapus
@@ -217,7 +217,7 @@
                         <div class="md:col-span-3 bg-white rounded-xl border border-dashed border-stone-300 p-10 text-center">
                             <p class="text-sm font-bold text-stone-700">Belum ada paket langganan</p>
                             <p class="text-xs text-stone-500 mt-1">Tambahkan paket pertama atau jalankan <code>PaketLanggananSeeder</code>.</p>
-                            <a href="{{ route('superAdmin.tambahPaket') }}" class="mt-4 inline-flex items-center h-9 px-4 rounded-lg bg-rimba-primary text-white text-xs font-semibold">
+                            <a href="{{ route('superAdmin.tambahPaket') }}" class="mt-4 inline-flex items-center h-9 px-4 rounded-2xl bg-rimba-primary text-white text-xs font-semibold">
                                 + Tambah Paket
                             </a>
                         </div>
@@ -285,7 +285,7 @@
                                         <form action="{{ route('superAdmin.toggleOwnerLangganan', $row->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="h-8 px-3 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-semibold text-stone-700 transition cursor-pointer">
+                                            <button type="submit" class="h-8 px-3 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-semibold text-stone-700 transition cursor-pointer">
                                                 {{ $row->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
                                             </button>
                                         </form>
@@ -317,10 +317,10 @@
             <form id="delete-form" method="POST" action="" class="flex items-center justify-end gap-2.5 pt-2">
                 @csrf
                 @method('DELETE')
-                <button type="button" id="btn-cancel-delete" class="h-9 px-4 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 cursor-pointer">
+                <button type="button" id="btn-cancel-delete" class="h-9 px-4 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" class="h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer">
+                <button type="submit" class="h-9 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer">
                     Ya, Hapus
                 </button>
             </form>
@@ -345,7 +345,7 @@
                         Pastikan sudah ada minimal 1 <strong>mitra berstatus aktif</strong> (di-ACC dari Verifikasi Mitra) dan 1 <strong>paket langganan</strong> terlebih dahulu.
                     </p>
                     <div class="flex justify-end">
-                        <button type="button" id="btn-close-assign-alt" class="h-9 px-4 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
+                        <button type="button" id="btn-close-assign-alt" class="h-9 px-4 rounded-2xl border border-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
                             Mengerti
                         </button>
                     </div>
@@ -356,7 +356,7 @@
 
                     <div class="space-y-1.5">
                         <label for="rental_id" class="block font-semibold text-stone-700">Mitra Rental (Aktif)</label>
-                        <select id="rental_id" name="rental_id" required class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        <select id="rental_id" name="rental_id" required class="w-full h-10 px-3 rounded-2xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                             @foreach ($rentalsAktif as $r)
                                 <option value="{{ $r->id }}">
                                     {{ $r->nama_usaha }} — {{ $r->owner->nama_lengkap ?? '-' }}
@@ -367,7 +367,7 @@
 
                     <div class="space-y-1.5">
                         <label for="paket_langganan_id" class="block font-semibold text-stone-700">Pilih Paket</label>
-                        <select id="paket_langganan_id" name="paket_langganan_id" required class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                        <select id="paket_langganan_id" name="paket_langganan_id" required class="w-full h-10 px-3 rounded-2xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                             @foreach ($pakets as $p)
                                 <option value="{{ $p->id }}">
                                     {{ $p->name }} — Rp {{ number_format((float) $p->harga_bulanan, 0, ',', '.') }}/bln
@@ -380,21 +380,21 @@
                         <div class="space-y-1.5">
                             <label for="mulai" class="block font-semibold text-stone-700">Tanggal Mulai</label>
                             <input type="date" id="mulai" name="mulai" value="{{ now()->toDateString() }}" required
-                                class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                                class="w-full h-10 px-3 rounded-2xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         </div>
 
                         <div class="space-y-1.5">
                             <label for="durasi_bulan" class="block font-semibold text-stone-700">Durasi (Bulan)</label>
                             <input type="number" id="durasi_bulan" name="durasi_bulan" value="1" min="1" max="24" required
-                                class="w-full h-10 px-3 rounded-lg border border-stone-200 bg-white tabular focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
+                                class="w-full h-10 px-3 rounded-2xl border border-stone-200 bg-white tabular focus:outline-none focus:ring-2 focus:ring-rimba-primary/30 focus:border-rimba-primary">
                         </div>
                     </div>
 
                     <div class="flex items-center justify-end gap-2.5 pt-2">
-                        <button type="button" id="btn-cancel-assign" class="h-9 px-4 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 font-semibold text-stone-700 cursor-pointer">
+                        <button type="button" id="btn-cancel-assign" class="h-9 px-4 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 font-semibold text-stone-700 cursor-pointer">
                             Batal
                         </button>
-                        <button type="submit" class="h-9 px-4 rounded-lg bg-rimba-primary hover:bg-rimba-dark font-semibold text-white cursor-pointer">
+                        <button type="submit" class="h-9 px-4 rounded-2xl bg-rimba-primary hover:bg-rimba-dark font-semibold text-white cursor-pointer">
                             Aktifkan
                         </button>
                     </div>

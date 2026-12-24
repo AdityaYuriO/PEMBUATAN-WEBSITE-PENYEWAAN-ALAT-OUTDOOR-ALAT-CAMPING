@@ -486,7 +486,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" title="Hapus diskusi"
-                                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                                    class="px-2.5 py-1.5 rounded-2xl text-[11px] font-bold text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                                                 Hapus
                                             </button>
                                         </form>

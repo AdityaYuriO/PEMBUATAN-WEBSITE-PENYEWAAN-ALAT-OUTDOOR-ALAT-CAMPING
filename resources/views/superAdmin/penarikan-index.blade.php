@@ -18,13 +18,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -32,7 +32,7 @@
         }
     </script>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
 
     {{-- ✅ Ganti path ini sesuai lokasi file navbar Super Admin kamu --}}
     @include('layouts.superadmin-sidebar')
@@ -222,13 +222,13 @@
                                         <!-- Rekening Tujuan -->
                                         <td class="py-4 px-4 align-top min-w-[230px]">
                                             <div class="flex items-center gap-2 flex-wrap">
-                                                <span class="px-2 py-0.5 rounded-md bg-rimba-soft text-rimba-primary text-[10px] font-extrabold uppercase">
+                                                <span class="px-2 py-0.5 rounded-2xl bg-rimba-soft text-rimba-primary text-[10px] font-extrabold uppercase">
                                                     {{ $p->nama_bank }}
                                                 </span>
                                                 <span class="font-extrabold text-slate-900 tabular-nums">{{ $p->nomor_rekening }}</span>
                                                 <button type="button"
                                                         onclick="salinRekening('{{ $p->nomor_rekening }}')"
-                                                        class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition cursor-pointer">
+                                                        class="px-2 py-0.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition cursor-pointer">
                                                     Salin
                                                 </button>
                                             </div>
@@ -238,7 +238,7 @@
                                                 <p class="text-[11px] text-slate-400 mt-1 italic">"{{ $p->catatan }}"</p>
                                             @endif
                                             @if ($p->catatan_admin)
-                                                <p class="mt-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] text-slate-700">
+                                                <p class="mt-1.5 px-2.5 py-1 rounded-2xl bg-slate-100 text-[11px] text-slate-700">
                                                     <strong>Catatan Admin:</strong> {{ $p->catatan_admin }}
                                                 </p>
                                             @endif
@@ -360,7 +360,7 @@
 
                 <div class="grid grid-cols-2 gap-3 pt-1">
                     <button type="button" onclick="tutupModal('modalSelesaiPenarikan')"
-                            class="h-11 rounded-xl bg-rimba-cream hover:bg-[#EAE6D3] text-rimba-primary font-extrabold cursor-pointer">
+                            class="h-11 rounded-xl bg-rimba-cream hover:bg-[#E2E8F0] text-rimba-primary font-extrabold cursor-pointer">
                         Batal
                     </button>
                     <button type="submit"

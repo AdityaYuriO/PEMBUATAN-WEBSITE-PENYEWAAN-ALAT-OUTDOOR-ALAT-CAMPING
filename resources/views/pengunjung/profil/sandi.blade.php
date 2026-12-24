@@ -6,60 +6,75 @@
 @section('page_subtitle', 'Perbarui kata sandi secara berkala untuk menjaga keamanan akun Anda.')
 
 @section('content')
-<div class="max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto space-y-5">
 
-    <!-- Breadcrumb & Back Button -->
-    {{-- <div class="flex items-center gap-3 mb-6">
-        <a href="#" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 shadow-sm transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-        </a>
-        {{-- <div class="flex items-center text-[11px] font-semibold text-slate-400">
-            <a href="#" class="hover:text-rimba-primary transition">Beranda</a>
-            <span class="mx-1.5">/</span>
-            <a href="#" class="hover:text-rimba-primary transition">Akun Saya</a>
-            <span class="mx-1.5">/</span>
-            <span class="text-rimba-dark">Keamanan & Kata Sandi</span>
-        </div> --}}
-    {{-- </div> --}}
+    @if (session('success'))
+        <div class="px-4 py-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-700">
+            ✓ {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="px-4 py-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-bold text-rose-700">
+            ⚠ {{ session('error') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="px-4 py-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
+            @foreach ($errors->all() as $err)
+                <p>• {{ $err }}</p>
+            @endforeach
+        </div>
+    @endif
 
     <!-- Main Card: Ubah Kata Sandi -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 md:p-8 shadow-sm">
+    <div class="bg-white rounded-3xl border border-alpine-line p-5 sm:p-8 shadow-card">
         <div class="mb-6 border-b border-slate-100 pb-4">
-            <h1 class="text-lg md:text-xl font-extrabold text-slate-900">Ubah Kata Sandi Akun</h1>
-            <p class="text-xs text-slate-500 mt-1">Terakhir diubah pada 10 Okt 2026 • Gunakan minimal 8 karakter dengan kombinasi huruf, angka, dan simbol.</p>
+            <h2 class="text-base sm:text-xl font-extrabold text-alpine-dark">Ubah Kata Sandi Akun</h2>
+            <p class="text-xs text-slate-500 mt-1">Gunakan minimal 8 karakter dengan kombinasi huruf besar, huruf kecil, angka, dan simbol.</p>
         </div>
 
-        <form action="{{ route('ubah.sandi.cus') }}" method="POST" class="space-y-6">
+        <form action="{{ route('ubah.sandi.cus') }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
 
             <!-- Sandi Saat Ini -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi Saat Ini <span class="text-rimba-coral">*</span></label>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi Saat Ini <span class="text-alpine-blue">*</span></label>
                 <div class="relative">
-                    <input type="password" name="password1" id="currentPass" placeholder="Masukkan sandi saat ini" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rimba-primary focus:border-rimba-primary transition" required>
-                    <button type="button" onclick="togglePassword('currentPass')" class="absolute right-3 top-3 text-slate-400 hover:text-rimba-primary focus:outline-none">
+                    <input type="password" name="password1" id="currentPass" placeholder="Masukkan sandi saat ini"
+                           class="w-full px-4 py-2.5 pr-11 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-alpine-blue/20 focus:border-alpine-blue transition" required>
+                    <button type="button" onclick="togglePassword('currentPass')"
+                            aria-label="Tampilkan sandi saat ini"
+                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-alpine-blue focus:outline-none cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                     </button>
                 </div>
             </div>
 
             <!-- Sandi Baru & Konfirmasi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi Baru <span class="text-rimba-coral">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi Baru <span class="text-alpine-blue">*</span></label>
                     <div class="relative">
-                        <input type="password" name="password2" id="newPass" name="new_password" placeholder="Masukkan sandi baru" oninput="checkPasswordStrength(this.value)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rimba-primary focus:border-rimba-primary transition" required>
-                        <button type="button" onclick="togglePassword('newPass')" class="absolute right-3 top-3 text-slate-400 hover:text-rimba-primary focus:outline-none">
+                        <input type="password" name="password2" id="newPass" placeholder="Masukkan sandi baru" oninput="checkPasswordStrength(this.value)"
+                               class="w-full px-4 py-2.5 pr-11 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-alpine-blue/20 focus:border-alpine-blue transition" required>
+                        <button type="button" onclick="togglePassword('newPass')"
+                                aria-label="Tampilkan sandi baru"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-alpine-blue focus:outline-none cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         </button>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru <span class="text-rimba-coral">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru <span class="text-alpine-blue">*</span></label>
                     <div class="relative">
-                        <input type="password" name="password3" id="confirmPass" name="new_password_confirmation" placeholder="Ulangi sandi baru" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rimba-primary focus:border-rimba-primary transition" required>
-                        <button type="button" onclick="togglePassword('confirmPass')" class="absolute right-3 top-3 text-slate-400 hover:text-rimba-primary focus:outline-none">
+                        <input type="password" name="password3" id="confirmPass" placeholder="Ulangi sandi baru"
+                               class="w-full px-4 py-2.5 pr-11 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-alpine-blue/20 focus:border-alpine-blue transition" required>
+                        <button type="button" onclick="togglePassword('confirmPass')"
+                                aria-label="Tampilkan konfirmasi sandi"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-alpine-blue focus:outline-none cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         </button>
                     </div>
@@ -67,7 +82,7 @@
             </div>
 
             <!-- Real-time Password Strength Indicator & Rules -->
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div class="bg-alpine-iceSoft p-4 sm:p-5 rounded-2xl border border-alpine-line space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-700">Kekuatan Sandi:</span>
                     <span id="strengthText" class="text-xs font-extrabold text-slate-400">Belum diisi</span>
@@ -104,10 +119,12 @@
 
             <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                <button type="submit" class="px-6 py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-bold shadow-sm transition text-center">
+                <button type="submit" class="px-7 py-3 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-xs sm:text-sm font-bold shadow-sm transition text-center cursor-pointer">
                     Perbarui Kata Sandi
                 </button>
-                <a href="{{ route('password.request') }}" class="text-xs font-bold text-rimba-coral hover:text-rimba-coralHover hover:underline text-center">Lupa kata sandi saat ini? Klik untuk OTP</a>
+                <a href="{{ route('password.request') }}" class="text-xs font-bold text-alpine-blue hover:text-alpine-blueHover hover:underline text-center">
+                    Lupa kata sandi saat ini? Klik untuk OTP
+                </a>
             </div>
         </form>
     </div>
@@ -116,17 +133,12 @@
 
 @push('scripts')
 <script>
-    // Fungsi Show/Hide Password
     function togglePassword(inputId) {
         const input = document.getElementById(inputId);
-        if (input.type === "password") {
-            input.type = "text";
-        } else {
-            input.type = "password";
-        }
+        if (!input) return;
+        input.type = input.type === "password" ? "text" : "password";
     }
 
-    // Fungsi Cek Kekuatan Sandi Secara Real-Time
     function checkPasswordStrength(password) {
         const strengthText = document.getElementById('strengthText');
         const bar1 = document.getElementById('bar1');
@@ -134,7 +146,6 @@
         const bar3 = document.getElementById('bar3');
         const bar4 = document.getElementById('bar4');
 
-        // Elemen aturan
         const ruleLength = document.getElementById('rule-length');
         const dotLength = document.getElementById('dot-length');
         const ruleLower = document.getElementById('rule-lower');
@@ -149,7 +160,6 @@
             strengthText.className = "text-xs font-extrabold text-slate-400";
             [bar1, bar2, bar3, bar4].forEach(b => b.className = "bg-slate-200 rounded-full transition-all duration-300");
 
-            // Reset rules style
             resetRule(ruleLength, dotLength);
             resetRule(ruleLower, dotLower);
             resetRule(ruleUpper, dotUpper);
@@ -157,26 +167,22 @@
             return;
         }
 
-        // Cek kondisi
         const hasLength = password.length >= 8;
         const hasLower = /[a-z]/.test(password);
         const hasUpper = /[A-Z]/.test(password);
         const hasNumber = /[0-9^$*.![\]{}()\?\-“^_`*+\\+=~#|/<>]/.test(password);
 
-        // Update indikator aturan
         updateRuleStatus(hasLength, ruleLength, dotLength);
         updateRuleStatus(hasLower, ruleLower, dotLower);
         updateRuleStatus(hasUpper, ruleUpper, dotUpper);
         updateRuleStatus(hasNumber, ruleNumber, dotNumber);
 
-        // Hitung skor (0 - 4)
         let score = 0;
         if (hasLength) score++;
         if (hasLower) score++;
         if (hasUpper) score++;
         if (hasNumber) score++;
 
-        // Reset bar warna
         [bar1, bar2, bar3, bar4].forEach(b => b.className = "bg-slate-200 rounded-full transition-all duration-300");
 
         let activeBars = [bar1, bar2, bar3, bar4].slice(0, score);
@@ -189,9 +195,9 @@
             textLabel = "Sedang";
             textColor = "text-amber-500";
         } else if (score === 3) {
-            colorClass = "bg-emerald-400";
+            colorClass = "bg-alpine-blue";
             textLabel = "Baik";
-            textColor = "text-emerald-500";
+            textColor = "text-alpine-blue";
         } else if (score >= 4) {
             colorClass = "bg-emerald-600";
             textLabel = "Sangat Kuat";

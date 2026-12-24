@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -31,7 +31,7 @@
         }
     </script>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
 
     <!-- MEMANGGIL SIDEBAR DARI LAYOUTS -->
     @include('layouts.superadmin-sidebar')
@@ -214,10 +214,10 @@
                     <p class="text-xs text-slate-400 font-medium">Menampilkan 4 dari 12 bulan periode laporan</p>
 
                     <div class="flex items-center gap-2">
-                        <button type="button" class="px-3 py-1.5 rounded-lg bg-rimba-primary text-xs font-extrabold text-white shadow-2xs cursor-pointer">
+                        <button type="button" class="px-3 py-1.5 rounded-2xl bg-rimba-primary text-xs font-extrabold text-white shadow-2xs cursor-pointer">
                             1
                         </button>
-                        <button type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+                        <button type="button" class="px-3 py-1.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
                             2
                         </button>
                     </div>

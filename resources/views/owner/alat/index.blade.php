@@ -222,7 +222,7 @@
 
                             $katWarna = ($item->kategori && preg_match('/^#[0-9a-fA-F]{3,6}$/', (string) $item->kategori->warna))
                                 ? $item->kategori->warna
-                                : '#1C422E';
+                                : '#1565D8';
 
                             $isTersedia = $item->status === \App\Http\Controllers\OwnerAlatController::STATUS_TERSEDIA;
                             $isPaket    = $item->paket === \App\Http\Controllers\OwnerAlatController::PAKET_BUNDLING;
@@ -320,14 +320,14 @@
                                     <button type="button"
                                             data-produk="{{ json_encode($payload) }}"
                                             onclick="bukaModalEdit(this)"
-                                            class="px-3 py-1.5 rounded-lg bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-bold transition cursor-pointer">
+                                            class="px-3 py-1.5 rounded-2xl bg-rimba-soft hover:bg-emerald-100 text-rimba-primary text-[11px] font-bold transition cursor-pointer">
                                         Edit
                                     </button>
                                     <button type="button"
                                             data-nama="{{ $item->nama_produk }}"
                                             data-url="{{ route('owner.alat.destroy', $item->id) }}"
                                             onclick="bukaModalHapus(this)"
-                                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer">
+                                            class="px-3 py-1.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer">
                                         Hapus
                                     </button>
                                 </div>
@@ -476,7 +476,7 @@
                 <!-- Footer Tombol -->
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
                     <button type="button" onclick="tutupModalAlat()"
-                            class="h-10 px-5 rounded-xl bg-rimba-cream hover:bg-[#EAE6D3] text-rimba-primary text-xs font-extrabold transition cursor-pointer">
+                            class="h-10 px-5 rounded-xl bg-rimba-cream hover:bg-[#E2E8F0] text-rimba-primary text-xs font-extrabold transition cursor-pointer">
                         Batal
                     </button>
                     <button id="btnSubmitAlat" type="submit"

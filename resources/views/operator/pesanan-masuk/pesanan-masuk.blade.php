@@ -25,7 +25,7 @@
 
     <!-- Filter Tabs -->
     <div class="flex flex-wrap items-center gap-2.5" id="filterTabs">
-        <button type="button" onclick="filterStatus('Semua', this)" class="tab-btn px-4 py-2 rounded-xl bg-[#1C422E] text-white text-xs font-extrabold transition cursor-pointer">
+        <button type="button" onclick="filterStatus('Semua', this)" class="tab-btn px-4 py-2 rounded-xl bg-[#1565D8] text-white text-xs font-extrabold transition cursor-pointer">
             Semua ({{ $payments->count() }})
         </button>
         <button type="button" onclick="filterStatus('Pending', this)" class="tab-btn px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-extrabold transition cursor-pointer">
@@ -56,7 +56,7 @@
                 <tbody class="divide-y divide-slate-100" id="tabelPesanan">
                     @forelse($payments as $p)
                         <tr class="row-pesanan hover:bg-slate-50/70 transition" data-status="{{ $p->status }}">
-                            <td class="py-4 px-6 font-extrabold text-[#1C422E]">
+                            <td class="py-4 px-6 font-extrabold text-[#1565D8]">
                                 {{ $p->kode_booking ?? $p->transaction_code }}
                             </td>
                             <td class="py-4 px-4">
@@ -73,11 +73,11 @@
                                 @if($p->status === 'Pending')
                                     <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-extrabold text-[11px]">Pending</span>
                                 @elseif($p->status === 'Lunas')
-                                    <span class="px-3 py-1 rounded-full bg-[#EAF2EE] text-emerald-700 font-extrabold text-[11px]">Lunas</span>
+                                    <span class="px-3 py-1 rounded-full bg-[#EEF2F7] text-emerald-700 font-extrabold text-[11px]">Lunas</span>
                                 @else
                                     <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-extrabold text-[11px]">{{ $p->status }}</span>
                                     @if($p->alasan_tolak)
-                                        <p class="text-[11px] text-rose-600 mt-1.5 max-w-[230px] leading-snug bg-rose-50/80 px-2.5 py-1.5 rounded-lg border border-rose-100">
+                                        <p class="text-[11px] text-rose-600 mt-1.5 max-w-[230px] leading-snug bg-rose-50/80 px-2.5 py-1.5 rounded-2xl border border-rose-100">
                                             <span class="font-bold">Alasan:</span> {{ $p->alasan_tolak }}
                                         </p>
                                     @endif
@@ -85,7 +85,7 @@
                             </td>
                             <td class="py-4 px-6 text-center">
                                 <a href="{{ route('operator.pesanan.konfirmasi', $p->id) }}"
-                                   class="px-4 py-2 rounded-xl bg-[#1C422E] hover:bg-[#143122] text-white font-extrabold text-[11px] transition inline-block">
+                                   class="px-4 py-2 rounded-xl bg-[#1565D8] hover:bg-[#0B2347] text-white font-extrabold text-[11px] transition inline-block">
                                     {{ $p->status === 'Pending' ? 'Periksa & Verifikasi' : 'Lihat Detail' }}
                                 </a>
                             </td>
@@ -107,11 +107,11 @@
 <script>
     function filterStatus(status, btn) {
         document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('bg-[#1C422E]', 'text-white');
+            b.classList.remove('bg-[#1565D8]', 'text-white');
             b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600');
         });
         btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-600');
-        btn.classList.add('bg-[#1C422E]', 'text-white');
+        btn.classList.add('bg-[#1565D8]', 'text-white');
 
         document.querySelectorAll('.row-pesanan').forEach(row => {
             if (status === 'Semua' || row.dataset.status === status) {

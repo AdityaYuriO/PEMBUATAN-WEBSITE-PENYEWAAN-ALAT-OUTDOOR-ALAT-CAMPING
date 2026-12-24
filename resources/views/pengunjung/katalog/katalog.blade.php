@@ -18,12 +18,12 @@
                     colors: {
                         rimba: {
                             dark: '#163524',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
                             cream: '#F6F4E8',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -61,7 +61,7 @@
                             placeholder="Cari alat di mitra ini..." 
                             class="w-full h-11 pl-4 pr-12 rounded-xl bg-white text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral shadow-inner"
                         >
-                        <button type="button" onclick="renderKatalog()" class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
+                        <button type="button" onclick="renderKatalog()" class="absolute right-1.5 w-8 h-8 rounded-2xl bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
@@ -346,9 +346,9 @@
                 const inCart = cart.find(c => c.id === item.id && (c.mitraId || 1) === mitraId);
                 const actionButton = inCart
                     ? `<div class="flex items-center gap-2 bg-rimba-soft px-2.5 py-1.5 rounded-xl border border-emerald-200">
-                            <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-rimba-primary font-extrabold text-xs shadow-2xs hover:bg-slate-100 cursor-pointer">-</button>
+                            <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-2xl bg-white text-rimba-primary font-extrabold text-xs shadow-2xs hover:bg-slate-100 cursor-pointer">-</button>
                             <span class="text-xs font-extrabold text-rimba-primary min-w-[20px] text-center">${inCart.qty}</span>
-                            <button type="button" onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-rimba-primary text-white font-extrabold text-xs shadow-2xs hover:bg-rimba-dark cursor-pointer">+</button>
+                            <button type="button" onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded-2xl bg-rimba-primary text-white font-extrabold text-xs shadow-2xs hover:bg-rimba-dark cursor-pointer">+</button>
                        </div>`
                     : `<button type="button" onclick="addToCart('${item.id}')" class="px-3.5 py-2 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-xs transition cursor-pointer">+ Keranjang</button>`;
 
@@ -357,7 +357,7 @@
                         <div>
                             <div class="relative h-44 bg-slate-100 overflow-hidden">
                                 <img src="${item.foto}" alt="${item.nama}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-rimba-primary/90 text-white text-[10px] font-bold backdrop-blur-xs">${item.badge}</span>
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-2xl bg-rimba-primary/90 text-white text-[10px] font-bold backdrop-blur-xs">${item.badge}</span>
                                 <span class="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-semibold">Stok: ${item.stok}</span>
                             </div>
                             <div class="p-4">

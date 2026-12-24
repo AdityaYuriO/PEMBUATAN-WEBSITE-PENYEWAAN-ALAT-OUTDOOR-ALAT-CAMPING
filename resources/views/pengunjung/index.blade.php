@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $judul ?? 'RimbaRent' }} — Sewa Alat Outdoor & Camping Terdekat</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
-    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo-rimbarent.png') }}">
+    <title>{{ $judul ?? 'RimbaRent' }} — Sewa Alat Outdoor &amp; Camping Terdekat</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-rimbarent.jpeg') }}">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ asset('images/logo-rimbarent.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -18,23 +18,25 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        script: ['"Caveat"', 'cursive'],
                     },
                     colors: {
-                        rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            line: '#E6E2D5',
-                            lineSoft: '#EFECE2',
-                            coral: '#DC765B',
-                            coralHover: '#C86449',
+                        alpine: {
+                            navy: '#0B2347',
+                            dark: '#0F172A',
+                            blue: '#1565D8',
+                            blueDark: '#0B4AB8',
+                            blueHover: '#0F4FB5',
+                            ice: '#EEF2F7',
+                            iceSoft: '#F4F6FA',
+                            iceBorder: '#CBD5E1',
+                            line: '#E2E8F0',
+                            lineSoft: '#F1F5F9',
                         }
                     },
                     boxShadow: {
-                        soft: '0 1px 2px rgba(20, 49, 34, 0.04), 0 8px 24px rgba(20, 49, 34, 0.05)',
-                        cardHover: '0 10px 28px rgba(20, 49, 34, 0.09), 0 2px 6px rgba(20, 49, 34, 0.04)',
+                        card: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                        cardHover: '0 14px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04)',
                     }
                 }
             }
@@ -44,16 +46,17 @@
         .tabular { font-variant-numeric: tabular-nums; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hero-slide { transition: opacity 0.6s ease; }
     </style>
 </head>
-<body class="bg-rimba-cream text-stone-800 antialiased selection:bg-rimba-coral selection:text-white">
+<body class="bg-white text-slate-900 antialiased selection:bg-alpine-blue selection:text-white">
 
     @php
         $siteTitle   = $judul ?? 'RimbaRent';
         $siteTagline = $tagline ?? 'Sewa Alat Camping & Outdoor Terdekat Tanpa Ribet';
         $logoUrl     = !empty($logo)
             ? (\Illuminate\Support\Str::startsWith($logo, ['http://', 'https://']) ? $logo : asset('storage/' . ltrim($logo, '/')))
-            : asset('images/logo-rimbarent.png');
+            : asset('images/logo-rimbarent.jpeg');
 
         $mitraPayload = $mitraData ?? collect();
         $kategoriList = $kategoris ?? collect();
@@ -64,153 +67,180 @@
             'total_kategori' => count($kategoriList),
             'total_paket'    => 0,
         ];
+
+        $resolveCategoryIcon = function (array $kat): string {
+            $hay = strtolower(($kat['slug'] ?? '') . ' ' . ($kat['nama_kategori'] ?? '') . ' ' . ($kat['ikon'] ?? ''));
+            if (\Illuminate\Support\Str::contains($hay, ['tenda', 'tent', 'shelter', 'dome', 'flysheet'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M3 19h18M4.5 19L12 5l7.5 14M12 5v14M9 19l3-5 3 5"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['carrier', 'tas', 'ransel', 'pack', 'bag', 'daypack'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5a3 3 0 016 0v1H9V5zM6 9a3 3 0 013-3h6a3 3 0 013 3v9a2 2 0 01-2 2H8a2 2 0 01-2-2V9zm0 4h12M9 16h6"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['sleeping', 'tidur', 'matras', 'sb', 'bed'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M6 17V9a3 3 0 013-3h6a3 3 0 013 3v8a2 2 0 01-2 2H8a2 2 0 01-2-2zm0-4h12M9 9h6"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['pakaian', 'jaket', 'baju', 'cloth', 'apparel', 'raincoat', 'jas', 'sepatu', 'alas'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M9 4l3 2 3-2 4 3-2 4-2-1v10H9V10l-2 1-2-4 4-3z"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['masak', 'kompor', 'cook', 'nesting', 'stove', 'dapur', 'gas'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M5 11h14v4a4 4 0 01-4 4H9a4 4 0 01-4-4v-4zm3-4l1-2m3 2l1-2m3 2l1-2M3 11h2m14 0h2"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['lampu', 'senter', 'headlamp', 'light', 'lantern', 'penerangan'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.1 1.3 1.1 2.1h4.8c0-.8.4-1.6 1.1-2.1A6 6 0 0012 3z"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['pendakian', 'climb', 'panjat', 'trekking', 'hiking', 'gunung', 'navigasi', 'pole'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l3.5 7.5L21 20H3l5.5-9.5L12 3zm0 0v6m-3 4h6"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['santai', 'kursi', 'meja', 'chair', 'table', 'hammock', 'piknik'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M6 12l-1 7m13-7l1 7M7 12V8a2 2 0 012-2h6a2 2 0 012 2v4M5 16h14"/>';
+            }
+            if (\Illuminate\Support\Str::contains($hay, ['paket', 'bundle', 'set', 'komplit'])) {
+                return '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>';
+            }
+            return '<path stroke-linecap="round" stroke-linejoin="round" d="M10 6a4 4 0 118 0v4a4 4 0 01-8 0m4 4a4 4 0 11-8 0v-4a4 4 0 018 0"/>';
+        };
     @endphp
 
-    <!-- ================= NAVBAR STICKY ================= -->
-    <header class="sticky top-0 z-40 bg-rimba-primary/95 backdrop-blur-md border-b border-white/10 shadow-sm">
+    <!-- ================= NAVBAR STICKY (SUDUT LEMBUT SINKRON HP & DESKTOP) ================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-alpine-line">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-4">
 
-                <!-- Brand -->
-                <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
+            <div class="flex items-center justify-between h-14 md:h-[68px] gap-3 md:gap-6">
+
+                <!-- Mobile Hamburger -->
+                <button type="button"
+                        onclick="toggleMobileDrawer(true)"
+                        aria-label="Buka menu navigasi"
+                        class="md:hidden w-9 h-9 -ml-1 rounded-full text-alpine-navy hover:bg-alpine-ice flex items-center justify-center transition cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <!-- Brand Logo -->
+                <a href="{{ route('halaman.pengunjung') }}" class="flex items-center gap-2 shrink-0 group">
                     <img
                         src="{{ $logoUrl }}"
                         alt="Logo {{ $siteTitle }}"
-                        onerror="this.src='{{ asset('images/logo-rimbarent.png') }}'"
-                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shadow-md border-2 border-white/25 group-hover:scale-105 transition-transform bg-rimba-cream"
+                        onerror="this.src='{{ asset('images/logo-rimbarent.jpeg') }}'"
+                        class="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover border border-slate-200 bg-white"
                     >
-                    <div>
-                        <span class="block text-white font-extrabold text-base sm:text-lg tracking-tight leading-none">{{ $siteTitle }}</span>
-                        <span class="block text-[9px] sm:text-[10px] font-semibold text-emerald-200/80 tracking-widest uppercase mt-1">Sewa Alat Outdoor</span>
-                    </div>
+                    <span class="text-alpine-navy font-extrabold text-[17px] md:text-[21px] tracking-tight leading-none">
+                        {{ $siteTitle }}
+                    </span>
                 </a>
 
-                <!-- Tombol Lokasi GPS Perangkat (Desktop) -->
-                <button type="button"
-                        onclick="requestUserLocation(true)"
-                        class="js-gps-trigger hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 transition cursor-pointer border border-white/10 max-w-[230px] text-left">
-                    <span class="js-gps-icon-wrap w-7 h-7 rounded-lg bg-white/10 text-emerald-200 flex items-center justify-center shrink-0 transition">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <p class="js-gps-sub text-[10px] text-emerald-200/80 leading-none truncate">Lihat jarak (km)</p>
-                        <p class="js-gps-title text-xs font-bold text-white mt-0.5 truncate">Aktifkan Lokasi</p>
-                    </div>
-                </button>
-
-                <!-- Search Bar (Tablet & Desktop) -->
-                <div class="flex-1 max-w-xl hidden md:block">
-                    <div class="relative flex items-center">
-                        <svg class="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
+                <!-- Search Bar Desktop (Rounded Pill) -->
+                <div class="flex-1 max-w-2xl hidden md:block">
+                    <div class="relative flex items-center h-10 rounded-full border border-slate-300 bg-alpine-iceSoft/70 focus-within:bg-white focus-within:border-alpine-blue focus-within:ring-2 focus-within:ring-alpine-blue/15 p-1 transition">
                         <input
                             type="text"
                             id="searchInput"
                             autocomplete="off"
-                            placeholder="Cari nama alat, kategori, atau mitra rental..."
-                            class="w-full h-11 pl-10 pr-20 rounded-xl bg-white text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral shadow-inner transition"
+                            placeholder="Cari alat camping, kategori, atau mitra rental..."
+                            class="w-full h-full pl-4 pr-16 bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
                         >
                         <button type="button"
                                 id="clearSearchDesktop"
                                 onclick="clearSearch()"
                                 aria-label="Hapus pencarian"
-                                class="hidden absolute right-11 w-6 h-6 rounded-full hover:bg-stone-100 text-stone-400 hover:text-stone-700 items-center justify-center transition cursor-pointer">
+                                class="hidden absolute right-14 w-6 h-6 rounded-full hover:bg-slate-200/70 text-slate-400 hover:text-slate-700 items-center justify-center transition cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
                         </button>
-                        <kbd id="searchShortcutHint" class="hidden xl:inline-flex items-center justify-center px-1.5 h-5 rounded-md bg-stone-100 border border-stone-200 text-[10px] font-bold text-stone-400 absolute right-12 pointer-events-none">/</kbd>
+                        <kbd id="searchShortcutHint" class="hidden xl:inline-flex items-center justify-center px-2 h-5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-400 absolute right-14 pointer-events-none">/</kbd>
                         <button type="button"
                                 onclick="triggerSearchScroll()"
                                 aria-label="Cari sekarang"
-                                class="absolute right-1.5 w-8 h-8 rounded-lg bg-rimba-coral hover:bg-rimba-coralHover text-white flex items-center justify-center transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                class="h-full px-4 rounded-full bg-alpine-blueDark hover:bg-alpine-blue text-white flex items-center justify-center transition cursor-pointer shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- Aksi Kanan: Keranjang & Akun -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}"
-                       class="relative w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white flex items-center justify-center transition"
-                       title="Keranjang Sewa">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                        </svg>
-                        <span id="navCartBadge"
-                              class="absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold tabular flex items-center justify-center shadow-sm ring-2 ring-rimba-primary">
-                            {{ $initialCart }}
+                <!-- Aksi Kanan -->
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <button type="button"
+                            onclick="requestUserLocation(true)"
+                            title="Aktifkan lokasi GPS untuk melihat jarak ke mitra"
+                            class="js-gps-trigger hidden lg:inline-flex items-center gap-1.5 px-3 h-9 rounded-full hover:bg-alpine-iceSoft text-slate-600 hover:text-alpine-blue transition cursor-pointer">
+                        <span class="js-gps-icon-wrap relative flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/>
+                                <circle cx="12" cy="11" r="2.2"/>
+                            </svg>
+                            <span class="js-gps-dot absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-slate-300 ring-2 ring-white"></span>
                         </span>
-                    </a>
+                        <span class="js-gps-title text-xs font-semibold hidden xl:inline">Lokasi</span>
+                    </button>
 
                     @if(Auth::check())
-                        <div class="h-6 w-px bg-white/15 hidden sm:block"></div>
-
                         <a href="{{ route('profil.datadiri', Auth::id()) }}"
-                           class="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 transition"
-                           title="Buka Profil Saya">
-                            <div class="w-8 h-8 rounded-full bg-rimba-coral text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm overflow-hidden ring-2 ring-white/25">
+                           class="inline-flex items-center gap-2 px-1.5 sm:px-2.5 h-9 rounded-full hover:bg-alpine-iceSoft transition"
+                           title="Profil Saya ({{ Auth::user()->name }})">
+                            <div class="w-8 h-8 rounded-full bg-alpine-navy text-white font-extrabold text-[11px] flex items-center justify-center overflow-hidden ring-1 ring-slate-200">
                                 @if(!empty(Auth::user()->foto))
-                                    <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Foto Profil" class="w-full h-full object-cover">
+                                    <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Profil" class="w-full h-full object-cover">
                                 @else
                                     <span>{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</span>
                                 @endif
                             </div>
-                            <div class="hidden sm:block text-left leading-tight pr-0.5">
-                                <p class="text-xs font-extrabold text-white max-w-[115px] truncate">{{ Auth::user()->name }}</p>
-                                <p class="text-[10px] font-medium text-emerald-300/90 mt-0.5">Profil Saya</p>
-                            </div>
+                            <span class="hidden lg:inline text-xs font-bold text-slate-700 max-w-[95px] truncate">{{ Auth::user()->name }}</span>
                         </a>
                     @else
                         <a href="{{ route('halaman.login') }}"
-                           class="px-3.5 sm:px-4 h-10 inline-flex items-center rounded-xl text-xs sm:text-sm font-bold text-white border border-white/25 hover:bg-white/10 transition">
-                            Masuk
+                           title="Masuk"
+                           class="w-9 h-9 md:w-auto md:px-3.5 rounded-full hover:bg-alpine-iceSoft text-slate-700 hover:text-alpine-blue flex items-center justify-center gap-1.5 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <span class="hidden md:inline text-xs font-bold">Masuk</span>
                         </a>
+                    @endif
+
+                    <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}"
+                       class="relative w-9 h-9 rounded-full hover:bg-alpine-iceSoft text-slate-700 hover:text-alpine-blue flex items-center justify-center transition"
+                       title="Keranjang Sewa">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span id="navCartBadge"
+                              class="absolute top-0 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-alpine-blue text-white text-[10px] font-extrabold tabular flex items-center justify-center ring-2 ring-white">
+                            {{ $initialCart }}
+                        </span>
+                    </a>
+
+                    @if(!Auth::check())
                         <a href="{{ route('halaman.registrasi') }}"
-                           class="px-3.5 sm:px-4 h-10 inline-flex items-center rounded-xl text-xs sm:text-sm font-bold text-white bg-rimba-coral hover:bg-rimba-coralHover shadow-md shadow-black/15 transition">
+                           class="hidden lg:inline-flex items-center px-4 h-9 rounded-full text-xs font-bold text-white bg-alpine-blue hover:bg-alpine-blueHover transition">
                             Daftar
                         </a>
                     @endif
                 </div>
-
             </div>
-        </div>
 
-        <!-- Bar Pencarian & Lokasi GPS Khusus Mobile/Tablet -->
-        <div class="lg:hidden border-t border-white/10 bg-rimba-dark/40">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <button type="button"
-                        onclick="requestUserLocation(true)"
-                        class="js-gps-trigger flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-left transition cursor-pointer shrink-0">
-                    <span class="flex items-center gap-2 min-w-0">
-                        <span class="js-gps-dot w-2 h-2 rounded-full bg-stone-300 shrink-0"></span>
-                        <span class="js-gps-title text-xs font-bold text-white truncate">Aktifkan Lokasi</span>
-                    </span>
-                    <span class="js-gps-action text-[11px] font-semibold text-emerald-200 shrink-0">Aktifkan</span>
-                </button>
-
-                <div class="relative flex-1 md:hidden">
-                    <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            <!-- Bar Search Pill Mobile -->
+            <div class="md:hidden pb-3 pt-0.5">
+                <div class="relative flex items-center">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                     <input
                         type="text"
                         id="searchInputMobile"
                         autocomplete="off"
-                        placeholder="Cari alat, kategori, atau rental..."
-                        class="w-full h-9 pl-9 pr-9 rounded-xl bg-white text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rimba-coral"
+                        placeholder="Cari alat, kategori, atau mitra..."
+                        class="w-full h-10 pl-10 pr-10 rounded-full bg-alpine-iceSoft border border-slate-200/80 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-alpine-blue/20 focus:border-alpine-blue transition"
                     >
                     <button type="button"
                             id="clearSearchMobile"
                             onclick="clearSearch()"
                             aria-label="Hapus pencarian"
-                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            class="hidden absolute right-3 text-slate-400 hover:text-slate-700 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -219,291 +249,466 @@
         </div>
     </header>
 
-    <!-- ================= HERO (65%) + KARTU PAKET (35%) ================= -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-            <!-- KIRI (8 Kolom): HERO UTAMA -->
-            <div class="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-rimba-dark via-rimba-primary to-rimba-light p-7 sm:p-10 shadow-xl flex flex-col justify-between">
-                <div class="hidden sm:block absolute right-0 bottom-0 w-[350px] h-full pointer-events-none select-none opacity-90">
-                    <svg viewBox="0 0 460 360" fill="none" class="w-full h-full object-cover">
-                        <circle cx="345" cy="72" r="26" fill="#FEF3C7" fill-opacity="0.14"/>
-                        <circle cx="345" cy="72" r="42" fill="#FEF3C7" fill-opacity="0.05"/>
-                        <path d="M85 360L235 120L385 360H85Z" fill="#235139"/>
-                        <path d="M225 360L355 148L485 360H225Z" fill="#183A28"/>
-                        <path d="M250 325L315 215L380 325H250Z" fill="#DC765B"/>
-                        <path d="M315 215L380 325H338L315 215Z" fill="#B85A41"/>
-                        <path d="M294 325L315 262L336 325H294Z" fill="#132E20"/>
-                        <rect x="60" y="325" width="400" height="35" fill="#122B1E"/>
-                    </svg>
-                </div>
-
-                <div class="relative z-10 max-w-lg">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-100 text-[11px] sm:text-xs font-semibold mb-4">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                        </span>
-                        Platform Sewa Perlengkapan Outdoor Terverifikasi
-                    </span>
-
-                    <h1 class="text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-white tracking-tight leading-[1.15]">
-                        {{ $siteTagline }}
-                    </h1>
-
-                    <p class="mt-3.5 text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-                        Temukan basecamp rental outdoor terdekat, cek jam buka &amp; stok alat secara real-time, lalu ambil langsung sebelum berangkat mendaki.
-                    </p>
-
-                    <!-- Statistik Nyata dari Database -->
-                    <div class="mt-5 flex flex-wrap items-center gap-2.5 text-xs font-bold text-white">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 tabular">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            {{ $heroStats['total_mitra'] }} Mitra Aktif
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 tabular">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-                            {{ $heroStats['total_produk'] }} Pilihan Alat
-                        </span>
-                        @if ($heroStats['total_kategori'] > 0)
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 tabular">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rimba-coral"></span>
-                                {{ $heroStats['total_kategori'] }} Kategori Gear
-                            </span>
-                        @endif
+    <!-- ================= MOBILE SLIDE-OVER DRAWER (SUDUT LEMBUT) ================= -->
+    <div id="mobileDrawer" class="fixed inset-0 z-50 hidden md:hidden">
+        <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+        <aside class="relative w-[300px] max-w-[86vw] h-full bg-white rounded-r-3xl shadow-2xl flex flex-col justify-between overflow-y-auto">
+            <div>
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <img src="{{ $logoUrl }}" alt="Logo {{ $siteTitle }}"
+                             onerror="this.src='{{ asset('images/logo-rimbarent.jpeg') }}'"
+                             class="w-8 h-8 rounded-full object-cover border border-slate-200">
+                        <span class="font-extrabold text-base text-alpine-navy">{{ $siteTitle }}</span>
                     </div>
+                    <button type="button" onclick="toggleMobileDrawer(false)"
+                            class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold cursor-pointer">
+                        ✕
+                    </button>
                 </div>
 
-                <div class="relative z-10 mt-7 flex flex-wrap items-center gap-3">
-                    <a href="#katalog-mitra"
-                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-black/20 transition transform hover:-translate-y-0.5">
-                        <span>Jelajahi Rental Terdekat</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-                        </svg>
-                    </a>
-
-                    @if(!Auth::check())
-                        <a href="{{ route('halaman.registrasi.owner') }}"
-                           class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-bold transition">
-                            <span>Daftar Jadi Mitra Toko</span>
+                <div class="p-4 space-y-2.5 border-b border-slate-100">
+                    @if(Auth::check())
+                        <a href="{{ route('profil.datadiri', Auth::id()) }}"
+                           class="flex items-center gap-3 p-3 rounded-2xl bg-alpine-iceSoft border border-slate-200/60">
+                            <div class="w-9 h-9 rounded-full bg-alpine-navy text-white font-extrabold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                                @if(!empty(Auth::user()->foto))
+                                    <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="Profil" class="w-full h-full object-cover">
+                                @else
+                                    <span>{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</span>
+                                @endif
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-alpine-dark truncate">{{ Auth::user()->name }}</p>
+                                <p class="text-[11px] font-semibold text-alpine-blue">Buka Profil Saya →</p>
+                            </div>
                         </a>
+                    @else
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{{ route('halaman.login') }}"
+                               class="h-9 rounded-full border border-slate-200 text-xs font-bold text-alpine-navy flex items-center justify-center">
+                                Masuk
+                            </a>
+                            <a href="{{ route('halaman.registrasi') }}"
+                               class="h-9 rounded-full bg-alpine-blue text-white text-xs font-bold flex items-center justify-center">
+                                Daftar
+                            </a>
+                        </div>
                     @endif
-                </div>
-            </div>
-
-            <!-- KANAN (4 Kolom): HIGHLIGHT PAKET CAMPING -->
-            <aside class="lg:col-span-4 group relative overflow-hidden rounded-3xl bg-[#0F261A] shadow-xl border border-emerald-950/20 flex flex-col justify-between min-h-[260px]">
-                <img
-                    src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=85"
-                    alt="Paket Camping Siap Berangkat"
-                    class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-50"
-                >
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0B1E14] via-[#133021]/80 to-[#163524]/35"></div>
-
-                <div class="relative z-10 p-6 flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rimba-coral text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
-                        ✦ Paket Camping
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-emerald-100 text-[10px] font-bold tabular">
-                        {{ $heroStats['total_paket'] > 0 ? $heroStats['total_paket'] . ' Mitra Tersedia' : 'Praktis & Hemat' }}
-                    </span>
-                </div>
-
-                <div class="relative z-10 p-6 pt-2 space-y-3.5">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug">
-                            Mau Lebih Praktis? <span class="text-amber-300">Pilih Mitra dengan Paket Siap Berangkat!</span>
-                        </h2>
-                        <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">
-                            Satu paket sudah mencakup perlengkapan utama camping, lebih hemat dibanding sewa satuan.
-                        </p>
-                    </div>
 
                     <button type="button"
-                            onclick="jumpToPaketFilter()"
-                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-rimba-soft text-rimba-primary text-xs font-extrabold shadow-md transition cursor-pointer">
-                        <span>Lihat Mitra Berpaket</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </button>
-                </div>
-            </aside>
-
-        </div>
-    </section>
-
-    <!-- ================= JELAJAH KATEGORI DINAMIS (dari tabel kategoris) ================= -->
-    @if ($kategoriList->isNotEmpty())
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-            <div class="bg-white rounded-3xl border border-rimba-line p-4 sm:p-5 shadow-soft space-y-3.5">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-sm font-extrabold text-stone-900">Jelajah Berdasarkan Kategori Alat</h2>
-                        <p class="text-[11px] text-stone-500">Klik kategori untuk menyaring mitra yang menyediakan alat tersebut</p>
-                    </div>
-                    <button type="button"
-                            id="btnClearKategori"
-                            onclick="selectCategory(null)"
-                            class="hidden text-xs font-bold text-rimba-coral hover:underline cursor-pointer shrink-0">
-                        Hapus Kategori
+                            onclick="requestUserLocation(true); toggleMobileDrawer(false);"
+                            class="js-gps-trigger w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-alpine-iceSoft border border-slate-200/70 text-left cursor-pointer">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <span class="js-gps-dot w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+                            <span class="js-gps-title text-xs font-bold text-slate-700 truncate">Aktifkan Lokasi</span>
+                        </span>
+                        <span class="js-gps-action text-[11px] font-bold text-alpine-blue shrink-0">Aktifkan</span>
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                <div class="p-4 space-y-1">
+                    <p class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Kategori Perlengkapan</p>
                     <button type="button"
-                            data-kat-id="all"
-                            onclick="selectCategory(null)"
-                            class="js-kat-btn active inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-rimba-primary text-white border border-rimba-primary text-xs font-bold shadow-sm transition whitespace-nowrap cursor-pointer shrink-0">
-                        <span>Semua Kategori</span>
+                            onclick="selectCategory(null); toggleMobileDrawer(false); document.getElementById('katalog-mitra')?.scrollIntoView({behavior:'smooth'});"
+                            class="w-full text-left px-3.5 py-2 rounded-full text-xs font-bold text-alpine-blue bg-alpine-ice">
+                        Semua Gear ({{ $heroStats['total_mitra'] }} Mitra)
                     </button>
-
                     @foreach ($kategoriList as $kat)
                         <button type="button"
-                                data-kat-id="{{ $kat['id'] }}"
-                                onclick="selectCategory({{ $kat['id'] }})"
-                                class="js-kat-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FAF9F5] hover:bg-rimba-soft text-stone-700 hover:text-rimba-primary border border-rimba-line hover:border-rimba-primary/30 text-xs font-semibold transition whitespace-nowrap cursor-pointer shrink-0">
-                            @if (!empty($kat['gambar_url']))
-                                <img src="{{ $kat['gambar_url'] }}" alt="{{ $kat['nama_kategori'] }}" class="w-4 h-4 rounded object-cover shrink-0">
-                            @else
-                                <span class="w-2 h-2 rounded-full bg-rimba-light shrink-0"></span>
-                            @endif
+                                onclick="selectCategory({{ $kat['id'] }}); toggleMobileDrawer(false); document.getElementById('katalog-mitra')?.scrollIntoView({behavior:'smooth'});"
+                                class="w-full flex items-center justify-between px-3.5 py-2 rounded-full text-xs font-semibold text-slate-700 hover:bg-alpine-iceSoft cursor-pointer">
                             <span>{{ $kat['nama_kategori'] }}</span>
-                            @if ($kat['jumlah_mitra'] > 0)
-                                <span class="js-kat-count px-1.5 py-0.5 rounded-md bg-white/80 border border-rimba-lineSoft text-[10px] font-bold text-stone-500 tabular">
-                                    {{ $kat['jumlah_mitra'] }}
-                                </span>
+                            @if($kat['jumlah_mitra'] > 0)
+                                <span class="text-[11px] text-slate-400 tabular">{{ $kat['jumlah_mitra'] }}</span>
                             @endif
                         </button>
                     @endforeach
                 </div>
+
+                <div class="px-4 pb-4 space-y-1 border-t border-slate-100 pt-3">
+                    <p class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Filter Cepat</p>
+                    <button type="button"
+                            onclick="jumpToPaketFilter(); toggleMobileDrawer(false);"
+                            class="w-full text-left px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 hover:bg-alpine-iceSoft cursor-pointer">
+                        ✦ Mitra Berpaket Camping
+                    </button>
+                    <button type="button"
+                            onclick="setFilter('buka', document.querySelector('.filter-btn[data-filter=buka]')); toggleMobileDrawer(false); document.getElementById('katalog-mitra')?.scrollIntoView({behavior:'smooth'});"
+                            class="w-full text-left px-3.5 py-2 rounded-full text-xs font-semibold text-slate-700 hover:bg-alpine-iceSoft cursor-pointer">
+                        Sedang Buka Sekarang
+                    </button>
+                    <button type="button"
+                            onclick="setFilter('24jam', document.querySelector('.filter-btn[data-filter=24jam]')); toggleMobileDrawer(false); document.getElementById('katalog-mitra')?.scrollIntoView({behavior:'smooth'});"
+                            class="w-full text-left px-3.5 py-2 rounded-full text-xs font-semibold text-slate-700 hover:bg-alpine-iceSoft cursor-pointer">
+                        Buka 24 Jam
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 space-y-2 bg-slate-50/70">
+                <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}"
+                   class="w-full h-10 rounded-full bg-alpine-navy text-white text-xs font-bold flex items-center justify-center">
+                    Buka Keranjang Sewa
+                </a>
+                @if(!Auth::check())
+                    <a href="{{ route('halaman.registrasi.owner') }}"
+                       class="w-full h-10 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-bold flex items-center justify-center">
+                        Daftar Jadi Mitra Rental
+                    </a>
+                @endif
+            </div>
+        </aside>
+    </div>
+
+    <!-- ================= HERO BANNER FULL-WIDTH (OVERLAY FIXED + SUDUT ROUNDED-3XL) ================= -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 pb-5 sm:pb-7">
+        <div id="heroCarousel"
+             class="relative overflow-hidden rounded-3xl bg-alpine-navy shadow-md h-[225px] sm:h-[340px] lg:h-[400px]">
+
+            <!-- SLIDE 1: SUMMIT GEAR -->
+            <div class="hero-slide absolute inset-0 opacity-100 z-10" data-slide="0">
+                <img
+                    src="{{ asset('images/hero-summit.jpg') }}"
+                    alt="Perlengkapan pendakian gunung"
+                    class="absolute inset-0 w-full h-full object-cover object-[78%_32%] sm:object-[center_35%]"
+                >
+                <div class="absolute inset-0 bg-gradient-to-r from-[#06182F]/92 via-[#0C2340]/72 to-transparent"></div>
+
+                <!-- Handwritten Accent kanan -->
+                <div class="hidden md:block absolute top-8 right-10 text-right pointer-events-none select-none opacity-85 -rotate-3">
+                    <p class="font-script text-white text-2xl lg:text-3xl leading-[0.95] drop-shadow">
+                        Explore Higher<br>
+                        <span class="text-blue-200">Live Bolder</span>
+                    </p>
+                </div>
+
+                <div class="relative z-10 h-full flex flex-col justify-center px-5 pb-4 sm:pb-0 sm:px-10 lg:px-14 max-w-[85%] sm:max-w-xl">
+                    <p class="text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.15em] text-blue-200 mb-1 sm:mb-2">
+                        Gear For Greater Journeys
+                    </p>
+
+                    <h1 class="text-lg sm:text-3xl lg:text-[40px] font-extrabold text-white tracking-tight leading-[1.12] uppercase line-clamp-2">
+                        {{ $siteTagline }}
+                    </h1>
+
+                    <p class="mt-1.5 sm:mt-3 text-[11px] sm:text-sm text-slate-200/95 leading-snug sm:leading-relaxed max-w-md line-clamp-2">
+                        Temukan basecamp rental outdoor terdekat, cek jam buka &amp; stok alat secara real-time.
+                    </p>
+
+                    <div class="mt-3 sm:mt-5 flex items-center gap-3">
+                        <a href="#katalog-mitra"
+                           class="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-[11px] sm:text-sm font-bold shadow-md transition">
+                            <span>Jelajahi Gear</span>
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </a>
+
+                        @if(!Auth::check())
+                            <a href="{{ route('halaman.registrasi.owner') }}"
+                               class="hidden sm:inline-flex items-center text-xs sm:text-sm font-bold text-white/90 hover:text-white underline underline-offset-4 transition">
+                                Daftar Jadi Mitra
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: PAKET CAMPING -->
+            <div class="hero-slide absolute inset-0 opacity-0 pointer-events-none z-0" data-slide="1">
+                <img
+                    src="{{ asset('images/hero-camping.jpg') }}"
+                    alt="Paket camping siap berangkat"
+                    class="absolute inset-0 w-full h-full object-cover object-center"
+                >
+                <div class="absolute inset-0 bg-gradient-to-r from-[#06182F]/92 via-[#0C2340]/72 to-transparent"></div>
+
+                <div class="hidden md:block absolute top-8 right-10 text-right pointer-events-none select-none opacity-85 -rotate-3">
+                    <p class="font-script text-white text-2xl lg:text-3xl leading-[0.95] drop-shadow">
+                        Better Gear<br>
+                        <span class="text-amber-200">Higher Stories</span>
+                    </p>
+                </div>
+
+                <div class="relative z-10 h-full flex flex-col justify-center px-5 pb-4 sm:pb-0 sm:px-10 lg:px-14 max-w-[85%] sm:max-w-xl">
+                    <p class="text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.15em] text-amber-200 mb-1 sm:mb-2">
+                        ✦ Paket Camping Siap Berangkat
+                    </p>
+
+                    <h2 class="text-lg sm:text-3xl lg:text-[40px] font-extrabold text-white tracking-tight leading-[1.12] uppercase line-clamp-2">
+                        Paket Lengkap Lebih Praktis &amp; Hemat
+                    </h2>
+
+                    <p class="mt-1.5 sm:mt-3 text-[11px] sm:text-sm text-slate-200/95 leading-snug sm:leading-relaxed max-w-md line-clamp-2">
+                        {{ $heroStats['total_paket'] > 0 ? $heroStats['total_paket'] . ' mitra menyediakan paket lengkap siap berangkat.' : 'Satu paket sudah mencakup perlengkapan utama camping pilihan mitra.' }}
+                    </p>
+
+                    <div class="mt-3 sm:mt-5 flex items-center gap-3">
+                        <button type="button"
+                                onclick="jumpToPaketFilter()"
+                                class="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-[11px] sm:text-sm font-bold shadow-md transition cursor-pointer">
+                            <span>Lihat Paket</span>
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indikator Dots Bawah Tengah -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
+                <button type="button" onclick="goHeroSlide(0)" aria-label="Slide 1"
+                        class="js-hero-dot h-1.5 w-5 rounded-full bg-white transition-all cursor-pointer"></button>
+                <button type="button" onclick="goHeroSlide(1)" aria-label="Slide 2"
+                        class="js-hero-dot h-1.5 w-1.5 rounded-full bg-white/50 hover:bg-white/80 transition-all cursor-pointer"></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= KATEGORI IKON (SINKRON: DESKTOP ROW | MOBILE 4-KOLOM LINGKARAN PENUH) ================= -->
+    @if ($kategoriList->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8">
+
+            <!-- Header kecil kategori di mobile agar bisa reset cepat -->
+            <div class="flex items-center justify-between mb-3 md:hidden">
+                <span class="text-xs font-extrabold text-alpine-dark tracking-tight">Kategori Perlengkapan</span>
+                <button type="button"
+                        id="btnClearKategoriMobile"
+                        onclick="selectCategory(null)"
+                        class="hidden text-[11px] font-bold text-alpine-blue hover:underline cursor-pointer">
+                    Lihat Semua
+                </button>
+            </div>
+
+            <!-- VERSI DESKTOP (md+): Semua kategori tampil seragam dengan ikon kotak lembut (rounded-2xl) -->
+            <div class="hidden md:flex items-start justify-between gap-3 overflow-x-auto no-scrollbar py-1">
+                @foreach ($kategoriList as $kat)
+                    <button type="button"
+                            data-kat-id="{{ $kat['id'] }}"
+                            onclick="selectCategory({{ $kat['id'] }})"
+                            class="js-kat-btn group flex-1 min-w-[88px] flex flex-col items-center gap-2 cursor-pointer focus:outline-none">
+                        <span class="js-kat-tile w-14 h-14 rounded-2xl bg-alpine-ice group-hover:bg-blue-100 text-alpine-navy group-hover:text-alpine-blue flex items-center justify-center transition-all duration-200 overflow-hidden">
+                            @if (!empty($kat['gambar_url']))
+                                <img src="{{ $kat['gambar_url'] }}" alt="{{ $kat['nama_kategori'] }}" class="w-full h-full object-cover">
+                            @else
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                    {!! $resolveCategoryIcon($kat) !!}
+                                </svg>
+                            @endif
+                        </span>
+                        <span class="js-kat-label text-xs font-semibold text-slate-700 group-hover:text-alpine-blue text-center leading-tight line-clamp-1">
+                            {{ $kat['nama_kategori'] }}
+                        </span>
+                    </button>
+                @endforeach
+            </div>
+
+            <!-- VERSI MOBILE (< md): Semua kategori dalam grid 4 kolom ikon LINGKARAN PENUH (tanpa teks yatim di bawah!) -->
+            <div class="grid grid-cols-4 gap-x-2 gap-y-4 md:hidden">
+                @foreach ($kategoriList as $kat)
+                    <button type="button"
+                            data-kat-id="{{ $kat['id'] }}"
+                            onclick="selectCategory({{ $kat['id'] }})"
+                            class="js-kat-btn group flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none">
+                        <span class="js-kat-tile w-12 h-12 rounded-full bg-alpine-ice text-alpine-navy flex items-center justify-center transition-all duration-200 overflow-hidden">
+                            @if (!empty($kat['gambar_url']))
+                                <img src="{{ $kat['gambar_url'] }}" alt="{{ $kat['nama_kategori'] }}" class="w-full h-full object-cover">
+                            @else
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                    {!! $resolveCategoryIcon($kat) !!}
+                                </svg>
+                            @endif
+                        </span>
+                        <span class="js-kat-label text-[11px] font-semibold text-slate-700 text-center leading-tight line-clamp-1">
+                            {{ $kat['nama_kategori'] }}
+                        </span>
+                    </button>
+                @endforeach
             </div>
         </section>
     @endif
 
     <!-- ================= KATALOG REKOMENDASI MITRA RENTAL ================= -->
-    <main id="katalog-mitra" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 scroll-mt-24">
+    <main id="katalog-mitra" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 scroll-mt-28">
 
-        <!-- Header Katalog & Filter -->
-        <div class="flex flex-col gap-4 mb-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
+        <!-- Header Katalog -->
+        <div class="flex flex-col gap-3 mb-5">
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-[15px] sm:text-xl font-extrabold text-alpine-dark tracking-tight">
                             Rekomendasi Mitra Rental
                         </h2>
-                        <span id="mitraCountBadge" class="px-2.5 py-0.5 rounded-full bg-rimba-soft border border-[#C9E2D2] text-rimba-primary text-xs font-extrabold tabular">
+                        <span id="mitraCountBadge" class="px-2.5 py-0.5 rounded-full bg-alpine-ice text-alpine-blue text-[11px] font-extrabold tabular">
                             {{ $heroStats['total_mitra'] }} mitra
                         </span>
                     </div>
-
-                    <!-- Sub-bar status lokasi (tidak pernah menampilkan nama wilayah) -->
-                    <div id="gpsActiveHint" class="hidden mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-600">
-                        <span class="inline-flex items-center gap-1.5 font-semibold text-rimba-primary">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Jarak dihitung otomatis dari lokasimu sekarang
-                        </span>
-                        <span id="routeCalcStatus" class="hidden text-[11px] text-amber-700 font-semibold">• Menghitung rute jalan...</span>
-                        <button type="button" onclick="requestUserLocation(true)" class="text-[11px] font-bold text-stone-500 hover:text-rimba-primary underline cursor-pointer">
-                            Perbarui
-                        </button>
-                    </div>
-
-                    <div id="gpsOffHint" class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-stone-500">
-                        <span>Aktifkan lokasi HP/laptop untuk melihat jarak (km) ke setiap mitra rental.</span>
-                        <button type="button"
-                                onclick="requestUserLocation(true)"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rimba-soft hover:bg-[#DAE9E0] border border-[#C9E2D2] text-rimba-primary text-[11px] font-bold transition cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
-                            </svg>
-                            Aktifkan Lokasi
-                        </button>
-                    </div>
+                    <p class="hidden sm:block text-xs text-slate-500 mt-0.5 tabular">
+                        {{ $heroStats['total_produk'] }} alat aktif siap sewa di seluruh mitra terverifikasi
+                    </p>
                 </div>
 
-                <!-- Urutkan -->
-                <div class="flex items-center gap-2 self-start sm:self-auto">
-                    <label for="sortSelect" class="text-xs font-semibold text-stone-500 shrink-0">Urutkan:</label>
+                <div class="flex items-center gap-2.5 shrink-0">
                     <select id="sortSelect"
+                            aria-label="Urutkan mitra"
                             onchange="handleSortChange(this.value)"
-                            class="h-9 px-3 rounded-xl bg-white border border-rimba-line text-xs font-bold text-stone-700 focus:outline-none focus:border-rimba-primary cursor-pointer shadow-sm">
+                            class="h-8 sm:h-9 px-3 sm:px-3.5 rounded-full bg-white border border-alpine-line text-[11px] sm:text-xs font-bold text-slate-700 focus:outline-none focus:border-alpine-blue cursor-pointer">
                         <option value="rekomendasi">Rekomendasi</option>
                         <option value="rating_desc">Rating Tertinggi</option>
                         <option value="jarak">Paling Dekat (km)</option>
                         <option value="harga_asc">Harga Termurah</option>
                         <option value="produk_desc">Alat Terbanyak</option>
-                        <option value="terbaru">Mitra Terbaru</option>
+                        <option value="terbaru">Terbaru</option>
                     </select>
+
+                    <button type="button"
+                            onclick="resetFilters()"
+                            class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-alpine-blue hover:underline cursor-pointer shrink-0">
+                        <span>Lihat Semua</span>
+                        <span>→</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Pil Filter Operasional -->
+            <!-- Bar Status Lokasi GPS Ringkas -->
+            <div id="gpsActiveHint" class="hidden flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-alpine-blue">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Jarak dihitung dari lokasimu sekarang
+                </span>
+                <span id="routeCalcStatus" class="hidden text-[11px] text-amber-700 font-semibold">• Menghitung rute...</span>
+                <button type="button" onclick="requestUserLocation(true)" class="text-[11px] font-bold text-slate-500 hover:text-alpine-blue underline cursor-pointer">
+                    Perbarui
+                </button>
+            </div>
+
+            <div id="gpsOffHint" class="flex flex-wrap items-center justify-between sm:justify-start gap-2 text-[11px] sm:text-xs text-slate-500">
+                <span>Aktifkan lokasi untuk lihat jarak (km) ke rental terdekat.</span>
+                <button type="button"
+                        onclick="requestUserLocation(true)"
+                        class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-alpine-ice hover:bg-blue-100 text-alpine-blue text-[11px] font-bold transition cursor-pointer shrink-0">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                    </svg>
+                    Aktifkan Lokasi
+                </button>
+            </div>
+
+            <!-- Pil Filter Operasional (Pill Rounded-Full) -->
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterContainer">
                 <button type="button" data-filter="all" onclick="setFilter('all', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-rimba-primary text-white shadow-sm transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-alpine-navy text-white transition shrink-0 cursor-pointer">
                     Semua Mitra
                 </button>
                 <button type="button" data-filter="buka" onclick="setFilter('buka', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 hover:bg-alpine-iceSoft border border-alpine-line transition shrink-0 cursor-pointer">
                     Sedang Buka
                 </button>
                 <button type="button" data-filter="rating_tinggi" onclick="setFilter('rating_tinggi', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 hover:bg-alpine-iceSoft border border-alpine-line transition shrink-0 cursor-pointer">
                     ★ Rating 4.5+
                 </button>
                 <button type="button" data-filter="terdekat" onclick="setFilter('terdekat', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 hover:bg-alpine-iceSoft border border-alpine-line transition shrink-0 cursor-pointer">
                     Radius &lt; 15 km
                 </button>
                 <button type="button" data-filter="paket" onclick="setFilter('paket', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 hover:bg-alpine-iceSoft border border-alpine-line transition shrink-0 cursor-pointer">
                     Ada Paket Camping
                 </button>
                 <button type="button" data-filter="24jam" onclick="setFilter('24jam', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 hover:bg-alpine-iceSoft border border-alpine-line transition shrink-0 cursor-pointer">
                     Buka 24 Jam
                 </button>
                 <button type="button" data-filter="ready" onclick="setFilter('ready', this)"
-                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                        class="filter-btn px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 hover:bg-alpine-iceSoft border border-alpine-line transition shrink-0 cursor-pointer">
                     Stok Ready
                 </button>
             </div>
         </div>
 
-        <!-- Grid Kartu Mitra -->
-        <div id="mitraGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <!-- Grid Kartu Mitra (2 kolom di HP, 3-4 kolom di Desktop) -->
+        <div id="mitraGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
 
         <!-- Empty State -->
-        <div id="emptyState" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-rimba-line shadow-soft">
-            <div class="w-14 h-14 rounded-2xl bg-rimba-soft text-rimba-primary flex items-center justify-center mx-auto mb-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <div id="emptyState" class="hidden text-center py-14 px-6 bg-alpine-iceSoft rounded-3xl border border-alpine-line">
+            <div class="w-12 h-12 rounded-2xl bg-white text-alpine-blue border border-alpine-line flex items-center justify-center mx-auto mb-3.5">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
                 </svg>
             </div>
-            <p id="emptyStateTitle" class="text-base font-extrabold text-stone-900">Mitra rental atau alat tidak ditemukan</p>
-            <p id="emptyStateDesc" class="text-xs text-stone-500 mt-1.5 max-w-md mx-auto">
+            <p id="emptyStateTitle" class="text-sm sm:text-base font-extrabold text-alpine-dark">Mitra rental atau alat tidak ditemukan</p>
+            <p id="emptyStateDesc" class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
                 Coba ganti kata kunci pencarian, pilih kategori lain, atau reset filter untuk melihat semua mitra rental yang tersedia.
             </p>
             <button type="button"
                     id="btnEmptyReset"
                     onclick="resetFilters()"
-                    class="mt-5 px-5 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                    class="mt-4 px-5 py-2 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-xs font-bold transition cursor-pointer">
                 Reset Semua Filter
             </button>
         </div>
     </main>
 
-    <!-- ================= FOOTER ================= -->
-    <footer class="bg-white border-t border-rimba-line py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-2.5">
-                <img src="{{ $logoUrl }}" alt="Logo {{ $siteTitle }}" onerror="this.src='{{ asset('images/logo-rimbarent.png') }}'" class="w-8 h-8 rounded-full object-cover border border-rimba-line bg-rimba-cream">
-                <span class="font-extrabold text-stone-900 text-sm">{{ $siteTitle }}</span>
-                <span class="text-xs text-stone-400">• Platform Sewa Alat Outdoor</span>
+    <!-- ================= STRIP KEUNGGULAN BAWAH ================= -->
+    <section class="bg-white border-t border-alpine-line">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-alpine-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 19h18M4.5 19L12 5l7.5 14M9 19l3-5 3 5"/>
+                    </svg>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-alpine-dark leading-tight">Mitra Terpercaya</h3>
+                        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-tight">Basecamp outdoor terverifikasi</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-alpine-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/>
+                    </svg>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-alpine-dark leading-tight">Jarak &amp; Rute GPS</h3>
+                        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-tight">Ambil langsung terdekat</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-alpine-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-alpine-dark leading-tight">100% Transaksi Aman</h3>
+                        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-tight">Harga &amp; jaminan transparan</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8 text-alpine-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 10a6 6 0 10-12 0v4a2 2 0 002 2h1v-5H7v-1a5 5 0 0110 0v1h-2v5h1a2 2 0 002-2v-4zm-4 6v1a2 2 0 01-2 2h-1"/>
+                    </svg>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-alpine-dark leading-tight">Dukungan Pelanggan</h3>
+                        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-tight">Tanya jawab &amp; ulasan asli</p>
+                    </div>
+                </div>
             </div>
-            <p class="text-xs text-stone-500 text-center sm:text-right">
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-alpine-iceSoft border-t border-alpine-line py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <img src="{{ $logoUrl }}" alt="Logo {{ $siteTitle }}" onerror="this.src='{{ asset('images/logo-rimbarent.jpeg') }}'" class="w-7 h-7 rounded-full object-cover border border-slate-200 bg-white">
+                <span class="font-extrabold text-alpine-navy text-xs sm:text-sm">{{ $siteTitle }}</span>
+                <span class="text-[11px] text-slate-400">• Platform Sewa Alat Outdoor</span>
+            </div>
+            <p class="text-[11px] text-slate-500 text-center sm:text-right">
                 © {{ date('Y') }} {{ $siteTitle }} Indonesia. Jelajahi alam dengan aman dan nyaman.
             </p>
         </div>
@@ -511,8 +716,8 @@
 
     <!-- ================= TOAST NOTIFIKASI ================= -->
     <div id="toastBar"
-         class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rimba-dark text-white text-xs font-semibold shadow-xl max-w-xs sm:max-w-sm">
-        <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+         class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-full bg-alpine-navy text-white text-xs font-semibold shadow-xl max-w-xs sm:max-w-sm">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
         <span id="toastText">Lokasi aktif</span>
     </div>
 
@@ -521,7 +726,59 @@
         const DB_CART_COUNT = @json($initialCart);
         const mitras        = @json($mitraPayload);
 
-        // State lokasi murni dari GPS perangkat (tidak ada koordinat default / kota manual)
+        function toggleMobileDrawer(show) {
+            const drawer = document.getElementById('mobileDrawer');
+            if (!drawer) return;
+            drawer.classList.toggle('hidden', !show);
+            document.body.classList.toggle('overflow-hidden', show);
+        }
+
+        // Hero Carousel
+        let heroIndex = 0;
+        let heroTimer = null;
+        const heroSlides = document.querySelectorAll('.hero-slide');
+        const heroDots   = document.querySelectorAll('.js-hero-dot');
+
+        function renderHeroSlide(idx) {
+            if (!heroSlides.length) return;
+            heroIndex = (idx + heroSlides.length) % heroSlides.length;
+            heroSlides.forEach((s, i) => {
+                const active = i === heroIndex;
+                s.classList.toggle('opacity-100', active);
+                s.classList.toggle('z-10', active);
+                s.classList.toggle('opacity-0', !active);
+                s.classList.toggle('pointer-events-none', !active);
+                s.classList.toggle('z-0', !active);
+            });
+            heroDots.forEach((d, i) => {
+                const active = i === heroIndex;
+                d.classList.toggle('w-5', active);
+                d.classList.toggle('bg-white', active);
+                d.classList.toggle('w-1.5', !active);
+                d.classList.toggle('bg-white/50', !active);
+            });
+        }
+
+        function goHeroSlide(idx) {
+            renderHeroSlide(idx);
+            restartHeroAuto();
+        }
+
+        function restartHeroAuto() {
+            clearInterval(heroTimer);
+            if (heroSlides.length > 1) {
+                heroTimer = setInterval(() => renderHeroSlide(heroIndex + 1), 7000);
+            }
+        }
+
+        const heroBox = document.getElementById('heroCarousel');
+        if (heroBox) {
+            heroBox.addEventListener('mouseenter', () => clearInterval(heroTimer));
+            heroBox.addEventListener('mouseleave', restartHeroAuto);
+        }
+        restartHeroAuto();
+
+        // State lokasi & filter
         let hasUserLocation = false;
         let userLat = null;
         let userLng = null;
@@ -572,7 +829,7 @@
             if (dot) {
                 dot.className = isWarning
                     ? 'w-2 h-2 rounded-full bg-amber-400 shrink-0'
-                    : 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    : 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
             }
             toast.classList.remove('opacity-0', 'translate-y-2');
             toast.classList.add('opacity-100', 'translate-y-0');
@@ -585,15 +842,9 @@
 
         function updateGpsUI(state) {
             document.querySelectorAll('.js-gps-title').forEach(el => {
-                if (state === 'loading') el.textContent = 'Mencari Lokasi...';
+                if (state === 'loading') el.textContent = 'Mencari...';
                 else if (state === 'active') el.textContent = 'Lokasi Aktif';
-                else el.textContent = 'Aktifkan Lokasi';
-            });
-
-            document.querySelectorAll('.js-gps-sub').forEach(el => {
-                if (state === 'loading') el.textContent = 'Menghubungkan GPS...';
-                else if (state === 'active') el.textContent = 'Jarak (km) aktif';
-                else el.textContent = 'Lihat jarak (km)';
+                else el.textContent = el.closest('#mobileDrawer') ? 'Aktifkan Lokasi' : 'Lokasi';
             });
 
             document.querySelectorAll('.js-gps-action').forEach(el => {
@@ -605,17 +856,12 @@
             document.querySelectorAll('.js-gps-dot').forEach(el => {
                 el.className = 'js-gps-dot w-2 h-2 rounded-full shrink-0 ' + (
                     state === 'active'
-                        ? 'bg-emerald-400'
-                        : (state === 'loading' ? 'bg-amber-300 animate-pulse' : 'bg-stone-300')
+                        ? 'bg-emerald-500'
+                        : (state === 'loading' ? 'bg-amber-400 animate-pulse' : 'bg-slate-300')
                 );
-            });
-
-            document.querySelectorAll('.js-gps-icon-wrap').forEach(el => {
-                el.className = 'js-gps-icon-wrap w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition ' + (
-                    state === 'active'
-                        ? 'bg-emerald-400/20 text-emerald-300'
-                        : (state === 'loading' ? 'bg-amber-400/20 text-amber-300 animate-pulse' : 'bg-white/10 text-emerald-200')
-                );
+                if (el.closest('.js-gps-icon-wrap')) {
+                    el.classList.add('absolute', '-top-0.5', '-right-0.5', 'ring-2', 'ring-white');
+                }
             });
 
             const activeHint = document.getElementById('gpsActiveHint');
@@ -676,7 +922,6 @@
                     return km;
                 }
             } catch (e) {
-                // Fallback ke estimasi Haversine
             } finally {
                 clearTimeout(timer);
             }
@@ -705,47 +950,26 @@
 
         function renderBannerSisipan() {
             return `
-                <div class="col-span-full my-1 group relative overflow-hidden rounded-3xl bg-white p-1.5 shadow-soft border border-[#C9E2D2]">
-                    <div class="relative overflow-hidden rounded-[20px] bg-gradient-to-r from-[#FAF9F5] via-white to-rimba-soft/90 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                        <div class="flex items-start sm:items-center gap-4 sm:gap-5">
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 shadow-sm border-2 border-white">
-                                <img
-                                    src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=500&q=80"
-                                    alt="Gear Camping"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                >
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-rimba-primary text-white text-[10px] font-extrabold uppercase tracking-wider">
-                                        ✦ Tips Pendakian
-                                    </span>
-                                    <span class="text-xs font-bold text-rimba-coral">
-                                        • Booking Lebih Awal di Akhir Pekan
-                                    </span>
-                                </div>
-
-                                <h3 class="text-base sm:text-lg font-extrabold text-stone-900 tracking-tight leading-snug">
-                                    Amankan Tenda, Carrier &amp; Alat Masak Sebelum Kehabisan Stok!
-                                </h3>
-
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-semibold text-stone-600">
-                                    <span class="text-rimba-light">✓ Ambil Langsung di Basecamp</span>
-                                    <span class="text-rimba-light">✓ Stok Dicek Real-Time</span>
-                                    <span class="text-rimba-light">✓ Syarat Jaminan Jelas</span>
-                                </div>
-                            </div>
+                <div class="col-span-full my-1 overflow-hidden rounded-3xl bg-gradient-to-r from-alpine-navy via-[#103263] to-alpine-blue p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 sm:gap-4">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-white/25">
+                            <img src="{{ asset('images/hero-camping.jpg') }}" alt="Gear Camping" class="w-full h-full object-cover">
                         </div>
-
-                        <div class="shrink-0 flex items-center justify-end">
-                            <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}"
-                               class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                                <span>{{ Auth::check() ? 'Cek Keranjang Sewa' : 'Daftar & Mulai Sewa' }}</span>
-                                <span>→</span>
-                            </a>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-200">✦ Tips Pendakian</p>
+                            <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug mt-0.5">
+                                Amankan Tenda &amp; Carrier Sebelum Kehabisan Stok!
+                            </h3>
+                            <p class="hidden sm:block text-xs text-blue-100/85 mt-0.5">
+                                Stok dicek real-time • Ambil langsung di basecamp • Syarat jaminan jelas
+                            </p>
                         </div>
                     </div>
+                    <a href="{{ Auth::check() ? route('halaman.keranjang') : route('halaman.registrasi') }}"
+                       class="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-alpine-ice text-alpine-navy text-xs font-extrabold transition">
+                        <span>{{ Auth::check() ? 'Cek Keranjang' : 'Mulai Sewa' }}</span>
+                        <span>→</span>
+                    </a>
                 </div>
             `;
         }
@@ -772,7 +996,6 @@
 
             if (btnReset) btnReset.classList.remove('hidden');
 
-            // Hitung jarak HANYA jika GPS perangkat aktif & mitra punya koordinat
             const enriched = mitras.map(item => {
                 if (!hasUserLocation || !item.has_coords) {
                     return { ...item, jarakDinamis: null, isExact: false };
@@ -783,7 +1006,6 @@
                 return { ...item, jarakDinamis, isExact };
             });
 
-            // Badge "Terdekat" hanya muncul jika lokasi perangkat aktif
             const nearest = hasUserLocation
                 ? enriched.filter(m => m.jarakDinamis !== null).sort((a, b) => a.jarakDinamis - b.jarakDinamis)[0]
                 : null;
@@ -814,7 +1036,6 @@
                 return true;
             });
 
-            // Pengurutan
             filtered.sort((a, b) => {
                 if (sortMode === 'rating_desc') {
                     const ra = (Number(a.ulasan_count) || 0) > 0 ? (Number(a.rating_avg) || 0) : -1;
@@ -840,7 +1061,6 @@
                 if (sortMode === 'terbaru') {
                     return (b.created_ts || 0) - (a.created_ts || 0);
                 }
-                // Default "rekomendasi": sedang buka dulu, lalu rating tertinggi, lalu jumlah alat terbanyak
                 if (a.is_buka !== b.is_buka) return a.is_buka ? -1 : 1;
                 const ra = (Number(a.ulasan_count) || 0) > 0 ? (Number(a.rating_avg) || 0) : 0;
                 const rb = (Number(b.ulasan_count) || 0) > 0 ? (Number(b.rating_avg) || 0) : 0;
@@ -871,190 +1091,127 @@
                 const ratingAvg   = Number(mitra.rating_avg) || 0;
 
                 const statusBadge = mitra.is_buka
-                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/95 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Buka</span>`
-                    : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-900/80 text-stone-200 border border-white/15">Tutup</span>`;
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Buka</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Tutup</span>`;
 
-                const terdekatTag = (hasUserLocation && mitra.id === nearestId)
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-rimba-coral text-white text-[10px] font-extrabold shadow-sm">Terdekat</span>`
-                    : '';
+                const badgeKanan = (hasUserLocation && mitra.id === nearestId)
+                    ? `<span class="px-2 py-0.5 rounded-full bg-alpine-blue text-white text-[9px] sm:text-[10px] font-bold">Terdekat</span>`
+                    : (mitra.punya_paket
+                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[9px] sm:text-[10px] font-bold">Paket</span>`
+                        : `<span title="Mitra Terverifikasi" class="w-6 h-6 rounded-full bg-white border border-slate-200 text-alpine-blue flex items-center justify-center shadow-sm"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>`);
 
-                const paketTag = mitra.punya_paket
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-amber-400/90 text-stone-950 text-[10px] font-extrabold shadow-sm">Ada Paket</span>`
-                    : '';
-
-                const jam24Tag = mitra.buka_24_jam
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-[10px] font-bold text-emerald-100 border border-white/15">24 Jam</span>`
-                    : '';
-
-                // Avatar logo asli atau fallback inisial
-                const avatarHtml = mitra.logo_url
-                    ? `<div class="w-14 h-14 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden shrink-0 flex items-center justify-center">
+                const logoCenterHtml = mitra.logo_url
+                    ? `<div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white border border-slate-200/80 shadow-sm overflow-hidden flex items-center justify-center p-1 group-hover:scale-105 transition-transform duration-300">
                            <img src="${escapeHtml(mitra.logo_url)}" alt="Logo ${namaSafe}"
-                                onerror="this.parentElement.innerHTML='<span class=\\'w-full h-full bg-rimba-primary text-white font-extrabold text-base flex items-center justify-center\\'>${inisialSafe}</span>'"
-                                class="w-full h-full object-cover rounded-xl">
+                                onerror="this.parentElement.innerHTML='<span class=\\'w-full h-full rounded-full bg-alpine-navy text-white font-extrabold text-base sm:text-xl flex items-center justify-center\\'>${inisialSafe}</span>'"
+                                class="w-full h-full object-cover rounded-full">
                        </div>`
-                    : `<div class="w-14 h-14 rounded-2xl bg-rimba-primary border-4 border-white text-white font-extrabold text-base flex items-center justify-center shadow-md shrink-0">${inisialSafe}</div>`;
+                    : `<div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-alpine-navy text-white font-extrabold text-base sm:text-xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">${inisialSafe}</div>`;
 
-                // Rating asli dari database (tabel ulasan)
-                const ratingHtml = ulasanCount > 0
-                    ? `<span class="inline-flex items-center gap-1 font-extrabold text-stone-800 tabular">
-                           <svg class="w-3.5 h-3.5 text-amber-400 fill-current shrink-0" viewBox="0 0 20 20">
-                               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                           </svg>
-                           ${ratingAvg.toFixed(1)}
-                           <span class="font-medium text-stone-400">(${ulasanCount})</span>
-                       </span>
-                       <span class="text-stone-300">•</span>`
-                    : `<span class="inline-flex items-center gap-1 text-stone-400 font-medium">
-                           <svg class="w-3.5 h-3.5 text-stone-300 fill-current shrink-0" viewBox="0 0 20 20">
-                               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                           </svg>
-                           Baru
-                       </span>
-                       <span class="text-stone-300">•</span>`;
+                const starsCount = ulasanCount > 0 ? Math.round(ratingAvg) : 0;
+                const starsHtml = [1, 2, 3, 4, 5].map(s =>
+                    `<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 ${s <= starsCount ? 'text-amber-400' : 'text-slate-200'} fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`
+                ).join('');
 
-                // Info operasional (jumlah alat & jam buka)
-                const produkInfoText = mitra.jumlah_produk > 0
-                    ? `<span class="font-semibold text-stone-700 tabular">${mitra.jumlah_produk} alat</span>`
-                    : `<span class="text-stone-400">Katalog segera hadir</span>`;
+                const ratingRowHtml = ulasanCount > 0
+                    ? `<div class="flex items-center gap-1 mt-1 tabular">
+                           <span class="inline-flex items-center gap-0.5">${starsHtml}</span>
+                           <span class="text-[10px] sm:text-xs font-semibold text-slate-400">(${ulasanCount})</span>
+                       </div>`
+                    : `<div class="flex items-center gap-1 mt-1">
+                           <span class="inline-flex items-center gap-0.5">${starsHtml}</span>
+                           <span class="text-[10px] sm:text-[11px] font-medium text-slate-400">Baru</span>
+                       </div>`;
 
-                const jamText = mitra.jam_operasional
-                    ? `<span class="text-stone-300">•</span>
-                       <span class="inline-flex items-center gap-1 tabular">
-                           <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
-                           ${escapeHtml(mitra.jam_operasional)}
-                       </span>`
-                    : '';
+                const metaSubText = [
+                    mitra.jumlah_produk > 0 ? `${mitra.jumlah_produk} alat` : 'Segera hadir',
+                    mitra.buka_24_jam ? '24 Jam' : (mitra.jam_operasional || null),
+                ].filter(Boolean).join(' • ');
 
-                // Baris Jarak: HANYA tampil jika GPS perangkat aktif dan mitra punya koordinat
-                let jarakRowHtml = '';
+                let jarakHtml = '';
                 if (hasUserLocation && mitra.jarakDinamis !== null) {
-                    const teksJarak = `${mitra.isExact ? '' : '~'}${formatJarak(mitra.jarakDinamis)} dari lokasimu`;
+                    const teksJarak = `${mitra.isExact ? '' : '~'}${formatJarak(mitra.jarakDinamis)}`;
                     const ruteUrl   = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${mitra.lat},${mitra.lng}`;
-                    jarakRowHtml = `
-                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF9F5] border border-rimba-lineSoft">
-                            <p class="inline-flex items-center gap-1.5 text-xs font-bold text-rimba-coral min-w-0 tabular">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    jarakHtml = `
+                        <div class="mt-2 flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-2xl bg-alpine-iceSoft border border-slate-200/70 text-[10px] sm:text-[11px]">
+                            <span class="inline-flex items-center gap-1 font-bold text-alpine-blue truncate tabular">
+                                <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
                                 </svg>
-                                <span class="truncate">${teksJarak}</span>
-                            </p>
-                            <a href="${ruteUrl}" target="_blank" rel="noopener"
-                               class="text-[11px] font-bold text-rimba-primary hover:underline shrink-0">
-                                Rute ↗
-                            </a>
+                                ${teksJarak}
+                            </span>
+                            <a href="${ruteUrl}" target="_blank" rel="noopener" class="font-bold text-alpine-navy hover:text-alpine-blue shrink-0">Rute ↗</a>
                         </div>`;
                 }
 
-                // Catatan tutup (jika toko sedang tutup dan owner mengisi catatan_tutup)
-                const catatanTutupHtml = (!mitra.is_buka && mitra.catatan_tutup)
-                    ? `<div class="mt-2.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800 line-clamp-1">
-                           Info tutup: ${escapeHtml(mitra.catatan_tutup)}
-                       </div>`
-                    : '';
-
-                // Chip kategori alat
                 const katNames = Array.isArray(mitra.kategori_names) ? mitra.kategori_names : [];
                 let chipsHtml = '';
                 if (katNames.length > 0) {
-                    const shown = katNames.slice(0, 3);
+                    const shown = katNames.slice(0, 2);
                     const rest  = katNames.length - shown.length;
-                    chipsHtml = shown.map(k =>
-                        `<span class="px-2 py-0.5 rounded-md bg-[#FAF9F5] border border-rimba-lineSoft text-[11px] font-medium text-stone-600 truncate max-w-[130px]">${escapeHtml(k)}</span>`
-                    ).join('');
-                    if (rest > 0) {
-                        chipsHtml += `<span class="px-2 py-0.5 rounded-md bg-rimba-soft text-[11px] font-bold text-rimba-primary">+${rest}</span>`;
-                    }
-                } else if (mitra.deskripsi) {
-                    chipsHtml = `<p class="text-[11px] text-stone-500 line-clamp-1">${escapeHtml(mitra.deskripsi)}</p>`;
-                } else {
-                    chipsHtml = `<span class="text-[11px] text-stone-400">Perlengkapan camping &amp; pendakian</span>`;
+                    chipsHtml = `<div class="hidden sm:flex flex-wrap gap-1 mt-2">` +
+                        shown.map(k => `<span class="px-2 py-0.5 rounded-full bg-alpine-iceSoft text-[10px] font-medium text-slate-600 truncate max-w-[110px]">${escapeHtml(k)}</span>`).join('') +
+                        (rest > 0 ? `<span class="px-2 py-0.5 rounded-full bg-alpine-ice text-[10px] font-bold text-alpine-blue">+${rest}</span>` : '') +
+                        `</div>`;
                 }
 
-                // Syarat jaminan
-                const jaminanHtml = mitra.syarat_jaminan
-                    ? `<p class="text-[11px] text-stone-500 truncate"><span class="font-semibold text-stone-600">Jaminan:</span> ${escapeHtml(mitra.syarat_jaminan)}</p>`
-                    : '';
-
-                // Harga mulai
                 const hargaHtml = mitra.harga_mulai !== null
-                    ? `<p class="text-[10px] text-stone-400 font-semibold uppercase tracking-wide">Mulai dari</p>
-                       <p class="text-sm font-extrabold text-stone-900 tabular">Rp ${formatRupiah(mitra.harga_mulai)} <span class="text-[11px] font-medium text-stone-500">/ hari</span></p>`
-                    : `<p class="text-[10px] text-stone-400 font-semibold uppercase tracking-wide">Katalog Alat</p>
-                       <p class="text-xs font-bold text-stone-600">Lihat daftar sewa</p>`;
+                    ? `<p class="text-[13px] sm:text-[15px] font-extrabold text-alpine-dark tabular truncate">
+                           Rp ${formatRupiah(mitra.harga_mulai)}<span class="text-[10px] sm:text-[11px] font-medium text-slate-400">/hr</span>
+                       </p>`
+                    : `<p class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Katalog</p>`;
 
                 html += `
-                <article class="group bg-white rounded-3xl border border-rimba-line overflow-hidden shadow-soft hover:shadow-cardHover hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                <article class="group bg-white rounded-3xl border border-alpine-line overflow-hidden shadow-card hover:shadow-cardHover hover:border-slate-300 transition-all duration-200 flex flex-col justify-between">
                     <div>
-                        <!-- Banner Toko -->
-                        <div class="relative h-28 bg-gradient-to-br ${escapeHtml(mitra.banner_theme)} p-4 overflow-hidden">
-                            <svg viewBox="0 0 320 110" fill="none" class="pointer-events-none absolute right-0 bottom-0 w-44 h-full opacity-20">
-                                <path d="M40 110L125 25L210 110H40Z" fill="#FFFFFF"/>
-                                <path d="M135 110L230 15L325 110H135Z" fill="#FFFFFF" fill-opacity="0.6"/>
+                        <!-- Frame Visual Lembut -->
+                        <a href="${urlSafe}" class="block relative h-28 sm:h-36 bg-alpine-iceSoft border-b border-slate-100 flex items-center justify-center p-3 overflow-hidden">
+                            <svg viewBox="0 0 240 100" fill="none" class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-16 opacity-35">
+                                <path d="M0 100L55 38L115 100H0Z" fill="#E2E8F0"/>
+                                <path d="M85 100L160 22L240 100H85Z" fill="#E2E8F0" fill-opacity="0.7"/>
                             </svg>
 
-                            <div class="relative z-10 flex justify-between items-start gap-2">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    ${terdekatTag}
-                                    ${paketTag}
-                                    ${jam24Tag}
-                                </div>
+                            <div class="relative z-10">${logoCenterHtml}</div>
+
+                            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10">
                                 ${statusBadge}
+                                ${badgeKanan}
                             </div>
-                        </div>
+                        </a>
 
                         <!-- Konten Kartu -->
-                        <div class="px-5 pb-5 relative">
-                            <div class="-mt-7 mb-3 flex items-end justify-between gap-2">
-                                ${avatarHtml}
-                                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-rimba-primary bg-rimba-soft border border-[#D4E4DA] px-2.5 py-1 rounded-full">
-                                    <svg class="w-3 h-3 text-rimba-light" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                    Terverifikasi
-                                </span>
-                            </div>
-
+                        <div class="p-3 sm:p-4">
                             <a href="${urlSafe}" class="block">
-                                <h3 class="text-base font-extrabold text-stone-900 group-hover:text-rimba-primary transition-colors truncate">${namaSafe}</h3>
+                                <h3 class="text-xs sm:text-sm font-extrabold text-alpine-dark group-hover:text-alpine-blue transition-colors line-clamp-1">
+                                    ${namaSafe}
+                                </h3>
                             </a>
 
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 mt-1.5">
-                                ${ratingHtml}
-                                ${produkInfoText}
-                                ${jamText}
-                            </div>
+                            <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 line-clamp-1 tabular">
+                                ${escapeHtml(metaSubText)}
+                            </p>
 
-                            ${catatanTutupHtml}
-
-                            <div class="mt-3.5 pt-3.5 border-t border-rimba-lineSoft space-y-2.5">
-                                ${jarakRowHtml}
-
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${chipsHtml}
-                                </div>
-
-                                ${jaminanHtml}
-                            </div>
+                            ${ratingRowHtml}
+                            ${jarakHtml}
+                            ${chipsHtml}
                         </div>
                     </div>
 
-                    <!-- Footer Kartu -->
-                    <div class="px-5 py-3.5 bg-[#FCFBF7] border-t border-rimba-lineSoft flex items-center justify-between gap-3">
+                    <!-- Footer Harga & CTA Pill -->
+                    <div class="px-3 py-2.5 sm:px-4 sm:py-3 border-t border-slate-100 flex items-center justify-between gap-2">
                         <div class="min-w-0">
+                            <p class="hidden sm:block text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-0.5">Mulai dari</p>
                             ${hargaHtml}
                         </div>
                         <a href="${urlSafe}"
-                           class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-bold shadow-sm transition">
-                            <span>Kunjungi</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
+                           class="shrink-0 inline-flex items-center justify-center px-3 sm:px-3.5 h-7 sm:h-8 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-[10px] sm:text-xs font-bold transition">
+                            <span class="sm:hidden">Sewa →</span>
+                            <span class="hidden sm:inline">Kunjungi →</span>
                         </a>
                     </div>
                 </article>`;
 
-                if ((index + 1) % 6 === 0 && index !== filtered.length - 1) {
+                if ((index + 1) % 8 === 0 && index !== filtered.length - 1) {
                     html += renderBannerSisipan();
                 }
             });
@@ -1101,33 +1258,30 @@
         function selectCategory(katId) {
             selectedCategoryId = (katId !== null && selectedCategoryId === katId) ? null : katId;
 
-            const clearBtn = document.getElementById('btnClearKategori');
-            if (clearBtn) clearBtn.classList.toggle('hidden', selectedCategoryId === null);
+            const clearMob = document.getElementById('btnClearKategoriMobile');
+            if (clearMob) clearMob.classList.toggle('hidden', selectedCategoryId === null);
 
             document.querySelectorAll('.js-kat-btn').forEach(btn => {
                 const rawId = btn.dataset.katId;
-                const isActive = (selectedCategoryId === null && rawId === 'all')
-                    || (selectedCategoryId !== null && Number(rawId) === selectedCategoryId);
+                const isActive = selectedCategoryId !== null && Number(rawId) === selectedCategoryId;
 
-                btn.classList.toggle('bg-rimba-primary', isActive);
-                btn.classList.toggle('text-white', isActive);
-                btn.classList.toggle('border-rimba-primary', isActive);
-                btn.classList.toggle('font-bold', isActive);
-                btn.classList.toggle('shadow-sm', isActive);
+                const tile  = btn.querySelector('.js-kat-tile');
+                const label = btn.querySelector('.js-kat-label');
 
-                btn.classList.toggle('bg-[#FAF9F5]', !isActive);
-                btn.classList.toggle('text-stone-700', !isActive);
-                btn.classList.toggle('border-rimba-line', !isActive);
-                btn.classList.toggle('font-semibold', !isActive);
+                if (tile) {
+                    tile.classList.toggle('bg-alpine-blue', isActive);
+                    tile.classList.toggle('text-white', isActive);
+                    tile.classList.toggle('ring-4', isActive);
+                    tile.classList.toggle('ring-blue-100', isActive);
+                    tile.classList.toggle('bg-alpine-ice', !isActive);
+                    tile.classList.toggle('text-alpine-navy', !isActive);
+                }
 
-                const badge = btn.querySelector('.js-kat-count');
-                if (badge) {
-                    badge.classList.toggle('bg-white/20', isActive);
-                    badge.classList.toggle('text-white', isActive);
-                    badge.classList.toggle('border-transparent', isActive);
-                    badge.classList.toggle('bg-white/80', !isActive);
-                    badge.classList.toggle('text-stone-500', !isActive);
-                    badge.classList.toggle('border-rimba-lineSoft', !isActive);
+                if (label) {
+                    label.classList.toggle('text-alpine-blue', isActive);
+                    label.classList.toggle('font-bold', isActive);
+                    label.classList.toggle('text-slate-700', !isActive);
+                    label.classList.toggle('font-semibold', !isActive);
                 }
             });
 
@@ -1136,13 +1290,13 @@
 
         function applyFilterButtonStyles(btn) {
             document.querySelectorAll('.filter-btn').forEach(el => {
-                el.classList.remove('bg-rimba-primary', 'text-white', 'font-bold', 'shadow-sm');
-                el.classList.add('bg-white', 'text-stone-600', 'font-semibold', 'border', 'border-rimba-line');
+                el.classList.remove('bg-alpine-navy', 'text-white', 'font-bold');
+                el.classList.add('bg-white', 'text-slate-600', 'font-semibold', 'border', 'border-alpine-line');
             });
 
             if (btn) {
-                btn.classList.remove('bg-white', 'text-stone-600', 'font-semibold', 'border', 'border-rimba-line');
-                btn.classList.add('bg-rimba-primary', 'text-white', 'font-bold', 'shadow-sm');
+                btn.classList.remove('bg-white', 'text-slate-600', 'font-semibold', 'border', 'border-alpine-line');
+                btn.classList.add('bg-alpine-navy', 'text-white', 'font-bold');
             }
         }
 
@@ -1188,18 +1342,14 @@
         function requestUserLocation(fromUserClick = false) {
             if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
                 updateGpsUI('off');
-                if (fromUserClick) {
-                    showToast('GPS browser butuh koneksi HTTPS atau localhost', true);
-                }
+                if (fromUserClick) showToast('GPS browser butuh koneksi HTTPS atau localhost', true);
                 pendingGeoAction = null;
                 return;
             }
 
             if (!navigator.geolocation) {
                 updateGpsUI('off');
-                if (fromUserClick) {
-                    showToast('Perangkat atau browser ini tidak mendukung GPS', true);
-                }
+                if (fromUserClick) showToast('Perangkat atau browser ini tidak mendukung GPS', true);
                 pendingGeoAction = null;
                 return;
             }
@@ -1227,9 +1377,7 @@
                     renderMitras();
                     refreshDrivingDistances();
 
-                    if (fromUserClick) {
-                        showToast('Lokasi aktif — jarak rental ditampilkan');
-                    }
+                    if (fromUserClick) showToast('Lokasi aktif — jarak rental ditampilkan');
                 },
                 (err) => {
                     hasUserLocation = false;
@@ -1250,24 +1398,20 @@
                     renderMitras();
 
                     if (fromUserClick) {
-                        if (err && err.code === 1) {
-                            showToast('Izin lokasi ditolak. Aktifkan GPS di pengaturan browser/HP', true);
-                        } else if (err && err.code === 2) {
-                            showToast('Sinyal GPS tidak terdeteksi. Pastikan lokasi perangkat aktif', true);
-                        } else {
-                            showToast('Gagal mendeteksi lokasi. Coba aktifkan GPS lalu ulangi', true);
-                        }
+                        if (err && err.code === 1) showToast('Izin lokasi ditolak. Aktifkan GPS di pengaturan browser/HP', true);
+                        else if (err && err.code === 2) showToast('Sinyal GPS tidak terdeteksi. Pastikan lokasi perangkat aktif', true);
+                        else showToast('Gagal mendeteksi lokasi. Coba aktifkan GPS lalu ulangi', true);
                     }
                 },
                 { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
             );
         }
 
-        // Event listeners pencarian & shortcut keyboard
         document.getElementById('searchInput')?.addEventListener('input', (e) => handleSearchInput(e.target.value));
         document.getElementById('searchInputMobile')?.addEventListener('input', (e) => handleSearchInput(e.target.value));
 
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleMobileDrawer(false);
             const tag = (e.target.tagName || '').toLowerCase();
             if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
                 e.preventDefault();
@@ -1275,7 +1419,6 @@
             }
         });
 
-        // Inisialisasi awal: render langsung tanpa km, lalu cek GPS perangkat secara otomatis
         updateNavCartBadge();
         updateGpsUI('off');
         renderMitras();

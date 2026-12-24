@@ -19,9 +19,9 @@
                     },
                     colors: {
                         rimba: {
-                            primary: '#1B4332',
-                            deep: '#133124',
-                            coral: '#E76F51',
+                            primary: '#1565D8',
+                            deep: '#0B2347',
+                            coral: '#1565D8',
                         }
                     }
                 }
@@ -37,11 +37,11 @@
             border-radius: 9999px;
         }
         input[type="range"].rimba-range {
-            accent-color: #1B4332;
+            accent-color: #1565D8;
         }
     </style>
 </head>
-<body class="bg-[#F5F7F6] text-slate-800 antialiased font-sans">
+<body class="bg-[#F4F6FA] text-slate-800 antialiased font-sans">
 
 @php
     $currentTab = old('group', $activeTab ?? 'umum');
@@ -314,7 +314,7 @@
                                     aria-selected="{{ $isAct ? 'true' : 'false' }}"
                                     class="tab-nav-btn group flex items-center gap-3 px-3.5 py-2.5 lg:py-3 rounded-xl text-left whitespace-nowrap lg:whitespace-normal transition cursor-pointer shrink-0 lg:shrink
                                            {{ $isAct ? 'bg-rimba-primary text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900' }}">
-                                <span class="tab-icon-wrap w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition
+                                <span class="tab-icon-wrap w-8 h-8 rounded-2xl flex items-center justify-center shrink-0 transition
                                              {{ $isAct ? 'bg-white/15 text-emerald-100' : 'bg-slate-100 text-slate-500 group-hover:bg-white' }}">
                                     @if ($tabKey === 'umum')
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -395,7 +395,7 @@
                             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Preview Tampilan Brand</span>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 shadow-xs">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-2xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 shadow-xs">
                                         <span id="previewFaviconWrap" class="w-4 h-4 rounded overflow-hidden flex items-center justify-center bg-rimba-primary text-white text-[9px] font-bold shrink-0">
                                             @if ($faviconUrl)
                                                 <img src="{{ $faviconUrl }}" alt="Favicon" class="w-full h-full object-contain">
@@ -421,7 +421,7 @@
                                             <p id="previewTagline" class="text-xs text-slate-500 truncate">{{ $tagline ?: 'Belum ada tagline' }}</p>
                                         </div>
                                     </div>
-                                    <span class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-emerald-50 text-rimba-primary text-[11px] font-bold shrink-0">
+                                    <span class="hidden sm:inline-flex px-3 py-1.5 rounded-2xl bg-emerald-50 text-rimba-primary text-[11px] font-bold shrink-0">
                                         Katalog Alat
                                     </span>
                                 </div>
@@ -459,7 +459,7 @@
                                         </div>
                                         <input type="hidden" name="hapus_logo" id="hapusLogoInput" value="0">
                                         <button type="button" id="btnHapusLogo"
-                                                class="{{ $logoUrl ? '' : 'hidden' }} px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                                class="{{ $logoUrl ? '' : 'hidden' }} px-2.5 py-1 rounded-2xl text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                                             Hapus
                                         </button>
                                     </div>
@@ -477,7 +477,7 @@
                                         </div>
                                         <input type="hidden" name="hapus_favicon" id="hapusFaviconInput" value="0">
                                         <button type="button" id="btnHapusFavicon"
-                                                class="{{ $faviconUrl ? '' : 'hidden' }} px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                                class="{{ $faviconUrl ? '' : 'hidden' }} px-2.5 py-1 rounded-2xl text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                                             Hapus
                                         </button>
                                     </div>
@@ -898,7 +898,7 @@
                                                             </div>
                                                             <p class="text-[11px] text-slate-400 truncate mt-0.5">{{ $m['desc'] }}</p>
                                                         </div>
-                                                        <span class="w-5 h-5 rounded-md border border-slate-300 peer-checked:border-rimba-primary peer-checked:bg-rimba-primary flex items-center justify-center shrink-0 text-white transition">
+                                                        <span class="w-5 h-5 rounded-2xl border border-slate-300 peer-checked:border-rimba-primary peer-checked:bg-rimba-primary flex items-center justify-center shrink-0 text-white transition">
                                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                                             </svg>
@@ -1132,7 +1132,7 @@
 
                 const iconWrap = btn.querySelector('.tab-icon-wrap');
                 if (iconWrap) {
-                    iconWrap.className = 'tab-icon-wrap w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition ' +
+                    iconWrap.className = 'tab-icon-wrap w-8 h-8 rounded-2xl flex items-center justify-center shrink-0 transition ' +
                         (active ? 'bg-white/15 text-emerald-100' : 'bg-slate-100 text-slate-500 group-hover:bg-white');
                 }
                 const desc = btn.querySelector('.tab-desc');

@@ -1,4 +1,4 @@
-@extends('layouts.navprof                                                                       ')
+@extends('layouts.navprof')
 
 @section('title', 'Tagihan & Bayar Denda — RimbaRent')
 @section('page_title', 'Tagihan & Bayar Denda')
@@ -8,7 +8,7 @@
     <div class="space-y-6">
 
         @if (session('sukses'))
-            <div class="px-4 py-3.5 rounded-2xl bg-rimba-soft border border-rimba-primary/20 text-xs sm:text-sm font-bold text-rimba-dark">
+            <div class="px-4 py-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-700">
                 ✓ {{ session('sukses') }}
             </div>
         @endif
@@ -29,25 +29,25 @@
 
         <!-- RINGKASAN TAGIHAN -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-[#FFF8F6] rounded-2xl border border-rimba-coral/30 p-5 shadow-sm">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-rimba-coral">Perlu Dibayar</p>
-                <p class="text-2xl font-extrabold text-rimba-coral mt-1 tabular-nums">
+            <div class="bg-rose-50/70 rounded-3xl border border-rose-200 p-5 shadow-card">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Perlu Dibayar</p>
+                <p class="text-2xl font-extrabold text-rose-600 mt-1 tabular">
                     Rp {{ number_format($totalTagihanAktif, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-slate-500 mt-1">{{ $counts['menunggu_pembayaran'] }} tagihan aktif</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Dalam Tinjauan</p>
-                <p class="text-2xl font-extrabold text-orange-600 mt-1 tabular-nums">
+            <div class="bg-white rounded-3xl border border-alpine-line p-5 shadow-card">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Dalam Tinjauan</p>
+                <p class="text-2xl font-extrabold text-amber-600 mt-1 tabular">
                     Rp {{ number_format($totalSengketa, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-slate-500 mt-1">{{ $counts['sengketa'] }} keberatan diajukan</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-rimba-light">Total Lunas</p>
-                <p class="text-2xl font-extrabold text-rimba-dark mt-1 tabular-nums">
+            <div class="bg-white rounded-3xl border border-alpine-line p-5 shadow-card">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-alpine-blue">Total Lunas</p>
+                <p class="text-2xl font-extrabold text-alpine-dark mt-1 tabular">
                     Rp {{ number_format($totalLunas, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-slate-500 mt-1">{{ $counts['lunas'] }} tagihan selesai</p>
@@ -55,7 +55,7 @@
         </div>
 
         <!-- FILTER TAB & PENCARIAN -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="bg-white rounded-3xl border border-alpine-line p-4 sm:p-5 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             @php
                 $tabs = [
                     'semua'               => ['label' => 'Semua', 'count' => $counts['semua']],
@@ -66,13 +66,13 @@
                 ];
             @endphp
 
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 xl:pb-0">
                 @foreach ($tabs as $key => $tab)
                     @php $active = $status === $key; @endphp
                     <a href="{{ route('tagihan.denda', array_filter(['status' => $key === 'semua' ? null : $key, 'q' => $q ?: null])) }}"
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition {{ $active ? 'bg-rimba-primary text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-rimba-soft hover:text-rimba-dark' }}">
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold shrink-0 transition {{ $active ? 'bg-alpine-navy text-white shadow-sm' : 'bg-alpine-iceSoft text-slate-600 hover:bg-alpine-ice hover:text-alpine-blue' }}">
                         <span>{{ $tab['label'] }}</span>
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $active ? 'bg-white/20 text-white' : 'bg-white text-slate-500' }}">
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular {{ $active ? 'bg-white/20 text-white' : 'bg-white text-slate-500' }}">
                             {{ $tab['count'] }}
                         </span>
                     </a>
@@ -84,9 +84,9 @@
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
                 <input type="text" name="q" value="{{ $q }}" placeholder="Cari kode booking / nama toko..."
-                       class="h-10 w-full sm:w-56 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:border-rimba-primary">
+                       class="h-10 w-full sm:w-56 px-4 rounded-full bg-alpine-iceSoft border border-alpine-line text-xs font-medium text-slate-700 focus:bg-white focus:outline-none focus:border-alpine-blue">
                 <button type="submit"
-                        class="h-10 px-4 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-bold transition cursor-pointer shrink-0">
+                        class="h-10 px-5 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-xs font-bold transition cursor-pointer shrink-0">
                     Cari
                 </button>
             </form>
@@ -94,13 +94,13 @@
 
         <!-- DAFTAR KARTU TAGIHAN DENDA -->
         @if ($dendas->isEmpty())
-            <div class="bg-white rounded-2xl border border-slate-200 p-10 sm:p-14 text-center shadow-sm">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-rimba-soft text-rimba-primary flex items-center justify-center mb-3">
+            <div class="bg-white rounded-3xl border border-alpine-line p-10 sm:p-14 text-center shadow-card">
+                <div class="w-14 h-14 mx-auto rounded-full bg-alpine-ice text-alpine-blue flex items-center justify-center mb-3">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <p class="text-sm sm:text-base font-extrabold text-slate-800">Tidak ada tagihan denda</p>
+                <p class="text-sm sm:text-base font-extrabold text-alpine-dark">Tidak ada tagihan denda</p>
                 <p class="text-xs text-slate-500 mt-1">
                     @if ($status !== 'semua' || $q !== '')
                         Tidak ada data yang cocok dengan filter atau pencarianmu.
@@ -112,28 +112,28 @@
         @else
             <div class="space-y-4">
                 @foreach ($dendas as $d)
-                    <article class="bg-white rounded-2xl border {{ $d->status === 'menunggu_pembayaran' ? 'border-rimba-coral/40' : 'border-slate-200' }} shadow-sm overflow-hidden">
+                    <article class="bg-white rounded-3xl border {{ $d->status === 'menunggu_pembayaran' ? 'border-rose-300' : 'border-alpine-line' }} shadow-card overflow-hidden">
 
                         <!-- Header Kartu -->
-                        <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="px-5 py-3.5 bg-alpine-iceSoft/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 @if ($d->rental_logo_url)
                                     <img src="{{ $d->rental_logo_url }}" alt="{{ $d->nama_usaha }}"
-                                         class="w-7 h-7 rounded-lg object-cover border border-slate-200 shrink-0">
+                                         class="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0">
                                 @else
-                                    <span class="w-7 h-7 rounded-lg bg-rimba-primary text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                                    <span class="w-7 h-7 rounded-full bg-alpine-navy text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
                                         {{ $d->rental_inisial }}
                                     </span>
                                 @endif
-                                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">{{ $d->nama_usaha }}</span>
+                                <span class="text-xs sm:text-sm font-extrabold text-alpine-dark truncate">{{ $d->nama_usaha }}</span>
                                 <span class="text-slate-300 hidden sm:inline">•</span>
-                                <a href="{{ $d->detail_url }}" class="text-[11px] font-bold text-rimba-primary hover:underline tabular-nums">
+                                <a href="{{ $d->detail_url }}" class="text-[11px] font-bold text-alpine-blue hover:underline tabular">
                                     {{ $d->kode_booking }}
                                 </a>
                             </div>
 
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2.5 py-1 rounded-lg border text-[10px] font-extrabold uppercase {{ $d->tipe_meta['badge'] }}">
+                                <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold uppercase {{ $d->tipe_meta['badge'] }}">
                                     {{ $d->tipe_meta['label'] }}
                                 </span>
                                 <span class="px-2.5 py-1 rounded-full border text-[11px] font-extrabold {{ $d->status_meta['badge'] }}">
@@ -149,7 +149,7 @@
                                     @if ($d->foto_url)
                                         <a href="{{ $d->foto_url }}" target="_blank" rel="noopener" class="shrink-0 group">
                                             <img src="{{ $d->foto_url }}" alt="Foto bukti denda"
-                                                 class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-slate-200 group-hover:opacity-90 transition">
+                                                 class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-slate-200 group-hover:opacity-90 transition">
                                         </a>
                                     @endif
 
@@ -158,7 +158,7 @@
                                         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $d->deskripsi }}</p>
                                         @if ($d->foto_url)
                                             <a href="{{ $d->foto_url }}" target="_blank" rel="noopener"
-                                               class="inline-block text-[11px] font-bold text-rimba-primary hover:underline">
+                                               class="inline-block text-[11px] font-bold text-alpine-blue hover:underline">
                                                 Perbesar Foto Bukti ↗
                                             </a>
                                         @endif
@@ -167,11 +167,11 @@
 
                                 <div class="sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nominal Denda</p>
-                                    <p class="text-xl font-extrabold {{ $d->status === 'menunggu_pembayaran' ? 'text-rimba-coral' : 'text-slate-900' }} tabular-nums">
+                                    <p class="text-xl font-extrabold {{ $d->status === 'menunggu_pembayaran' ? 'text-rose-600' : 'text-alpine-dark' }} tabular">
                                         Rp {{ number_format($d->harga, 0, ',', '.') }}
                                     </p>
                                     @if ($d->status === 'lunas')
-                                        <p class="text-[11px] font-bold text-rimba-light mt-0.5">
+                                        <p class="text-[11px] font-bold text-emerald-600 mt-0.5">
                                             @if ($d->payment && $d->payment->transaction_status === 'settlement')
                                                 Via Midtrans {{ $d->payment->payment_type ? '(' . strtoupper(str_replace('_', ' ', $d->payment->payment_type)) . ')' : '' }}
                                             @else
@@ -182,9 +182,8 @@
                                 </div>
                             </div>
 
-                            <!-- Info Khusus Status Sengketa -->
                             @if ($d->status === 'sengketa')
-                                <div class="p-3.5 rounded-xl bg-orange-50/80 border border-orange-200 text-xs text-orange-800 leading-relaxed">
+                                <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-800 leading-relaxed">
                                     Keberatanmu sudah diterima dan sedang ditinjau oleh <strong>{{ $d->nama_usaha }}</strong>. Jika perlu konfirmasi lebih cepat, hubungi mitra via WhatsApp.
                                 </div>
                             @endif
@@ -195,21 +194,21 @@
                                     @if ($d->status === 'menunggu_pembayaran')
                                         <button type="button"
                                                 onclick="bayarDendaMidtrans(this, '{{ $d->snap_url }}', '{{ $d->cek_status_url }}')"
-                                                class="px-4 py-2 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+                                                class="px-4 py-2 rounded-full bg-alpine-blue hover:bg-alpine-blueHover text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
                                             Bayar Sekarang via Midtrans
                                         </button>
 
                                         <form action="{{ $d->cek_status_url }}" method="POST">
                                             @csrf
                                             <button type="submit"
-                                                    class="px-3.5 py-2 rounded-xl bg-rimba-soft hover:bg-[#DCECE3] border border-rimba-primary/20 text-rimba-dark text-xs font-bold transition cursor-pointer">
+                                                    class="px-3.5 py-2 rounded-full bg-alpine-ice hover:bg-blue-100 text-alpine-navy text-xs font-bold transition cursor-pointer">
                                                 Cek Status
                                             </button>
                                         </form>
 
                                         <button type="button"
                                                 onclick="document.getElementById('formSengketa-{{ $d->id }}').classList.toggle('hidden')"
-                                                class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 text-xs font-bold transition cursor-pointer">
+                                                class="px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition cursor-pointer">
                                             Ajukan Keberatan
                                         </button>
                                     @endif
@@ -218,38 +217,38 @@
                                 <div class="flex items-center gap-2">
                                     @if ($d->wa_url)
                                         <a href="{{ $d->wa_url }}" target="_blank" rel="noopener"
-                                           class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-bold transition">
+                                           class="px-3.5 py-1.5 rounded-full bg-alpine-iceSoft hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-bold transition">
                                             Chat WA Mitra ↗
                                         </a>
                                     @endif
                                     <a href="{{ $d->detail_url }}"
-                                       class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rimba-soft text-slate-700 hover:text-rimba-dark text-[11px] font-bold transition">
+                                       class="px-3.5 py-1.5 rounded-full bg-alpine-iceSoft hover:bg-alpine-ice text-slate-700 hover:text-alpine-blue text-[11px] font-bold transition">
                                         Detail Pesanan →
                                     </a>
                                 </div>
                             </div>
 
-                            <!-- Form Keberatan (Collapsible) -->
+                            <!-- Form Keberatan -->
                             @if ($d->status === 'menunggu_pembayaran')
                                 <form id="formSengketa-{{ $d->id }}"
                                       action="{{ $d->sengketa_url }}"
                                       method="POST"
-                                      class="hidden p-4 rounded-xl bg-orange-50/70 border border-orange-200 space-y-2.5">
+                                      class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
                                     @csrf
-                                    <label class="block text-xs font-extrabold text-orange-900">
+                                    <label class="block text-xs font-extrabold text-amber-900">
                                         Alasan Keberatan / Sengketa
                                     </label>
                                     <textarea name="alasan" rows="3" required minlength="5"
                                               placeholder="Jelaskan alasan keberatanmu secara jelas (misal: kerusakan sudah ada sebelum serah terima, atau jam pengembalian masih dalam batas toleransi)..."
-                                              class="w-full p-3 rounded-xl bg-white border border-orange-200 text-xs text-slate-800 focus:outline-none focus:border-orange-400"></textarea>
+                                              class="w-full p-3.5 rounded-2xl bg-white border border-amber-200 text-xs text-slate-800 focus:outline-none focus:border-amber-400"></textarea>
                                     <div class="flex items-center justify-end gap-2">
                                         <button type="button"
                                                 onclick="document.getElementById('formSengketa-{{ $d->id }}').classList.add('hidden')"
-                                                class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold cursor-pointer">
+                                                class="px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold cursor-pointer">
                                             Batal
                                         </button>
                                         <button type="submit"
-                                                class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold cursor-pointer">
+                                                class="px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer">
                                             Kirim Keberatan
                                         </button>
                                     </div>
@@ -264,8 +263,8 @@
 
     <!-- Toast -->
     <div id="toastBar"
-         class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rimba-dark text-white text-xs font-semibold shadow-xl">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+         class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-full bg-alpine-navy text-white text-xs font-semibold shadow-xl">
+        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
         <span id="toastText">Berhasil</span>
     </div>
 @endsection

@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -31,7 +31,7 @@
         }
     </script>
 </head>
-<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex selection:bg-rimba-coral selection:text-white">
+<body class="bg-rimba-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row selection:bg-rimba-coral selection:text-white">
 
     <!-- ================= SIDEBAR MODULAR ================= -->
     @include('layouts.superadmin-sidebar')
@@ -80,7 +80,7 @@
             @if (session('success'))
                 <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-sm">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
+                        <span class="w-6 h-6 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">✓</span>
                         <span>{{ session('success') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-extrabold cursor-pointer">✕</button>
@@ -89,7 +89,7 @@
             @if (session('error'))
                 <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-sm">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
+                        <span class="w-6 h-6 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">!</span>
                         <span>{{ session('error') }}</span>
                     </div>
                     <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 font-extrabold cursor-pointer">✕</button>
@@ -322,7 +322,7 @@
 
                                     <!-- Role -->
                                     <td class="py-4 px-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-extrabold {{ $roleBadgeClass }}">
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-2xl border text-[11px] font-extrabold {{ $roleBadgeClass }}">
                                             {{ ucfirst($roleName) }}
                                         </span>
                                     </td>
@@ -375,7 +375,7 @@
                                                 </svg>
                                             </a>
                                         @else
-                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-400">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-2xl bg-slate-100 text-[10px] font-bold text-slate-400">
                                                 Akun Sistem
                                             </span>
                                         @endif
@@ -457,7 +457,7 @@
 
                             <div class="flex items-center justify-between gap-2 pt-0.5">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold {{ $roleBadgeClass }}">
+                                    <span class="px-2.5 py-0.5 rounded-2xl border text-[10px] font-extrabold {{ $roleBadgeClass }}">
                                         {{ ucfirst($roleName) }}
                                     </span>
                                     <span class="text-[10px] font-mono text-slate-400">#{{ $pgn->id }}</span>

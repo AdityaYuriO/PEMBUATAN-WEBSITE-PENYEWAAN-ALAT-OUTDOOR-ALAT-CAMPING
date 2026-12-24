@@ -84,7 +84,7 @@
                         </td>
                         <td class="py-4 px-6 text-center">
                             <a href="{{ route('owner.transaksi.detail', 'TRX-2084') }}"
-                               class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
+                               class="px-4 py-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
                                 Detail
                             </a>
                         </td>
@@ -112,7 +112,7 @@
                         </td>
                         <td class="py-4 px-6 text-center">
                             <a href="{{ route('owner.transaksi.detail', 'TRX-2083') }}"
-                               class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
+                               class="px-4 py-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
                                 Detail
                             </a>
                         </td>
@@ -140,7 +140,7 @@
                         </td>
                         <td class="py-4 px-6 text-center">
                             <a href="{{ route('owner.transaksi.detail', 'TRX-2081') }}"
-                               class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
+                               class="px-4 py-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
                                 Detail
                             </a>
                         </td>
@@ -168,7 +168,7 @@
                         </td>
                         <td class="py-4 px-6 text-center">
                             <a href="{{ route('owner.transaksi.detail', 'TRX-2079') }}"
-                               class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
+                               class="px-4 py-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-extrabold shadow-2xs transition inline-block">
                                 Detail
                             </a>
                         </td>
@@ -183,9 +183,9 @@
             <p class="text-slate-400 font-medium">Menampilkan 1–4 dari total 18 transaksi aktif</p>
 
             <div class="flex items-center gap-1.5">
-                <button type="button" class="w-8 h-8 rounded-lg bg-rimba-primary text-white font-extrabold text-xs shadow-2xs cursor-pointer">1</button>
-                <button type="button" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer">2</button>
-                <button type="button" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer">&gt;</button>
+                <button type="button" class="w-8 h-8 rounded-2xl bg-rimba-primary text-white font-extrabold text-xs shadow-2xs cursor-pointer">1</button>
+                <button type="button" class="w-8 h-8 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer">2</button>
+                <button type="button" class="w-8 h-8 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer">&gt;</button>
             </div>
         </div>
     </section>

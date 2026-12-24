@@ -17,13 +17,13 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         rimba: {
-                            dark: '#143122',
-                            primary: '#1C422E',
-                            light: '#2A6041',
-                            soft: '#EAF2EE',
-                            cream: '#F5F3E7',
-                            coral: '#DC765B',
-                            coralHover: '#C96348',
+                            dark: '#0B2347',
+                            primary: '#1565D8',
+                            light: '#0B4AB8',
+                            soft: '#EEF2F7',
+                            cream: '#F4F6FA',
+                            coral: '#1565D8',
+                            coralHover: '#0F4FB5',
                         }
                     }
                 }
@@ -309,7 +309,7 @@
                             <p id="kodeBookingSidebar" class="text-xl sm:text-2xl font-extrabold text-rimba-primary tracking-wider select-all">
                                 {{ $kodeBooking }}
                             </p>
-                            <button type="button" onclick="salinKodeSidebar()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs transition cursor-pointer">
+                            <button type="button" onclick="salinKodeSidebar()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs transition cursor-pointer">
                                 <span>📋</span>
                                 <span id="btnSalinSidebarText">Salin Kode Booking</span>
                             </button>
