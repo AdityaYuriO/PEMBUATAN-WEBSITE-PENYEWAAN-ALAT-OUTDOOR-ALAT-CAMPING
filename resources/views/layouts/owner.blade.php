@@ -9,9 +9,31 @@
         $platformInit = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $platformName) ?: 'R', 0, 1));
 
         $ownerUser  = Auth::user();
-        $ownerName  = $ownerUser->name ?? 'Rental Owner';
-        $ownerEmail = $ownerUser->email ?? 'owner@rimbarent.id';
+        $ownerData  = $ownerUser?->id
+            ? \App\Models\Owner::where('user_id', $ownerUser->id)->first()
+            : null;
+
+        $ownerName  = $ownerData?->nama_lengkap ?? $ownerUser?->name ?? 'Rental Owner';
+        $ownerEmail = $ownerData?->email ?? $ownerUser?->email ?? 'owner@rimbarent.id';
         $ownerInit  = strtoupper(substr($ownerName, 0, 2));
+
+        // Ambil URL foto profil (prioritas owners.foto_profil, cadangan users.foto)
+        $rawOwnerFoto = filled($ownerData?->foto_profil) ? $ownerData->foto_profil : ($ownerUser?->foto ?? null);
+        $ownerFotoUrl = null;
+        if (filled($rawOwnerFoto)) {
+            $p = trim((string) $rawOwnerFoto);
+            if (str_starts_with($p, 'http://') || str_starts_with($p, 'https://')) {
+                $ownerFotoUrl = $p;
+            } elseif (str_starts_with($p, '/') && !str_starts_with($p, '/storage/')) {
+                $ownerFotoUrl = $p;
+            } else {
+                $relPath      = ltrim(preg_replace('#^/?storage/#', '', $p), '/');
+                $ownerFotoUrl = asset('storage/' . $relPath);
+                if (\Illuminate\Support\Facades\Storage::disk('public')->exists($relPath)) {
+                    $ownerFotoUrl .= '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($relPath);
+                }
+            }
+        }
 
         // Counter badge dinamis (bisa dikirim dari controller / View Composer)
         $pendingTransaksi = $pendingTransaksi ?? 0;
@@ -102,8 +124,16 @@
 
             <a href="{{ Route::has('owner.profil') ? route('owner.profil') : '#' }}"
                title="{{ $ownerName }}"
-               class="w-8 h-8 rounded-full bg-white/15 border border-white/20 flex items-center justify-center text-[11px] font-extrabold">
-                {{ $ownerInit }}
+               class="w-8 h-8 rounded-full bg-white/15 border border-white/20 flex items-center justify-center text-[11px] font-extrabold overflow-hidden shrink-0">
+                @if ($ownerFotoUrl)
+                    <img src="{{ $ownerFotoUrl }}"
+                         alt="{{ $ownerName }}"
+                         onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                         class="w-full h-full object-cover">
+                    <span class="hidden">{{ $ownerInit }}</span>
+                @else
+                    <span>{{ $ownerInit }}</span>
+                @endif
             </a>
         </div>
     </header>
@@ -315,8 +345,16 @@
         <div class="p-3.5 border-t border-white/10 shrink-0 space-y-2.5 bg-rimba-primary">
             <a href="{{ Route::has('owner.profil') ? route('owner.profil') : '#' }}"
                class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition">
-                <div class="w-8 h-8 rounded-full bg-rimba-coral/90 flex items-center justify-center text-xs font-extrabold text-white shrink-0">
-                    {{ $ownerInit }}
+                <div class="w-8 h-8 rounded-full bg-rimba-coral/90 flex items-center justify-center text-xs font-extrabold text-white shrink-0 overflow-hidden">
+                    @if ($ownerFotoUrl)
+                        <img src="{{ $ownerFotoUrl }}"
+                             alt="{{ $ownerName }}"
+                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                             class="w-full h-full object-cover">
+                        <span class="hidden">{{ $ownerInit }}</span>
+                    @else
+                        <span>{{ $ownerInit }}</span>
+                    @endif
                 </div>
                 <div class="min-w-0 leading-tight">
                     <p class="text-xs font-bold text-white truncate">{{ $ownerName }}</p>
@@ -373,8 +411,16 @@
                         <p class="text-xs font-extrabold text-slate-900 group-hover:text-rimba-primary transition">{{ $ownerName }}</p>
                         <p class="text-[10px] font-medium text-slate-400 mt-0.5">Owner Portal</p>
                     </div>
-                    <div class="w-10 h-10 rounded-full bg-rimba-primary group-hover:bg-rimba-dark text-white font-extrabold text-xs flex items-center justify-center shadow-2xs transition">
-                        {{ $ownerInit }}
+                    <div class="w-10 h-10 rounded-full bg-rimba-primary group-hover:bg-rimba-dark text-white font-extrabold text-xs flex items-center justify-center shadow-2xs transition overflow-hidden shrink-0">
+                        @if ($ownerFotoUrl)
+                            <img src="{{ $ownerFotoUrl }}"
+                                 alt="{{ $ownerName }}"
+                                 onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                 class="w-full h-full object-cover">
+                            <span class="hidden">{{ $ownerInit }}</span>
+                        @else
+                            <span>{{ $ownerInit }}</span>
+                        @endif
                     </div>
                 </a>
             </div>
@@ -410,34 +456,33 @@
 
                 <div class="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 flex items-center justify-between gap-3 text-left">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-full bg-rimba-primary text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-                            {{ $ownerInit }}
+                        <div class="w-9 h-9 rounded-full bg-rimba-primary text-white font-extrabold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                            @if ($ownerFotoUrl)
+                                <img src="{{ $ownerFotoUrl }}"
+                                     alt="{{ $ownerName }}"
+                                     onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                     class="w-full h-full object-cover">
+                                <span class="hidden">{{ $ownerInit }}</span>
+                            @else
+                                <span>{{ $ownerInit }}</span>
+                            @endif
                         </div>
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-slate-900 truncate">{{ $ownerName }}</p>
-                            <p class="text-[11px] text-slate-400 font-medium truncate">{{ $ownerEmail }}</p>
+                            <p class="text-[11px] text-slate-400 truncate">{{ $ownerEmail }}</p>
                         </div>
                     </div>
-
-                    <span class="px-2.5 py-1 rounded-full bg-rimba-soft text-rimba-primary text-[10px] font-extrabold shrink-0">
-                        Owner
-                    </span>
                 </div>
 
-                <p class="text-[11px] text-slate-400 font-medium mt-4">
-                    Pastikan perubahan data toko atau transaksi sudah tersimpan.
-                </p>
-
-                <div class="grid grid-cols-2 gap-3 mt-5">
+                <div class="grid grid-cols-2 gap-3 mt-6">
                     <button type="button" onclick="tutupModalLogoutSidebar()"
-                            class="h-11 px-4 rounded-xl bg-rimba-cream hover:bg-[#EAE6D3] text-rimba-primary text-xs font-extrabold transition cursor-pointer">
+                            class="h-11 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">
                         Batal
                     </button>
-
                     <form action="{{ $logoutAction }}" method="POST">
                         @csrf
                         <button type="submit"
-                                class="w-full h-11 px-4 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-2xs transition cursor-pointer">
+                                class="w-full h-11 px-4 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold transition cursor-pointer">
                             Ya, Keluar
                         </button>
                     </form>
@@ -446,61 +491,45 @@
         </div>
     </div>
 
-    <!-- ================= SCRIPT RESPONSIF SIDEBAR & MODAL ================= -->
     <script>
-        const modalLogoutSidebar = document.getElementById('modalKeluarAkunSidebar');
+        const ownerSidebar         = document.getElementById('ownerSidebar');
+        const ownerSidebarBackdrop = document.getElementById('ownerSidebarBackdrop');
+        const openOwnerSidebarBtn  = document.getElementById('openOwnerSidebarBtn');
+        const closeOwnerSidebarBtn = document.getElementById('closeOwnerSidebarBtn');
+        const modalLogoutSidebar   = document.getElementById('modalKeluarAkunSidebar');
+
+        function setSidebarOpen(open) {
+            if (!ownerSidebar || !ownerSidebarBackdrop) return;
+            ownerSidebar.classList.toggle('-translate-x-full', !open);
+            ownerSidebarBackdrop.classList.toggle('opacity-0', !open);
+            ownerSidebarBackdrop.classList.toggle('pointer-events-none', !open);
+            openOwnerSidebarBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        openOwnerSidebarBtn?.addEventListener('click', () => setSidebarOpen(true));
+        closeOwnerSidebarBtn?.addEventListener('click', () => setSidebarOpen(false));
+        ownerSidebarBackdrop?.addEventListener('click', () => setSidebarOpen(false));
 
         function bukaModalLogoutSidebar() {
-            modalLogoutSidebar.classList.remove('hidden');
-            modalLogoutSidebar.classList.add('flex');
+            modalLogoutSidebar?.classList.remove('hidden');
+            modalLogoutSidebar?.classList.add('flex');
         }
 
         function tutupModalLogoutSidebar() {
-            modalLogoutSidebar.classList.add('hidden');
-            modalLogoutSidebar.classList.remove('flex');
+            modalLogoutSidebar?.classList.add('hidden');
+            modalLogoutSidebar?.classList.remove('flex');
         }
 
-        modalLogoutSidebar.addEventListener('click', function (e) {
+        modalLogoutSidebar?.addEventListener('click', (e) => {
             if (e.target === modalLogoutSidebar) tutupModalLogoutSidebar();
         });
 
-        (function () {
-            const sidebar  = document.getElementById('ownerSidebar');
-            const backdrop = document.getElementById('ownerSidebarBackdrop');
-            const openBtn  = document.getElementById('openOwnerSidebarBtn');
-            const closeBtn = document.getElementById('closeOwnerSidebarBtn');
-
-            if (!sidebar || !backdrop || !openBtn) return;
-
-            const openSidebar = () => {
-                sidebar.classList.remove('-translate-x-full');
-                backdrop.classList.remove('opacity-0', 'pointer-events-none');
-                openBtn.setAttribute('aria-expanded', 'true');
-                document.body.classList.add('overflow-hidden');
-            };
-
-            const closeSidebar = () => {
-                sidebar.classList.add('-translate-x-full');
-                backdrop.classList.add('opacity-0', 'pointer-events-none');
-                openBtn.setAttribute('aria-expanded', 'false');
-                document.body.classList.remove('overflow-hidden');
-            };
-
-            openBtn.addEventListener('click', openSidebar);
-            if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-            backdrop.addEventListener('click', closeSidebar);
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    if (!sidebar.classList.contains('-translate-x-full')) closeSidebar();
-                    if (!modalLogoutSidebar.classList.contains('hidden')) tutupModalLogoutSidebar();
-                }
-            });
-
-            window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
-                if (e.matches) closeSidebar();
-            });
-        })();
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                setSidebarOpen(false);
+                tutupModalLogoutSidebar();
+            }
+        });
     </script>
 
     @stack('scripts')

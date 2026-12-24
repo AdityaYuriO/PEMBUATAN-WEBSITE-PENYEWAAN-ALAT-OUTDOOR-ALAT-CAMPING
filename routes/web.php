@@ -18,6 +18,7 @@ use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OwnerLanggananController;
 use App\Http\Controllers\OwnerAlatController;
 
+
 // Login & Registrasi
 Route::get('/login', [loginController::class, 'index'])->name('halaman.login');
 Route::post('/login', [loginController::class, 'login'])->name('login.masuk');
@@ -173,6 +174,12 @@ Route::get('/halaman/superAdmin/verifikasi-mitra', [superAdminController::class,
 // Owner Portal
 Route::get('/halaman/utama/owner', [ownerController::class, 'index'])->name('halaman.owner');
 Route::get('/halaman/langganan/owner', [ownerController::class, 'langganan'])->name('langganan.owner');
+Route::middleware('auth')->group(function () {
+    Route::put('/halaman/owner/profil', [profilController::class, 'updateProfilOwner'])->name('owner.profil.update');
+    Route::put('/halaman/owner/profil/password', [profilController::class, 'updatePasswordOwner'])->name('owner.password.update');
+});
+\App\Models\User::find(auth()->id()); 
+\App\Models\Owner::where('user_id', 1)->first(['foto_profil']);
 
 // Super Admin
 Route::get('/halaman/utama/superAdmin', [superAdminController::class, 'index'])->name('halaman.super.admin');
