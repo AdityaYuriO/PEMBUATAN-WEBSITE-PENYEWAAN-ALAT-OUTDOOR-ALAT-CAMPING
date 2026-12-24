@@ -10,7 +10,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    {{-- <a href="{{ Auth::check() ? route('halaman.keranjang', ['rental' => $mitra['id']]) : route('halaman.login') }}" --}}
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -41,6 +40,8 @@
     </script>
     <style>
         .tabular { font-variant-numeric: tabular-nums; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-rimba-cream text-stone-800 antialiased selection:bg-rimba-coral selection:text-white">
@@ -52,6 +53,18 @@
             : asset('images/logo-rimbarent.png');
 
         $canRent = $mitra['is_buka'] && $produk['stok'] > 0;
+
+        // Fallback aman jika variabel ulasan belum dikirim dari controller
+        $ulasanStats = $ulasanStats ?? [
+            'total'          => 0,
+            'rating_avg'     => 0.0,
+            'dengan_komentar'=> 0,
+        ];
+        $ulasanBreakdown = $ulasanBreakdown ?? [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $ulasanList      = $ulasanList ?? collect();
+
+        $mitraRatingAvg   = (float) ($mitra['rating_avg'] ?? 0);
+        $mitraUlasanCount = (int) ($mitra['ulasan_count'] ?? 0);
     @endphp
 
     <!-- ================= NAVBAR STICKY ================= -->
@@ -194,6 +207,16 @@
                                     <span class="font-bold {{ $mitra['is_buka'] ? 'text-emerald-600' : 'text-stone-400' }}">
                                         {{ $mitra['is_buka'] ? '● Sedang Buka' : '● Tutup' }}
                                     </span>
+                                    @if ($mitraUlasanCount > 0)
+                                        <span>•</span>
+                                        <span class="inline-flex items-center gap-0.5 font-extrabold text-stone-700 tabular">
+                                            <svg class="w-3 h-3 text-amber-400 fill-current" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                            </svg>
+                                            {{ number_format($mitraRatingAvg, 1) }}
+                                            <span class="font-medium text-stone-400">({{ $mitraUlasanCount }})</span>
+                                        </span>
+                                    @endif
                                     @if ($mitra['jam_operasional'])
                                         <span>• {{ $mitra['jam_operasional'] }}</span>
                                     @endif
@@ -227,7 +250,7 @@
             <div class="lg:col-span-7 space-y-6">
                 <div class="bg-white rounded-3xl border border-rimba-line shadow-soft p-5 sm:p-7 space-y-6">
 
-                    <!-- Judul & Harga -->
+                    <!-- Judul, Rating & Harga -->
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-2">
                             @if ($produk['stok'] > 0)
@@ -252,7 +275,32 @@
                             {{ $produk['nama_produk'] }}
                         </h1>
 
-                        <div class="mt-3 flex items-baseline gap-1.5">
+                        <!-- Baris Ringkas Rating Produk & Diskusi -->
+                        <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+                            <a href="#ulasan-produk" class="inline-flex items-center gap-1.5 hover:opacity-80 transition">
+                                <span class="inline-flex items-center gap-0.5">
+                                    @for ($s = 1; $s <= 5; $s++)
+                                        <svg class="w-3.5 h-3.5 {{ $ulasanStats['total'] > 0 && $s <= round($ulasanStats['rating_avg']) ? 'text-amber-400' : 'text-stone-200' }} fill-current" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                        </svg>
+                                    @endfor
+                                </span>
+                                @if ($ulasanStats['total'] > 0)
+                                    <span class="font-extrabold text-stone-900 tabular">{{ number_format($ulasanStats['rating_avg'], 1) }}</span>
+                                    <span class="text-stone-500 font-semibold underline decoration-stone-300 underline-offset-2 tabular">({{ $ulasanStats['total'] }} ulasan)</span>
+                                @else
+                                    <span class="text-stone-400 font-semibold">Belum ada ulasan</span>
+                                @endif
+                            </a>
+
+                            <span class="text-stone-300">•</span>
+
+                            <a href="#diskusi" class="font-semibold text-stone-500 hover:text-rimba-primary transition tabular">
+                                {{ $totalDiskusi }} diskusi
+                            </a>
+                        </div>
+
+                        <div class="mt-3.5 flex items-baseline gap-1.5">
                             <span class="text-2xl sm:text-3xl font-extrabold text-rimba-primary tabular">
                                 Rp {{ number_format($produk['harga'], 0, ',', '.') }}
                             </span>
@@ -378,6 +426,169 @@
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- ================= ULASAN PENYEWA KHUSUS ALAT INI ================= -->
+        <section id="ulasan-produk" class="bg-white rounded-3xl border border-rimba-line shadow-soft p-5 sm:p-7 scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">
+                        Ulasan Penyewa
+                        <span class="ml-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold tabular">
+                            {{ $ulasanStats['total'] }}
+                        </span>
+                    </h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Penilaian asli dari penyewa yang telah menyelesaikan sewa alat ini.</p>
+                </div>
+            </div>
+
+            @if ($ulasanList->isEmpty())
+                <div class="text-center py-10 px-4 rounded-2xl bg-[#FAF9F5] border border-dashed border-rimba-line">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-bold text-stone-700">Belum ada ulasan untuk alat ini</p>
+                    <p class="text-xs text-stone-500 mt-1">Jadilah yang pertama membagikan pengalamanmu setelah menyewa alat ini.</p>
+                </div>
+            @else
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Ringkasan Skor & Distribusi Bintang (4 Kolom) -->
+                    <div class="lg:col-span-4 rounded-2xl bg-[#FAF9F5] border border-rimba-line p-5 space-y-4">
+                        <div class="flex items-center gap-4">
+                            <div class="text-center shrink-0">
+                                <div class="text-4xl font-extrabold text-stone-900 tabular leading-none">
+                                    {{ number_format($ulasanStats['rating_avg'], 1) }}
+                                </div>
+                                <p class="text-[11px] font-bold text-stone-400 mt-1">dari 5.0</p>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-0.5">
+                                    @for ($s = 1; $s <= 5; $s++)
+                                        <svg class="w-4 h-4 {{ $s <= round($ulasanStats['rating_avg']) ? 'text-amber-400' : 'text-stone-200' }} fill-current" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                        </svg>
+                                    @endfor
+                                </div>
+                                <p class="text-xs font-bold text-stone-700 mt-1 tabular">
+                                    Berdasarkan {{ $ulasanStats['total'] }} ulasan
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bar Distribusi 5 -> 1 (Bisa diklik untuk filter) -->
+                        <div class="space-y-1.5 pt-3 border-t border-rimba-lineSoft">
+                            @for ($b = 5; $b >= 1; $b--)
+                                @php
+                                    $cnt = (int) ($ulasanBreakdown[$b] ?? 0);
+                                    $pct = $ulasanStats['total'] > 0 ? round(($cnt / $ulasanStats['total']) * 100) : 0;
+                                @endphp
+                                <button type="button"
+                                        onclick="filterUlasanProduk('star_{{ $b }}')"
+                                        class="w-full flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-white transition text-xs cursor-pointer">
+                                    <span class="w-7 text-left font-extrabold text-stone-700 tabular shrink-0">{{ $b }} ★</span>
+                                    <div class="flex-1 h-2 rounded-full bg-stone-200/80 overflow-hidden">
+                                        <div class="h-full rounded-full bg-amber-400" style="width: {{ $pct }}%"></div>
+                                    </div>
+                                    <span class="w-7 text-right font-bold text-stone-500 tabular shrink-0">{{ $cnt }}</span>
+                                </button>
+                            @endfor
+                        </div>
+                    </div>
+
+                    <!-- Filter & Daftar Kartu Ulasan (8 Kolom) -->
+                    <div class="lg:col-span-8 space-y-4">
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="ulasanFilterBar">
+                            <button type="button" data-ulasan-filter="all" onclick="filterUlasanProduk('all')"
+                                    class="js-ulasan-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-rimba-primary text-white shadow-sm transition shrink-0 cursor-pointer">
+                                Semua ({{ $ulasanStats['total'] }})
+                            </button>
+                            @if (($ulasanStats['dengan_komentar'] ?? 0) > 0)
+                                <button type="button" data-ulasan-filter="comment" onclick="filterUlasanProduk('comment')"
+                                        class="js-ulasan-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF9F5] text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                                    Dengan Komentar ({{ $ulasanStats['dengan_komentar'] }})
+                                </button>
+                            @endif
+                            @for ($b = 5; $b >= 1; $b--)
+                                @if (($ulasanBreakdown[$b] ?? 0) > 0)
+                                    <button type="button" data-ulasan-filter="star_{{ $b }}" onclick="filterUlasanProduk('star_{{ $b }}')"
+                                            class="js-ulasan-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF9F5] text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer tabular">
+                                        {{ $b }} ★ ({{ $ulasanBreakdown[$b] }})
+                                    </button>
+                                @endif
+                            @endfor
+                        </div>
+
+                        <div id="ulasanProdukList" class="space-y-4">
+                            @foreach ($ulasanList as $u)
+                                <article class="js-ulasan-card p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft space-y-3"
+                                         data-rating="{{ $u['rating'] }}"
+                                         data-has-comment="{{ !empty($u['komen']) ? '1' : '0' }}">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            @if (!empty($u['foto']))
+                                                <img src="{{ $u['foto'] }}" alt="{{ $u['nama'] }}"
+                                                     class="w-9 h-9 rounded-full object-cover border border-rimba-line shrink-0">
+                                            @else
+                                                <div class="w-9 h-9 rounded-full bg-rimba-primary text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                                    {{ $u['inisial'] }}
+                                                </div>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <p class="text-xs sm:text-sm font-extrabold text-stone-900 truncate">{{ $u['nama'] }}</p>
+                                                    <span class="px-2 py-0.5 rounded-full bg-rimba-soft text-rimba-primary text-[10px] font-bold">
+                                                        ✓ Penyewa Terverifikasi
+                                                    </span>
+                                                </div>
+                                                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                                    <span class="inline-flex items-center gap-0.5">
+                                                        @for ($s = 1; $s <= 5; $s++)
+                                                            <svg class="w-3.5 h-3.5 {{ $s <= $u['rating'] ? 'text-amber-400' : 'text-stone-200' }} fill-current" viewBox="0 0 20 20">
+                                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                            </svg>
+                                                        @endfor
+                                                    </span>
+                                                    <span class="text-[11px] text-stone-400 font-medium" title="{{ $u['tanggal'] }}">
+                                                        {{ $u['waktu'] }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (!empty($u['komen']))
+                                        <p class="text-xs sm:text-sm text-stone-700 leading-relaxed whitespace-pre-line">{{ $u['komen'] }}</p>
+                                    @else
+                                        <p class="text-xs text-stone-400 italic">Penyewa memberikan penilaian bintang tanpa komentar tertulis.</p>
+                                    @endif
+
+                                    @if (!empty($u['balasan_owner']))
+                                        <div class="ml-3 sm:ml-6 p-3.5 rounded-xl bg-white border border-[#C9E2D2] space-y-1">
+                                            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-rimba-primary">
+                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+                                                </svg>
+                                                <span>Balasan {{ $mitra['nama'] }}</span>
+                                            </div>
+                                            <p class="text-xs text-stone-600 leading-relaxed whitespace-pre-line">{{ $u['balasan_owner'] }}</p>
+                                        </div>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
+
+                        <div id="ulasanFilterEmpty" class="hidden text-center py-8 px-4 rounded-2xl bg-[#FAF9F5] border border-dashed border-rimba-line">
+                            <p class="text-xs font-bold text-stone-600">Tidak ada ulasan yang cocok dengan filter ini.</p>
+                            <button type="button" onclick="filterUlasanProduk('all')"
+                                    class="mt-2.5 text-xs font-extrabold text-rimba-primary hover:underline cursor-pointer">
+                                Tampilkan Semua Ulasan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </section>
 
         <!-- ================= DISKUSI & TANYA JAWAB (produk_diskusi) ================= -->
@@ -573,6 +784,15 @@
                                     @if ($item['is_paket'])
                                         <span class="absolute top-3 left-3 px-2 py-0.5 rounded-lg bg-amber-400 text-stone-950 text-[10px] font-extrabold">✦ Paket</span>
                                     @endif
+                                    @if (($item['ulasan_count'] ?? 0) > 0)
+                                        <span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-900/80 backdrop-blur-sm text-white text-[10px] font-extrabold tabular">
+                                            <svg class="w-3 h-3 text-amber-400 fill-current" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                            </svg>
+                                            {{ number_format($item['rating_avg'], 1) }}
+                                            <span class="text-stone-300 font-medium">({{ $item['ulasan_count'] }})</span>
+                                        </span>
+                                    @endif
                                 </div>
 
                                 <div class="p-4">
@@ -736,6 +956,44 @@
             if (!form.classList.contains('hidden')) {
                 form.querySelector('input[name="pesan"]')?.focus();
             }
+        }
+
+        // Filter ulasan produk berdasarkan bintang atau yang berkomentar
+        function filterUlasanProduk(mode) {
+            const cards = document.querySelectorAll('.js-ulasan-card');
+            const empty = document.getElementById('ulasanFilterEmpty');
+            let visible = 0;
+
+            cards.forEach(card => {
+                const rating     = Number(card.dataset.rating || 0);
+                const hasComment = card.dataset.hasComment === '1';
+                let show = true;
+
+                if (mode === 'comment') {
+                    show = hasComment;
+                } else if (mode.startsWith('star_')) {
+                    show = rating === Number(mode.replace('star_', ''));
+                }
+
+                card.classList.toggle('hidden', !show);
+                if (show) visible++;
+            });
+
+            if (empty) empty.classList.toggle('hidden', visible > 0);
+
+            document.querySelectorAll('.js-ulasan-filter').forEach(btn => {
+                const active = btn.dataset.ulasanFilter === mode;
+                btn.classList.toggle('bg-rimba-primary', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('font-bold', active);
+                btn.classList.toggle('shadow-sm', active);
+
+                btn.classList.toggle('bg-[#FAF9F5]', !active);
+                btn.classList.toggle('text-stone-600', !active);
+                btn.classList.toggle('font-semibold', !active);
+                btn.classList.toggle('border', !active);
+                btn.classList.toggle('border-rimba-line', !active);
+            });
         }
 
         // Jarak GPS otomatis (hanya tampil jika lokasi perangkat aktif)

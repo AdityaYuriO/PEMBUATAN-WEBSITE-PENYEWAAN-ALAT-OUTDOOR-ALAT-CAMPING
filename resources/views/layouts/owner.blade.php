@@ -16,35 +16,73 @@
         // Counter badge dinamis (bisa dikirim dari controller / View Composer)
         $pendingTransaksi = $pendingTransaksi ?? 0;
         $pendingDenda     = $pendingDenda ?? 0;
-        $pendingKomplain  = $pendingKomplain ?? 0;
         $totalAlat        = $totalAlat ?? 0;
+
+        // Ambil daftar rental milik owner sekali saja jika badge ulasan/komplain belum dikirim controller
+        $sidebarRentalIds = collect();
+        if (
+            $ownerUser
+            && (!isset($pendingUlasan) || !isset($pendingKomplain))
+            && \Illuminate\Support\Facades\Schema::hasTable('owners')
+            && \Illuminate\Support\Facades\Schema::hasTable('rentals')
+        ) {
+            $sidebarOwnerId = \Illuminate\Support\Facades\DB::table('owners')
+                ->where('user_id', $ownerUser->id)
+                ->value('id');
+
+            if ($sidebarOwnerId) {
+                $sidebarRentalIds = \Illuminate\Support\Facades\DB::table('rentals')
+                    ->where('owner_id', $sidebarOwnerId)
+                    ->pluck('id');
+            }
+        }
 
         // Hitung otomatis ulasan belum dibalas jika belum dikirim dari controller
         if (!isset($pendingUlasan)) {
             $pendingUlasan = 0;
-            if (
-                $ownerUser
-                && \Illuminate\Support\Facades\Schema::hasTable('owners')
-                && \Illuminate\Support\Facades\Schema::hasTable('rentals')
-                && \Illuminate\Support\Facades\Schema::hasTable('ulasan')
-            ) {
-                $sidebarOwnerId = \Illuminate\Support\Facades\DB::table('owners')
-                    ->where('user_id', $ownerUser->id)
-                    ->value('id');
+            if ($sidebarRentalIds->isNotEmpty() && \Illuminate\Support\Facades\Schema::hasTable('ulasan')) {
+                $pendingUlasan = \Illuminate\Support\Facades\DB::table('ulasan')
+                    ->whereIn('rental_id', $sidebarRentalIds)
+                    ->where(function ($q) {
+                        $q->whereNull('balasan_owner')
+                          ->orWhereRaw("TRIM(balasan_owner) = ''");
+                    })
+                    ->count();
+            }
+        }
 
-                if ($sidebarOwnerId) {
-                    $sidebarRentalIds = \Illuminate\Support\Facades\DB::table('rentals')
-                        ->where('owner_id', $sidebarOwnerId)
-                        ->pluck('id');
+        // Hitung otomatis komplain aktif + diskusi belum dibalas jika belum dikirim dari controller
+        if (!isset($pendingKomplain)) {
+            $pendingKomplain = 0;
+            if ($sidebarRentalIds->isNotEmpty()) {
+                if (
+                    \Illuminate\Support\Facades\Schema::hasTable('komplains')
+                    && \Illuminate\Support\Facades\Schema::hasColumn('komplains', 'rental_id')
+                ) {
+                    $pendingKomplain += \Illuminate\Support\Facades\DB::table('komplains')
+                        ->whereIn('rental_id', $sidebarRentalIds)
+                        ->whereIn('status', ['baru', 'proses'])
+                        ->count();
+                }
 
-                    if ($sidebarRentalIds->isNotEmpty()) {
-                        $pendingUlasan = \Illuminate\Support\Facades\DB::table('ulasan')
-                            ->whereIn('rental_id', $sidebarRentalIds)
-                            ->where(function ($q) {
-                                $q->whereNull('balasan_owner')
-                                  ->orWhereRaw("TRIM(balasan_owner) = ''");
-                            })
-                            ->count();
+                if (
+                    \Illuminate\Support\Facades\Schema::hasTable('produk_diskusi')
+                    && \Illuminate\Support\Facades\Schema::hasTable('produks')
+                ) {
+                    $rootDiskusiIds = \Illuminate\Support\Facades\DB::table('produk_diskusi')
+                        ->join('produks', 'produks.id', '=', 'produk_diskusi.produk_id')
+                        ->whereIn('produks.rental_id', $sidebarRentalIds)
+                        ->whereNull('produk_diskusi.induk_id')
+                        ->pluck('produk_diskusi.id');
+
+                    if ($rootDiskusiIds->isNotEmpty()) {
+                        $repliedCount = \Illuminate\Support\Facades\DB::table('produk_diskusi')
+                            ->whereIn('induk_id', $rootDiskusiIds)
+                            ->where('user_id', $ownerUser->id)
+                            ->distinct()
+                            ->count('induk_id');
+
+                        $pendingKomplain += max(0, $rootDiskusiIds->count() - $repliedCount);
                     }
                 }
             }
@@ -256,7 +294,7 @@
                         @endif
                     </a>
 
-                    <!-- Ulasan & Rating (BARU) -->
+                    <!-- Ulasan & Rating -->
                     @php $isUlasan = request()->routeIs('owner.ulasan*'); @endphp
                     <a href="{{ Route::has('owner.ulasan') ? route('owner.ulasan') : '#' }}"
                        class="relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition {{ $isUlasan ? $activeClass : $inactiveClass }}">
@@ -333,7 +371,7 @@
             <div>
                 <p class="px-3 text-[10px] font-bold text-emerald-200/50 tracking-widest uppercase mb-2">Manajemen Toko</p>
                 <div class="space-y-1">
-                    <!-- Kelola Operator (diperbaiki dari owner.alat ke owner.operator) -->
+                    <!-- Kelola Operator -->
                     @php $isOperator = request()->routeIs('owner.operator*'); @endphp
                     <a href="{{ Route::has('owner.operator') ? route('owner.operator') : '#' }}"
                        class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isOperator ? $activeClass : $inactiveClass }}">

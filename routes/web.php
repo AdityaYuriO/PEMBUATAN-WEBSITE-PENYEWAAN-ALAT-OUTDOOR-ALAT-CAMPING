@@ -27,6 +27,8 @@ use App\Http\Controllers\customerController;
 use App\Http\Controllers\ownerController;
 use App\Http\Controllers\profilController;
 use App\Http\Controllers\superAdminController;
+use App\Http\Controllers\CustomerKomplainController;
+use App\Http\Controllers\OwnerKomplainDiskusiController;
 
 // =========================================================================
 // 1. AUTENTIKASI & LUPA SANDI
@@ -287,3 +289,16 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/{id}', [superAdminController::class, 'destroyKategori'])->whereNumber('id')->name('destroy.kategori');
     Route::post('/{id}/restore', [superAdminController::class, 'restoreKategori'])->whereNumber('id')->name('restore.kategori');
 });
+
+// Komplain Pesanan Customer
+    Route::post('/pesanan/{kode}/komplain', [CustomerKomplainController::class, 'store'])->name('pesanan.komplain.store');
+    Route::post('/pesanan/{kode}/komplain/{komplainId}/selesai', [CustomerKomplainController::class, 'selesaikan'])->name('pesanan.komplain.selesai');
+    Route::post('/pesanan/{kode}/komplain/{komplainId}/eskalasi', [CustomerKomplainController::class, 'eskalasi'])->name('pesanan.komplain.eskalasi');
+
+    // Komplain & Diskusi Owner
+        Route::get('/komplain', [OwnerKomplainDiskusiController::class, 'index'])->name('owner.komplain');
+        Route::post('/komplain/{id}/tanggapi', [OwnerKomplainDiskusiController::class, 'tanggapiKomplain'])->name('owner.komplain.tanggapi');
+        Route::post('/komplain/{id}/selesai', [OwnerKomplainDiskusiController::class, 'selesaikanKomplain'])->name('owner.komplain.selesai');
+        Route::post('/komplain/{id}/eskalasi', [OwnerKomplainDiskusiController::class, 'eskalasiAdmin'])->name('owner.komplain.eskalasi');
+        Route::post('/diskusi/{id}/balas', [OwnerKomplainDiskusiController::class, 'balasDiskusi'])->name('owner.diskusi.balas');
+        Route::delete('/diskusi/{id}', [OwnerKomplainDiskusiController::class, 'hapusDiskusi'])->name('owner.diskusi.hapus');

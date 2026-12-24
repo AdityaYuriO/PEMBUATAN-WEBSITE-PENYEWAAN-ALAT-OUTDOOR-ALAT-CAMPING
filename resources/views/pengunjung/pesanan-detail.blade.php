@@ -105,6 +105,17 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="px-4 py-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 space-y-1">
+                <p class="font-extrabold">Periksa kembali data yang dikirim:</p>
+                <ul class="list-disc list-inside space-y-0.5">
+                    @foreach ($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <!-- HEADER KODE BOOKING & STEPPER -->
         <section class="bg-white rounded-3xl border border-rimba-line shadow-soft p-5 sm:p-7 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -141,7 +152,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- KIRI (7 Kolom): Jadwal, Basecamp, Rincian Alat & Denda -->
+            <!-- KIRI (7 Kolom): Jadwal, Basecamp, Rincian Alat, Denda & Komplain -->
             <div class="lg:col-span-7 space-y-5">
 
                 <section class="bg-white rounded-3xl border border-rimba-line shadow-soft p-5 sm:p-6 space-y-4">
@@ -248,22 +259,150 @@
                         </div>
                     </div>
                 </section>
-@if ($dendas->isNotEmpty())
-    <section class="bg-white rounded-3xl border border-red-200 shadow-soft p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-            <h2 class="text-sm font-extrabold text-red-700">
-                Ada {{ $dendas->count() }} catatan denda pada booking ini
-            </h2>
-            <p class="text-xs text-stone-500 mt-0.5">
-                Cek rincian, bayar via Midtrans, atau ajukan keberatan langsung melalui menu Profil.
-            </p>
-        </div>
-        <a href="{{ route('tagihan.denda', ['q' => $transaksi->kode_booking]) }}"
-           class="px-4 py-2 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold transition shrink-0">
-            Lihat Denda di Profil →
-        </a>
-    </section>
-@endif
+
+                @if ($dendas->isNotEmpty())
+                    <section class="bg-white rounded-3xl border border-red-200 shadow-soft p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-red-700">
+                                Ada {{ $dendas->count() }} catatan denda pada booking ini
+                            </h2>
+                            <p class="text-xs text-stone-500 mt-0.5">
+                                Cek rincian, bayar via Midtrans, atau ajukan keberatan langsung melalui menu Profil.
+                            </p>
+                        </div>
+                        <a href="{{ route('tagihan.denda', ['q' => $transaksi->kode_booking]) }}"
+                           class="px-4 py-2 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold transition shrink-0">
+                            Lihat Denda di Profil →
+                        </a>
+                    </section>
+                @endif
+
+                <!-- KOMPLAIN & KENDALA TRANSAKSI -->
+                @if ($showKomplainSection)
+                    <section id="bagianKomplain" class="bg-white rounded-3xl border border-rimba-line shadow-soft p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-sm sm:text-base font-extrabold text-stone-900">Komplain &amp; Kendala Pesanan</h2>
+                                <p class="text-[11px] text-stone-500 mt-0.5">
+                                    Alat bermasalah, kelengkapan kurang, atau tidak sesuai pesanan? Laporkan langsung ke mitra rental.
+                                </p>
+                            </div>
+
+                            @if ($canCreateKomplain)
+                                <button type="button" onclick="bukaModalKomplain()"
+                                        class="px-4 py-2.5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold shadow-xs transition cursor-pointer shrink-0">
+                                    + Ajukan Komplain
+                                </button>
+                            @endif
+                        </div>
+
+                        @if ($komplainHint)
+                            <div class="px-3.5 py-2.5 rounded-2xl bg-[#FAF9F5] border border-rimba-lineSoft text-[11px] font-semibold text-stone-600">
+                                {{ $komplainHint }}
+                            </div>
+                        @endif
+
+                        @if ($komplains->isNotEmpty())
+                            <div class="space-y-3.5">
+                                @foreach ($komplains as $k)
+                                    @php $isOpen = in_array($k->status, ['baru', 'proses'], true); @endphp
+                                    <article class="rounded-2xl border border-rimba-lineSoft bg-[#FAF9F5] p-4 space-y-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-xs font-extrabold text-stone-400">#{{ $k->id }}</span>
+                                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-rimba-line text-[10px] font-bold text-stone-600">
+                                                    {{ $k->kategori_label }}
+                                                </span>
+                                                <span class="text-[11px] text-stone-400">{{ $k->created_fmt }}</span>
+                                            </div>
+                                            <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold {{ $k->status_meta['badge'] }}">
+                                                {{ $k->status_meta['label'] }}
+                                            </span>
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <p class="text-xs sm:text-sm font-extrabold text-stone-900">{{ $k->judul }}</p>
+                                            <p class="text-xs text-stone-600 leading-relaxed whitespace-pre-line">{{ $k->deskripsi }}</p>
+                                        </div>
+
+                                        @if ($k->fotos->isNotEmpty())
+                                            <div class="flex flex-wrap gap-2">
+                                                @foreach ($k->fotos as $foto)
+                                                    <button type="button"
+                                                            onclick="bukaLightbox(@json($foto['url']), @json('Bukti Komplain #' . $k->id))"
+                                                            class="w-16 h-16 rounded-xl overflow-hidden border border-rimba-line hover:border-rimba-primary transition cursor-pointer">
+                                                        <img src="{{ $foto['url'] }}" alt="{{ $foto['nama_file'] }}" class="w-full h-full object-cover">
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        @if (!empty($k->eskalasi_admin))
+                                            <div class="rounded-xl bg-purple-50 border border-purple-200 px-3.5 py-2.5 text-xs space-y-0.5">
+                                                <p class="font-extrabold text-purple-800">Sedang Dimediasi SuperAdmin</p>
+                                                @if (!empty($k->alasan_eskalasi))
+                                                    <p class="text-purple-700 leading-relaxed">{{ $k->alasan_eskalasi }}</p>
+                                                @endif
+                                            </div>
+                                        @endif
+
+                                        @if ($k->tanggapan_owner !== '')
+                                            <div class="rounded-xl bg-rimba-soft border border-[#C9E2D2] px-3.5 py-2.5 text-xs space-y-1">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <p class="font-extrabold text-rimba-primary">Tanggapan {{ $transaksi->nama_usaha }}</p>
+                                                    @if ($k->owner_reply_fmt)
+                                                        <span class="text-[10px] text-rimba-light font-semibold">{{ $k->owner_reply_fmt }}</span>
+                                                    @endif
+                                                </div>
+                                                <p class="text-stone-700 leading-relaxed whitespace-pre-line">{{ $k->tanggapan_owner }}</p>
+                                            </div>
+                                        @endif
+
+                                        @if ($k->tanggapan_admin !== '')
+                                            <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs space-y-0.5">
+                                                <p class="font-extrabold text-blue-800">Keputusan / Tanggapan SuperAdmin</p>
+                                                <p class="text-blue-900 leading-relaxed whitespace-pre-line">{{ $k->tanggapan_admin }}</p>
+                                            </div>
+                                        @endif
+
+                                        @if ($isOpen)
+                                            <div class="pt-2 border-t border-rimba-line flex flex-wrap items-center justify-between gap-2">
+                                                <form action="{{ route('pesanan.komplain.selesai', ['kode' => $transaksi->kode_booking, 'komplainId' => $k->id]) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Konfirmasi bahwa kendala komplain ini sudah selesai?')">
+                                                    @csrf
+                                                    <button type="submit"
+                                                            class="px-3.5 py-2 rounded-xl bg-rimba-primary hover:bg-rimba-dark text-white text-xs font-extrabold transition cursor-pointer">
+                                                        ✓ Masalah Selesai
+                                                    </button>
+                                                </form>
+
+                                                @if (empty($k->eskalasi_admin))
+                                                    <button type="button"
+                                                            onclick="bukaModalEskalasiCustomer({{ $k->id }})"
+                                                            class="px-3 py-2 rounded-xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-700 text-xs font-bold transition cursor-pointer">
+                                                        Minta Mediasi SuperAdmin
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        @elseif ($k->selesai_fmt)
+                                            <p class="text-[11px] font-semibold text-stone-400">
+                                                Ditutup pada {{ $k->selesai_fmt }}
+                                            </p>
+                                        @endif
+                                    </article>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="rounded-2xl border border-dashed border-rimba-line bg-[#FAF9F5] px-4 py-4 text-xs text-stone-500">
+                                Belum ada komplain pada pesanan ini.
+                                @if ($transaksi->status === 'selesai' && $canCreateKomplain && $batasKomplainJam > 0)
+                                    Anda dapat mengajukan komplain maksimal <strong class="text-stone-700">{{ $batasKomplainJam }} jam</strong> setelah sewa selesai.
+                                @endif
+                            </div>
+                        @endif
+                    </section>
+                @endif
             </div>
 
             <!-- KANAN (5 Kolom): Midtrans Payment / QR Pengambilan -->
@@ -351,6 +490,119 @@
         </div>
     </main>
 
+    <!-- MODAL AJUKAN KOMPLAIN -->
+    @if ($canCreateKomplain)
+        <div id="modalAjukanKomplain" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-[2px] p-4">
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="px-6 py-4 bg-rimba-primary text-white flex items-center justify-between shrink-0">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold">Ajukan Komplain Pesanan</h3>
+                        <p class="text-[11px] text-emerald-100/80">{{ $transaksi->kode_booking }} • {{ $transaksi->nama_usaha }}</p>
+                    </div>
+                    <button type="button" onclick="tutupModalKomplain()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">✕</button>
+                </div>
+
+                <form action="{{ route('pesanan.komplain.store', $transaksi->kode_booking) }}" method="POST" enctype="multipart/form-data"
+                      class="p-6 space-y-4 overflow-y-auto">
+                    @csrf
+
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5">Kategori Kendala *</label>
+                        <select name="kategori" required
+                                class="w-full h-10 px-3.5 rounded-xl border border-rimba-line bg-[#FAF9F5] text-xs font-semibold text-stone-800 focus:bg-white focus:border-rimba-primary focus:outline-none">
+                            <option value="kondisi_alat" {{ old('kategori') === 'kondisi_alat' ? 'selected' : '' }}>Alat Rusak / Tidak Layak Pakai</option>
+                            <option value="kelengkapan_kurang" {{ old('kategori') === 'kelengkapan_kurang' ? 'selected' : '' }}>Kelengkapan Kurang (Pasak, Frame, dll.)</option>
+                            <option value="salah_barang" {{ old('kategori') === 'salah_barang' ? 'selected' : '' }}>Alat Tidak Sesuai Pesanan</option>
+                            <option value="pelayanan" {{ old('kategori') === 'pelayanan' ? 'selected' : '' }}>Kendala Pelayanan / Jadwal Pengambilan</option>
+                            <option value="denda_biaya" {{ old('kategori') === 'denda_biaya' ? 'selected' : '' }}>Keberatan Denda / Biaya</option>
+                            <option value="lainnya" {{ old('kategori') === 'lainnya' ? 'selected' : '' }}>Kendala Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5">Judul Singkat Komplain *</label>
+                        <input type="text" name="judul" value="{{ old('judul') }}" required minlength="5" maxlength="150"
+                               placeholder="Contoh: Resleting tenda macet dan pasak kurang 3 buah"
+                               class="w-full h-10 px-3.5 rounded-xl border border-rimba-line bg-[#FAF9F5] text-xs text-stone-800 focus:bg-white focus:border-rimba-primary focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5">Kronologi &amp; Detail Kendala *</label>
+                        <textarea name="deskripsi" rows="4" required minlength="15" maxlength="2000"
+                                  placeholder="Jelaskan kondisi alat yang diterima dan solusi yang diharapkan (misal: ganti unit / pengurangan biaya)..."
+                                  class="w-full px-3.5 py-2.5 rounded-xl border border-rimba-line bg-[#FAF9F5] text-xs text-stone-800 focus:bg-white focus:border-rimba-primary focus:outline-none">{{ old('deskripsi') }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5">Foto Bukti (Opsional, maks. 4 foto • JPG/PNG/WebP)</label>
+                        <input type="file" name="foto[]" id="inputFotoKomplain" multiple accept="image/jpeg,image/png,image/webp"
+                               class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rimba-soft file:text-rimba-primary hover:file:bg-[#DCECE3] cursor-pointer">
+                        <p id="hintFotoKomplain" class="text-[11px] text-stone-400 mt-1">Foto kondisi alat akan mempercepat penanganan mitra.</p>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2 border-t border-rimba-lineSoft">
+                        <button type="button" onclick="tutupModalKomplain()"
+                                class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-rimba-coral hover:bg-rimba-coralHover text-white text-xs font-extrabold cursor-pointer">
+                            Kirim Komplain
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL ESKALASI MEDIASI SUPERADMIN -->
+    <div id="modalEskalasiCustomer" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-[2px] p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-purple-700 text-white flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">Minta Mediasi SuperAdmin</h3>
+                <button type="button" onclick="tutupModalEskalasiCustomer()" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
+            </div>
+            <form id="formEskalasiCustomer" method="POST" class="p-6 space-y-4">
+                @csrf
+                <p class="text-xs text-stone-600 leading-relaxed">
+                    Jika solusi dari mitra belum sesuai kesepakatan, SuperAdmin akan ikut meninjau bukti dan membantu mediasi.
+                </p>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5">Alasan Permintaan Mediasi *</label>
+                    <textarea name="alasan_eskalasi" rows="3" required minlength="10" maxlength="1000"
+                              placeholder="Jelaskan kendala atau poin yang belum menemukan titik temu dengan mitra..."
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-rimba-line bg-[#FAF9F5] text-xs focus:bg-white focus:border-purple-600 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="tutupModalEskalasiCustomer()"
+                            class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold cursor-pointer">
+                        Ajukan Mediasi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL LIGHTBOX FOTO BUKTI -->
+    <div id="modalLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/75 backdrop-blur-xs p-4">
+        <div class="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-rimba-lineSoft">
+                <p id="lightboxCaption" class="text-xs font-extrabold text-stone-800 truncate">Foto Bukti</p>
+                <button type="button" onclick="tutupLightbox()"
+                        class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-sm flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <div class="bg-stone-950 flex items-center justify-center max-h-[75vh]">
+                <img id="lightboxImg" src="" alt="Bukti Komplain" class="max-h-[75vh] w-auto object-contain">
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div id="toastBar"
          class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rimba-dark text-white text-xs font-semibold shadow-xl">
@@ -362,6 +614,7 @@
         const CSRF_TOKEN     = document.querySelector('meta[name="csrf-token"]')?.content || '';
         const SNAP_TOKEN_URL = @json(route('pesanan.snap', $transaksi->kode_booking));
         const CEK_STATUS_URL = @json(route('pesanan.cek-status', $transaksi->kode_booking));
+        const BASE_ESKALASI_URL = @json(url('/pesanan/' . $transaksi->kode_booking . '/komplain'));
         const AUTO_PAY       = @json($autoPay && $transaksi->status === 'menunggu_pembayaran');
         const QR_VALUE       = @json($transaksi->qr_pengambilan);
         let currentSnapToken = @json($payment->snap_token ?? null);
@@ -384,6 +637,89 @@
         function copyText(val, msg) {
             navigator.clipboard?.writeText(val).then(() => showToast(msg));
         }
+
+        // Modal Komplain, Eskalasi & Lightbox
+        function bukaModalKomplain() {
+            const modal = document.getElementById('modalAjukanKomplain');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalKomplain() {
+            const modal = document.getElementById('modalAjukanKomplain');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function bukaModalEskalasiCustomer(komplainId) {
+            const modal = document.getElementById('modalEskalasiCustomer');
+            const form  = document.getElementById('formEskalasiCustomer');
+            if (!modal || !form) return;
+            form.action = `${BASE_ESKALASI_URL}/${komplainId}/eskalasi`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalEskalasiCustomer() {
+            const modal = document.getElementById('modalEskalasiCustomer');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function bukaLightbox(url, caption) {
+            const modal = document.getElementById('modalLightbox');
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightboxCaption').textContent = caption || 'Foto Bukti';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupLightbox() {
+            const modal = document.getElementById('modalLightbox');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        const inputFotoKomplain = document.getElementById('inputFotoKomplain');
+        inputFotoKomplain?.addEventListener('change', function () {
+            const hint = document.getElementById('hintFotoKomplain');
+            if (this.files.length > 4) {
+                showToast('Maksimal 4 foto bukti yang bisa dipilih.');
+                this.value = '';
+                if (hint) hint.textContent = 'Maksimal 4 foto bukti (JPG/PNG/WebP).';
+                return;
+            }
+            if (hint) {
+                hint.textContent = this.files.length > 0
+                    ? `${this.files.length} foto bukti siap diunggah.`
+                    : 'Foto kondisi alat akan mempercepat penanganan mitra.';
+            }
+        });
+
+        ['modalAjukanKomplain', 'modalEskalasiCustomer', 'modalLightbox'].forEach((id) => {
+            const el = document.getElementById(id);
+            el?.addEventListener('click', (e) => {
+                if (e.target === el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                tutupModalKomplain();
+                tutupModalEskalasiCustomer();
+                tutupLightbox();
+            }
+        });
+
+        @if ($errors->hasAny(['kategori', 'judul', 'deskripsi', 'foto', 'foto.*']) && $canCreateKomplain)
+            bukaModalKomplain();
+        @endif
 
         async function syncPaymentStatusAndReload() {
             try {
@@ -477,47 +813,47 @@
         }
 
         async function bayarDendaMidtrans(btn, snapUrl, cekUrl) {
-    if (typeof window.snap === 'undefined') {
-        showToast('Midtrans Client Key belum aktif di .env');
-        return;
-    }
+            if (typeof window.snap === 'undefined') {
+                showToast('Midtrans Client Key belum aktif di .env');
+                return;
+            }
 
-    const oldText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Membuka Pembayaran...';
+            const oldText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Membuka Pembayaran...';
 
-    const syncReload = async () => {
-        try {
-            await fetch(cekUrl, {
-                method: 'POST',
-                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
-            });
-        } catch (e) {}
-        window.location.reload();
-    };
+            const syncReload = async () => {
+                try {
+                    await fetch(cekUrl, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                    });
+                } catch (e) {}
+                window.location.reload();
+            };
 
-    try {
-        const res  = await fetch(snapUrl, {
-            method: 'POST',
-            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
-        });
-        const data = await res.json();
-        if (!res.ok || !data.snap_token) {
-            showToast(data.message || 'Gagal menyiapkan pembayaran denda');
-            return;
+            try {
+                const res  = await fetch(snapUrl, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                });
+                const data = await res.json();
+                if (!res.ok || !data.snap_token) {
+                    showToast(data.message || 'Gagal menyiapkan pembayaran denda');
+                    return;
+                }
+
+                window.snap.pay(data.snap_token, {
+                    onSuccess: syncReload,
+                    onPending: syncReload,
+                    onError: () => showToast('Pembayaran denda gagal diproses.'),
+                    onClose: () => showToast('Popup pembayaran denda ditutup.'),
+                });
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oldText;
+            }
         }
-
-        window.snap.pay(data.snap_token, {
-            onSuccess: syncReload,
-            onPending: syncReload,
-            onError: () => showToast('Pembayaran denda gagal diproses.'),
-            onClose: () => showToast('Popup pembayaran denda ditutup.'),
-        });
-    } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
-    }
-}
     </script>
 </body>
 </html>

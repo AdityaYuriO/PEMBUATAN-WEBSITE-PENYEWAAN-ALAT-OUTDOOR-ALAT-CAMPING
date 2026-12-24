@@ -194,6 +194,68 @@ class PesananController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        // Data Komplain Transaksi
+        $komplains = collect();
+        $batasKomplainJam = $this->getBatasKomplainJam();
+
+        if (Schema::hasTable('komplains') && Schema::hasColumn('komplains', 'transaksi_id')) {
+            $rawKomplains = DB::table('komplains')
+                ->where('transaksi_id', $transaksi->id)
+                ->orderByDesc('created_at')
+                ->get();
+
+            $fotosByKomplain = Schema::hasTable('foto_komplain') && $rawKomplains->isNotEmpty()
+                ? DB::table('foto_komplain')
+                    ->whereIn('komplain_id', $rawKomplains->pluck('id'))
+                    ->get()
+                    ->groupBy('komplain_id')
+                : collect();
+
+            $komplains = $rawKomplains->map(function ($k) use ($fotosByKomplain) {
+                $fotos = $fotosByKomplain->get($k->id, collect())->map(function ($f) {
+                    return [
+                        'nama_file' => $f->nama_file,
+                        'url'       => $this->resolveAssetUrl($f->path_file),
+                    ];
+                })->filter(fn ($f) => !empty($f['url']))->values();
+
+                $k->kategori_label  = $this->komplainKategoriLabel($k->kategori ?? 'lainnya');
+                $k->status_meta     = $this->komplainStatusMeta($k->status, !empty($k->eskalasi_admin));
+                $k->fotos           = $fotos;
+                $k->tanggapan_owner = trim((string) ($k->tanggapan_owner ?? ''));
+                $k->tanggapan_admin = trim((string) ($k->tanggapan ?? ''));
+                $k->created_fmt     = $k->created_at
+                    ? Carbon::parse($k->created_at)->locale('id')->translatedFormat('d M Y, H:i')
+                    : '-';
+                $k->owner_reply_fmt = !empty($k->tanggapan_owner_pada)
+                    ? Carbon::parse($k->tanggapan_owner_pada)->locale('id')->translatedFormat('d M Y, H:i')
+                    : null;
+                $k->selesai_fmt     = !empty($k->tanggal_selesai)
+                    ? Carbon::parse($k->tanggal_selesai)->locale('id')->translatedFormat('d M Y, H:i')
+                    : null;
+
+                return $k;
+            });
+        }
+
+        $allowedKomplainStatuses = ['siap_diambil', 'sedang_disewa', 'terlambat', 'selesai', 'komplain'];
+        $hasActiveKomplain       = $komplains->contains(fn ($k) => in_array($k->status, ['baru', 'proses'], true));
+        $canCreateKomplain       = in_array($transaksi->status, $allowedKomplainStatuses, true) && !$hasActiveKomplain;
+        $komplainHint            = null;
+
+        if ($hasActiveKomplain) {
+            $komplainHint = 'Masih ada komplain aktif pada pesanan ini. Pantau tanggapan mitra di bawah.';
+        } elseif ($canCreateKomplain && $transaksi->status === 'selesai' && $batasKomplainJam > 0) {
+            $waktuRef = $transaksi->waktu_pengembalian ?: $transaksi->updated_at;
+            if ($waktuRef && Carbon::parse($waktuRef)->addHours($batasKomplainJam)->isPast()) {
+                $canCreateKomplain = false;
+                $komplainHint      = "Batas waktu pengajuan komplain ({$batasKomplainJam} jam setelah sewa selesai) telah berakhir.";
+            }
+        }
+
+        $showKomplainSection = $komplains->isNotEmpty()
+            || in_array($transaksi->status, $allowedKomplainStatuses, true);
+
         $waNumber = $this->normalizeWaNumber($transaksi->no_whatsapp ?: $transaksi->owner_no_tel);
         $waUrl    = $waNumber
             ? 'https://wa.me/' . $waNumber . '?text=' . rawurlencode("Halo {$transaksi->nama_usaha}, saya mau tanya terkait booking sewa kode {$transaksi->kode_booking}.")
@@ -211,21 +273,26 @@ class PesananController extends Controller
             : 'https://app.sandbox.midtrans.com/snap/snap.js';
 
         return view('pengunjung.pesanan-detail', array_merge($site, [
-            'transaksi'         => $transaksi,
-            'statusMeta'        => $this->statusMeta($transaksi->status),
-            'items'             => $items,
-            'payment'           => $payment,
-            'dendas'            => $dendas,
-            'rentalLogoUrl'     => $this->resolveAssetUrl($transaksi->rental_logo),
-            'rentalInisial'     => $this->makeInitials($transaksi->nama_usaha),
-            'waUrl'             => $waUrl,
-            'mapsUrl'           => $mapsUrl,
-            'midtransClientKey' => $midtransClientKey,
-            'midtransSnapJsUrl' => $midtransSnapJsUrl,
-            'autoPay'           => $request->boolean('autopay'),
-            'expiredIso'        => $payment && $payment->expired_at ? Carbon::parse($payment->expired_at)->toIso8601String() : null,
-            'mulaiFmt'          => Carbon::parse($transaksi->mulai)->locale('id')->translatedFormat('l, d F Y • H:i'),
-            'berakhirFmt'       => Carbon::parse($transaksi->berakhir)->locale('id')->translatedFormat('l, d F Y • H:i'),
+            'transaksi'           => $transaksi,
+            'statusMeta'          => $this->statusMeta($transaksi->status),
+            'items'               => $items,
+            'payment'             => $payment,
+            'dendas'              => $dendas,
+            'komplains'           => $komplains,
+            'canCreateKomplain'   => $canCreateKomplain,
+            'komplainHint'        => $komplainHint,
+            'showKomplainSection' => $showKomplainSection,
+            'batasKomplainJam'    => $batasKomplainJam,
+            'rentalLogoUrl'       => $this->resolveAssetUrl($transaksi->rental_logo),
+            'rentalInisial'       => $this->makeInitials($transaksi->nama_usaha),
+            'waUrl'               => $waUrl,
+            'mapsUrl'             => $mapsUrl,
+            'midtransClientKey'   => $midtransClientKey,
+            'midtransSnapJsUrl'   => $midtransSnapJsUrl,
+            'autoPay'             => $request->boolean('autopay'),
+            'expiredIso'          => $payment && $payment->expired_at ? Carbon::parse($payment->expired_at)->toIso8601String() : null,
+            'mulaiFmt'            => Carbon::parse($transaksi->mulai)->locale('id')->translatedFormat('l, d F Y • H:i'),
+            'berakhirFmt'         => Carbon::parse($transaksi->berakhir)->locale('id')->translatedFormat('l, d F Y • H:i'),
         ]));
     }
 
@@ -620,6 +687,64 @@ class PesananController extends Controller
                 'step'  => 1,
             ],
         };
+    }
+
+    private function komplainKategoriLabel(string $kategori): string
+    {
+        return match ($kategori) {
+            'kondisi_alat'       => 'Alat Rusak / Tidak Layak',
+            'kelengkapan_kurang' => 'Kelengkapan Kurang',
+            'salah_barang'       => 'Alat Tidak Sesuai Pesanan',
+            'pelayanan'          => 'Kendala Pelayanan / Jadwal',
+            'denda_biaya'        => 'Keberatan Denda / Biaya',
+            default              => 'Kendala Lainnya',
+        };
+    }
+
+    private function komplainStatusMeta(string $status, bool $eskalasi = false): array
+    {
+        if ($eskalasi && in_array($status, ['baru', 'proses'], true)) {
+            return [
+                'label' => 'Mediasi SuperAdmin',
+                'badge' => 'bg-purple-100 text-purple-800 border-purple-200',
+            ];
+        }
+
+        return match ($status) {
+            'baru' => [
+                'label' => 'Menunggu Tanggapan Mitra',
+                'badge' => 'bg-amber-100 text-amber-800 border-amber-200',
+            ],
+            'proses' => [
+                'label' => 'Sedang Diproses',
+                'badge' => 'bg-blue-100 text-blue-800 border-blue-200',
+            ],
+            'selesai' => [
+                'label' => 'Selesai',
+                'badge' => 'bg-rimba-soft text-rimba-primary border-[#C9E2D2]',
+            ],
+            'tidak-valid' => [
+                'label' => 'Ditolak / Tidak Valid',
+                'badge' => 'bg-stone-200 text-stone-600 border-stone-300',
+            ],
+            default => [
+                'label' => ucfirst($status),
+                'badge' => 'bg-stone-100 text-stone-700 border-stone-200',
+            ],
+        };
+    }
+
+    private function getBatasKomplainJam(): int
+    {
+        if (!Schema::hasTable('pengaturan_sistems')) {
+            return 48;
+        }
+
+        $val = DB::table('pengaturan_sistems')
+            ->where('key', 'batas_komplain_jam')
+            ->value('value');
+
+        return is_numeric($val) ? (int) $val : 48;
     }
 
     private function getMidtransServerKey(): ?string

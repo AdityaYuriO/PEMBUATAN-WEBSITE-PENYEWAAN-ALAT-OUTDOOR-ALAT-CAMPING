@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class customerController extends Controller
 {
-public function index()
+    public function index()
     {
         // 1. Ambil pengaturan sistem (dengan fallback aman)
         $pengaturan = Schema::hasTable('pengaturan_sistems')
@@ -67,6 +67,16 @@ public function index()
                 ->groupBy('rental_id')
             : collect();
 
+        // 4b. Ambil ringkasan rating & jumlah ulasan per mitra sekaligus (anti N+1)
+        $ulasanByRental = ($rentalIds->isNotEmpty() && Schema::hasTable('ulasan'))
+            ? DB::table('ulasan')
+                ->whereIn('rental_id', $rentalIds)
+                ->selectRaw('rental_id, ROUND(AVG(rating), 1) as rating_avg, COUNT(*) as ulasan_count')
+                ->groupBy('rental_id')
+                ->get()
+                ->keyBy('rental_id')
+            : collect();
+
         $bannerThemes = [
             'from-[#143122] to-[#26563B]',
             'from-[#183927] to-[#2C6143]',
@@ -81,6 +91,7 @@ public function index()
         // 5. Bentuk payload mitra untuk frontend
         $mitraData = $rentalsRaw->values()->map(function ($r, $idx) use (
             $produksByRental,
+            $ulasanByRental,
             $kategoriMap,
             $bannerThemes,
             &$kategoriMitraCount,
@@ -108,6 +119,11 @@ public function index()
             }
 
             $katNames = $katIds->map(fn ($kid) => $kategoriMap[$kid]->nama_kategori)->values()->all();
+
+            // Rating & jumlah ulasan mitra
+            $ulasanMeta  = $ulasanByRental->get($r->id);
+            $ratingAvg   = $ulasanMeta ? round((float) $ulasanMeta->rating_avg, 1) : 0.0;
+            $ulasanCount = $ulasanMeta ? (int) $ulasanMeta->ulasan_count : 0;
 
             // Format jam operasional
             $jamBuka  = !empty($r->jam_buka) ? substr((string) $r->jam_buka, 0, 5) : null;
@@ -162,6 +178,8 @@ public function index()
                 'jumlah_produk'   => $jumlahProduk,
                 'stok_tersedia'   => $stokTersedia,
                 'punya_paket'     => $punyaPaket,
+                'rating_avg'      => $ratingAvg,
+                'ulasan_count'    => $ulasanCount,
                 'kategori_ids'    => $katIds->map(fn ($id) => (int) $id)->all(),
                 'kategori_names'  => $katNames,
                 'produk_keywords' => $produkList->pluck('nama_produk')->take(25)->implode(' '),
@@ -191,8 +209,7 @@ public function index()
         if (Auth::check() && Schema::hasTable('keranjang')) {
             if (Schema::hasTable('customers')) {
                 $customerId = DB::table('customers')->where('user_id', Auth::id())->value('id');
-                if ($customerId) {
-                    $cartCount = (int) DB::table('keranjang')
+                if ($customerId) {$cartCount = (int) DB::table('keranjang')
                         ->where('customer_id', $customerId)
                         ->sum('jumlah');
                 }

@@ -162,6 +162,7 @@ class KatalogMitraController extends Controller
         $mitraInfo                 = $this->formatRentalInfo($mitra, $produkData);
         $mitraInfo['rating_avg']   = $ratingAvgToko;
         $mitraInfo['total_ulasan'] = $totalUlasanToko;
+        $mitraInfo['ulasan_count'] = $totalUlasanToko;
         $cartCount                 = array_sum($cartQtyByProduk);
 
         return view('pengunjung.katalog-mitra', array_merge($site, [
@@ -175,7 +176,7 @@ class KatalogMitraController extends Controller
     }
 
     /**
-     * Halaman Detail Produk & Diskusi (/mitra/{rentalId}/produk/{produkId})
+     * Halaman Detail Produk, Ulasan & Diskusi (/mitra/{rentalId}/produk/{produkId})
      */
     public function detailProduk($rentalId, $produkId)
     {
@@ -229,7 +230,7 @@ class KatalogMitraController extends Controller
         // Link WhatsApp khusus menanyakan produk ini
         $waProdukUrl = null;
         if (!empty($mitraInfo['wa_number'])) {
-            $pesanWa = "Halo {$mitraInfo['nama']}, saya tertarik menyewa \"{$produk['nama_produk']}\" di {$site['judul']}. Apakah masih tersedia?";
+            $pesanWa     = "Halo {$mitraInfo['nama']}, saya tertarik menyewa \"{$produk['nama_produk']}\" di {$site['judul']}. Apakah masih tersedia?";
             $waProdukUrl = 'https://wa.me/' . $mitraInfo['wa_number'] . '?text=' . rawurlencode($pesanWa);
         }
 
@@ -317,6 +318,8 @@ class KatalogMitraController extends Controller
                     'stok'          => (int) $p->stok,
                     'is_paket'      => $p->paket === 'ya',
                     'foto_url'      => $this->resolveAssetUrl($p->foto),
+                    'rating_avg'    => 0.0,
+                    'ulasan_count'  => 0,
                     'detail_url'    => route('mitra.produk.detail', [
                         'rentalId' => $mitra->id,
                         'produkId' => $p->id,
@@ -324,14 +327,121 @@ class KatalogMitraController extends Controller
                 ];
             });
 
+        // ================= ULASAN & RATING PRODUK + TOKO =================
+        $ulasanStats = [
+            'total'           => 0,
+            'rating_avg'      => 0.0,
+            'dengan_komentar' => 0,
+        ];
+        $ulasanBreakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $ulasanList      = collect();
+
+        if (Schema::hasTable('ulasan')) {
+            // 1. Rating keseluruhan mitra (untuk kartu toko di kolom kiri)
+            $mitraRatingRow = DB::table('ulasan')
+                ->where('rental_id', $mitra->id)
+                ->selectRaw('ROUND(AVG(rating), 1) as rating_avg, COUNT(*) as ulasan_count')
+                ->first();
+
+            if ($mitraRatingRow && (int) $mitraRatingRow->ulasan_count > 0) {
+                $mitraInfo['rating_avg']   = round((float) $mitraRatingRow->rating_avg, 1);
+                $mitraInfo['ulasan_count'] = (int) $mitraRatingRow->ulasan_count;
+                $mitraInfo['total_ulasan'] = (int) $mitraRatingRow->ulasan_count;
+            }
+
+            // 2. Daftar ulasan khusus produk ini
+            $hasUserFoto = Schema::hasTable('users') && Schema::hasColumn('users', 'foto');
+
+            $ulasanRaw = DB::table('ulasan')
+                ->leftJoin('customers', 'customers.id', '=', 'ulasan.customer_id')
+                ->leftJoin('users', 'users.id', '=', 'customers.user_id')
+                ->where('ulasan.rental_id', $mitra->id)
+                ->where('ulasan.produk_id', $produk['id'])
+                ->orderByDesc('ulasan.created_at')
+                ->orderByDesc('ulasan.id')
+                ->get([
+                    'ulasan.id',
+                    'ulasan.rating',
+                    'ulasan.komen',
+                    'ulasan.balasan_owner',
+                    'ulasan.created_at',
+                    'customers.nama_lengkap',
+                    'users.name as user_name',
+                    $hasUserFoto ? 'users.foto as user_foto' : DB::raw('NULL as user_foto'),
+                ]);
+
+            if ($ulasanRaw->isNotEmpty()) {
+                $totalUlasan    = $ulasanRaw->count();
+                $denganKomentar = 0;
+
+                $ulasanList = $ulasanRaw->map(function ($u) use (&$ulasanBreakdown, &$denganKomentar) {
+                    $ratingInt = max(1, min(5, (int) round((float) $u->rating)));
+                    $ulasanBreakdown[$ratingInt]++;
+
+                    $komen   = trim((string) ($u->komen ?? ''));
+                    $balasan = trim((string) ($u->balasan_owner ?? ''));
+                    if ($komen !== '') {
+                        $denganKomentar++;
+                    }
+
+                    $nama = (string) ($u->nama_lengkap ?: ($u->user_name ?: 'Penyewa'));
+
+                    return [
+                        'id'            => (int) $u->id,
+                        'nama'          => $nama,
+                        'inisial'       => $this->makeInitials($nama),
+                        'foto'          => $this->resolveAssetUrl($u->user_foto ?? null),
+                        'rating'        => $ratingInt,
+                        'komen'         => $komen !== '' ? $komen : null,
+                        'balasan_owner' => $balasan !== '' ? $balasan : null,
+                        'tanggal'       => $u->created_at
+                            ? Carbon::parse($u->created_at)->locale('id')->translatedFormat('d M Y, H:i')
+                            : '-',
+                        'waktu'         => $u->created_at
+                            ? Carbon::parse($u->created_at)->locale('id')->diffForHumans()
+                            : '',
+                    ];
+                })->values();
+
+                $ulasanStats = [
+                    'total'           => $totalUlasan,
+                    'rating_avg'      => round((float) $ulasanRaw->avg('rating'), 1),
+                    'dengan_komentar' => $denganKomentar,
+                ];
+            }
+
+            // 3. Rating untuk kartu "Alat Lainnya"
+            if ($produkLainnya->isNotEmpty()) {
+                $lainnyaIds = $produkLainnya->pluck('id')->filter()->values();
+                if ($lainnyaIds->isNotEmpty()) {
+                    $ratingLainnya = DB::table('ulasan')
+                        ->whereIn('produk_id', $lainnyaIds)
+                        ->selectRaw('produk_id, ROUND(AVG(rating), 1) as rating_avg, COUNT(*) as ulasan_count')
+                        ->groupBy('produk_id')
+                        ->get()
+                        ->keyBy('produk_id');
+
+                    $produkLainnya = $produkLainnya->map(function ($item) use ($ratingLainnya) {
+                        $meta                 = $ratingLainnya->get($item['id']);
+                        $item['rating_avg']   = $meta ? round((float) $meta->rating_avg, 1) : 0.0;
+                        $item['ulasan_count'] = $meta ? (int) $meta->ulasan_count : 0;
+                        return $item;
+                    });
+                }
+            }
+        }
+
         return view('pengunjung.detail-produk', array_merge($site, [
-            'mitra'          => $mitraInfo,
-            'produk'         => $produk,
-            'waProdukUrl'    => $waProdukUrl,
-            'diskusiThreads' => $diskusiThreads,
-            'totalDiskusi'   => $totalDiskusi,
-            'produkLainnya'  => $produkLainnya,
-            'cartCount'      => $cartCount,
+            'mitra'           => $mitraInfo,
+            'produk'          => $produk,
+            'waProdukUrl'     => $waProdukUrl,
+            'diskusiThreads'  => $diskusiThreads,
+            'totalDiskusi'    => $totalDiskusi,
+            'produkLainnya'   => $produkLainnya,
+            'cartCount'       => $cartCount,
+            'ulasanStats'     => $ulasanStats,
+            'ulasanBreakdown' => $ulasanBreakdown,
+            'ulasanList'      => $ulasanList,
         ]));
     }
 
@@ -630,6 +740,7 @@ class KatalogMitraController extends Controller
             'harga_mulai'             => $hargaMulai !== null ? (int) $hargaMulai : null,
             'rating_avg'              => 0.0,
             'total_ulasan'            => 0,
+            'ulasan_count'            => 0,
             'katalog_url'             => route('mitra.katalog', $r->id),
         ];
     }

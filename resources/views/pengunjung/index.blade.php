@@ -430,6 +430,7 @@
                             onchange="handleSortChange(this.value)"
                             class="h-9 px-3 rounded-xl bg-white border border-rimba-line text-xs font-bold text-stone-700 focus:outline-none focus:border-rimba-primary cursor-pointer shadow-sm">
                         <option value="rekomendasi">Rekomendasi</option>
+                        <option value="rating_desc">Rating Tertinggi</option>
                         <option value="jarak">Paling Dekat (km)</option>
                         <option value="harga_asc">Harga Termurah</option>
                         <option value="produk_desc">Alat Terbanyak</option>
@@ -447,6 +448,10 @@
                 <button type="button" data-filter="buka" onclick="setFilter('buka', this)"
                         class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
                     Sedang Buka
+                </button>
+                <button type="button" data-filter="rating_tinggi" onclick="setFilter('rating_tinggi', this)"
+                        class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
+                    ★ Rating 4.5+
                 </button>
                 <button type="button" data-filter="terdekat" onclick="setFilter('terdekat', this)"
                         class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-600 hover:bg-rimba-soft hover:text-rimba-primary border border-rimba-line transition shrink-0 cursor-pointer">
@@ -579,7 +584,6 @@
         }
 
         function updateGpsUI(state) {
-            // state: 'off' | 'loading' | 'active'
             document.querySelectorAll('.js-gps-title').forEach(el => {
                 if (state === 'loading') el.textContent = 'Mencari Lokasi...';
                 else if (state === 'active') el.textContent = 'Lokasi Aktif';
@@ -802,6 +806,7 @@
                 }
 
                 if (currentFilter === 'buka') return item.is_buka;
+                if (currentFilter === 'rating_tinggi') return (Number(item.ulasan_count) || 0) > 0 && (Number(item.rating_avg) || 0) >= 4.5;
                 if (currentFilter === 'terdekat') return hasUserLocation && item.jarakDinamis !== null && item.jarakDinamis <= 15;
                 if (currentFilter === 'paket') return item.punya_paket;
                 if (currentFilter === '24jam') return item.buka_24_jam;
@@ -811,6 +816,13 @@
 
             // Pengurutan
             filtered.sort((a, b) => {
+                if (sortMode === 'rating_desc') {
+                    const ra = (Number(a.ulasan_count) || 0) > 0 ? (Number(a.rating_avg) || 0) : -1;
+                    const rb = (Number(b.ulasan_count) || 0) > 0 ? (Number(b.rating_avg) || 0) : -1;
+                    if (rb !== ra) return rb - ra;
+                    if ((b.ulasan_count || 0) !== (a.ulasan_count || 0)) return (b.ulasan_count || 0) - (a.ulasan_count || 0);
+                    return (b.jumlah_produk || 0) - (a.jumlah_produk || 0);
+                }
                 if (sortMode === 'jarak' && hasUserLocation) {
                     const da = a.jarakDinamis ?? Number.MAX_SAFE_INTEGER;
                     const db = b.jarakDinamis ?? Number.MAX_SAFE_INTEGER;
@@ -828,8 +840,11 @@
                 if (sortMode === 'terbaru') {
                     return (b.created_ts || 0) - (a.created_ts || 0);
                 }
-                // Default "rekomendasi": sedang buka dulu, lalu jumlah alat terbanyak
+                // Default "rekomendasi": sedang buka dulu, lalu rating tertinggi, lalu jumlah alat terbanyak
                 if (a.is_buka !== b.is_buka) return a.is_buka ? -1 : 1;
+                const ra = (Number(a.ulasan_count) || 0) > 0 ? (Number(a.rating_avg) || 0) : 0;
+                const rb = (Number(b.ulasan_count) || 0) > 0 ? (Number(b.rating_avg) || 0) : 0;
+                if (rb !== ra) return rb - ra;
                 return b.jumlah_produk - a.jumlah_produk;
             });
 
@@ -852,6 +867,8 @@
                 const namaSafe    = escapeHtml(mitra.nama);
                 const inisialSafe = escapeHtml(mitra.inisial);
                 const urlSafe     = escapeHtml(mitra.katalog_url);
+                const ulasanCount = Number(mitra.ulasan_count) || 0;
+                const ratingAvg   = Number(mitra.rating_avg) || 0;
 
                 const statusBadge = mitra.is_buka
                     ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/95 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Buka</span>`
@@ -877,6 +894,24 @@
                                 class="w-full h-full object-cover rounded-xl">
                        </div>`
                     : `<div class="w-14 h-14 rounded-2xl bg-rimba-primary border-4 border-white text-white font-extrabold text-base flex items-center justify-center shadow-md shrink-0">${inisialSafe}</div>`;
+
+                // Rating asli dari database (tabel ulasan)
+                const ratingHtml = ulasanCount > 0
+                    ? `<span class="inline-flex items-center gap-1 font-extrabold text-stone-800 tabular">
+                           <svg class="w-3.5 h-3.5 text-amber-400 fill-current shrink-0" viewBox="0 0 20 20">
+                               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                           </svg>
+                           ${ratingAvg.toFixed(1)}
+                           <span class="font-medium text-stone-400">(${ulasanCount})</span>
+                       </span>
+                       <span class="text-stone-300">•</span>`
+                    : `<span class="inline-flex items-center gap-1 text-stone-400 font-medium">
+                           <svg class="w-3.5 h-3.5 text-stone-300 fill-current shrink-0" viewBox="0 0 20 20">
+                               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                           </svg>
+                           Baru
+                       </span>
+                       <span class="text-stone-300">•</span>`;
 
                 // Info operasional (jumlah alat & jam buka)
                 const produkInfoText = mitra.jumlah_produk > 0
@@ -985,6 +1020,7 @@
                             </a>
 
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 mt-1.5">
+                                ${ratingHtml}
                                 ${produkInfoText}
                                 ${jamText}
                             </div>
@@ -1111,7 +1147,6 @@
         }
 
         function setFilter(filter, btn) {
-            // Jika pilih Radius < 15 km tapi GPS belum aktif, minta izin lokasi dulu
             if (filter === 'terdekat' && !hasUserLocation) {
                 pendingGeoAction = 'filter_terdekat';
                 requestUserLocation(true);
